@@ -29,9 +29,9 @@ export class Panel {
         k.setAttribute('aria-label', `${STRING_SHORT[s]}-Saite, ${f ? f + '. Bund' : 'leer'}`); k.tabIndex = -1; k.addEventListener('pointerdown', e => { e.preventDefault(); this.app.keyTap(midi); }); this.keys.set(midi, k); fb.appendChild(k); } }
     this.right.appendChild(fb);
   }
-  keyboard(clef) {
+  keyboard(clef, from) {
     if (isGuitar()) return this.fretboard();
-    this.clear(); const base = clef === 'bass' ? 36 : clef === 'grand' ? 48 : 60; const kb = document.createElement('div'); kb.className = 'kb'; kb.setAttribute('role', 'group'); kb.setAttribute('aria-label', 'Klaviatur');
+    this.clear(); const base = from != null && isFinite(from) ? Math.max(36, Math.min(72, from)) : clef === 'bass' ? 36 : clef === 'grand' ? 48 : 60; const kb = document.createElement('div'); kb.className = 'kb'; kb.setAttribute('role', 'group'); kb.setAttribute('aria-label', 'Klaviatur');
     for (let i = 0; i < 15; i++) { const midi = base + 12 * Math.floor(i / 7) + WHITE[i % 7], n = noteOfMidi(midi);
       const k = this.key(midi, 'wk', i % 7 === 0 ? nameHtml(n) : ''); k.style.left = i * 36 + 'px'; kb.appendChild(k);
       if (i < 14 && BLACK_AFTER.includes(i % 7)) { const b = this.key(midi + 1, 'bk', ''); b.style.left = i * 36 + 25 + 'px'; kb.appendChild(b); } }

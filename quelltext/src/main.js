@@ -2,6 +2,8 @@
 import { petName, owns } from './pets.js';
 import * as LV from './levels.js';
 import * as DU from './dailyui.js';
+import * as PU from './pieceui.js';
+import { pieceById, decodePiece } from './piece.js';
 import * as EU from './endlessui.js';
 import * as SU from './songui.js';
 import { SongScene } from './song.js';
@@ -81,6 +83,7 @@ class App {
     if (this.state.licenseKey) { try { this.license = await verifyKey(this.state.licenseKey); } catch (e) { this.license = null; } }
     const h = decodeURIComponent(location.hash || ''); const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } };
     if (h.startsWith('#k=')) { clear(); try { await this.activate(h.slice(3)); S.notice(this, 'Vollversion freigeschaltet', this.license.until ? `Dein Abo läuft bis zum ${this.license.until.toLocaleDateString('de-DE')}. Viel Spaß!` : 'Alle Welten sind jetzt offen. Viel Spaß!'); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
+    else if (h.startsWith('#p=')) { clear(); try { this.pendingPiece = decodePiece(h.slice(3)); PU.pendingNotice(this); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
     else if (h.startsWith('#s=')) { clear(); try { const p = await importPayload(h.slice(3)); S.confirmImport(this, p); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
   }
   async activate(key) { const lic = await verifyKey(key); if (!isActive(lic)) throw new Error('Dieser Schlüssel ist abgelaufen.'); this.license = lic; this.state.licenseKey = String(key).replace(/\s+/g, ''); this.save(); track('freigeschaltet-' + lic.type); return lic; }
@@ -153,9 +156,9 @@ class App {
   /** Ende eines Lieds: beim Anhören zurück zur Lied-Karte, sonst Sterne eintragen und Ergebnis zeigen. */
   finishSong(level, res) {
     this.$('sndBtn').hidden = false; this.scene.isLevel = false; this.flush(); this.bubble(null); this.$('hud').hidden = true;
-    if (!res) return SU.songCard(this, level.song);
-    const before = songRec(this.profile, level.song.id).step, rec = recordSong(this.profile, level.song.id, level.mode, res.ratio, level.bpm); track('lied/' + level.song.id + '/' + level.mode); this.save();
-    SU.songResult(this, level, { ...res, ...rec, first: level.mode === 'step' && !before });
+    const own = level.piece ? pieceById(this.profile, level.piece) : null; if (!res) return own ? PU.pieceCard(this, own) : level.piece ? SU.songBook(this) : SU.songCard(this, level.song);
+    const before = songRec(this.profile, level.song.id).step, rec = recordSong(this.profile, level.song.id, level.mode, res.ratio, level.bpm); track(level.piece ? 'stueck/' + level.mode : 'lied/' + level.song.id + '/' + level.mode); this.save();
+    (level.piece ? PU.pieceResult : SU.songResult)(this, level, { ...res, ...rec, first: level.mode === 'step' && !before });
   }
   /** Ende einer Meisterprüfung: Krone ausrechnen, die beste behalten. Zählt nicht zu den Level-Sternen. */
   finishMaster(level, res) {
@@ -167,6 +170,7 @@ class App {
   /** Ende einer Trainingsrunde: rechnen, Rekord eintragen, Ergebnis zeigen. */
   finishTraining(level, raw) {
     if (level.daily) { this.$('sndBtn').hidden = false; this.scene.isLevel = false; this.flush(); this.bubble(null); this.$('hud').hidden = true; return DU.dailyDone(this, level, raw); }
+    if (level.piece) { this.$('sndBtn').hidden = false; this.scene.isLevel = false; track('stueck/quiz'); this.flush(); this.bubble(null); this.$('hud').hidden = true; return PU.pieceQuizResult(this, level, raw); }
     const p = this.profile, rec = T.record(p, level.cfg, raw); this.$('sndBtn').hidden = false; this.scene.isLevel = false; track('training/' + (rec.disc || 'wackelnoten')); this.flush(); this.bubble(null); this.$('hud').hidden = true;
     TU.trainResult(this, level, { ...raw, ...rec });
   }

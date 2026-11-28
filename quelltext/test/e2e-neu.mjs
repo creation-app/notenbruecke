@@ -47,7 +47,7 @@ const before = await page.evaluate(() => JSON.stringify(__nb.profile)); await pa
 await page.goto('about:blank'); await page.goto(FREE + link.slice(link.indexOf('#'))); await wait(700); await page.screenshot({ path: 'shots/n10-laden.png' }); await act('ok'); await wait(200);
 ok(await page.evaluate(() => JSON.stringify(__nb.profile)) === before, 'Spielstand per Link vollständig übernommen'); ok(await page.evaluate(() => location.hash === ''), 'Adress-Anhang entfernt');
 // --- Kauf-Fassung: gleiche Spielstände, Schranke ab Level 6, Schlüssel schaltet frei
-await page.evaluate(() => { __nb.profile.unlockAll = false; __nb.save(); }); await page.goto(SHOP); await wait(500); await act('go'); await page.click('.pcard'); await wait(200);
+await page.evaluate(() => { __nb.profile.unlockAll = false; __nb.save(); }); await page.goto(SHOP); await wait(500); await act('go'); await page.click('.pcard'); await wait(200); ok((await page.textContent('#screen')).includes('Jetzt gibt es Konten'), 'Kauf-Fassung: einmaliger Konto-Hinweis für bestehende Spieler'); await act('later'); await wait(200);
 ok(await page.evaluate(() => __config.shop && __nb.profile.name === 'Lena'), 'Kauf-Fassung nutzt denselben Spielstand'); await page.screenshot({ path: 'shots/n11-kauf-karte.png' });
 await page.click('[data-id="h2"]'); ok(!(await page.$('.offers')), 'h2 ist frei'); await act('back'); await page.click('[data-id="h6"]'); await wait(100); ok(await page.$('.offers'), 'h6 zeigt die Kaufseite'); await page.screenshot({ path: 'shots/n12-kaufseite.png' });
 await page.fill('#keyIn', 'NBKfalsch'); await act('key'); await wait(200); ok((await page.textContent('#kerr')).length > 5, 'falscher Schlüssel abgelehnt');

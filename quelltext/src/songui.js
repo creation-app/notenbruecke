@@ -3,20 +3,23 @@ import { map, calibrate, esc, stars } from './screens.js';
 import { INSTR } from './instrument.js';
 import { N, nameHtml } from './music.js';
 import { songs, songById, songRec, songOpen, missingNotes, TEMPOS, songStarTotal } from './songs.js';
+import { pieceShelf, shelfHandlers } from './pieceui.js';
+import { pieces } from './piece.js';
 
 export function songLevel(song, mode, bpm) { return { id: 'lied-' + song.id, type: 'song', song, mode, bpm: bpm || song.bpm, title: song.title, theme: 'abend', clef: 'treble', notes: song.keys, fresh: [] }; }
 const played = p => songs().filter(s => songRec(p, s.id).step > 0).length;
 /** Die Leiste auf der Karte. */
 export function songBar(p) {
-  const all = songs(), open = all.filter(s => songOpen(p, s)).length, done = played(p);
-  return `<button class="dailybar songbar" data-act="songs"><span class="inf" aria-hidden="true">♪</span><span class="dtxt"><b>Liederbuch</b><small>${done ? `<b>${done}</b> von ${all.length} Liedern gespielt` : open ? `Echte Lieder vom Blatt spielen – ${open === 1 ? '1 Lied ist' : open + ' Lieder sind'} offen` : 'Echte Lieder vom Blatt – lerne noch ein paar Noten'}</small></span><i class="cta">${open ? 'Los!' : 'Ansehen'}</i></button>`;
+  const all = songs(), open = all.filter(s => songOpen(p, s)).length, done = played(p), own = pieces(p).length;
+  return `<button class="dailybar songbar" data-act="songs"><span class="inf" aria-hidden="true">♪</span><span class="dtxt"><b>Liederbuch</b><small>${own ? `${done ? `<b>${done}</b> von ${all.length} Liedern` : 'Lieder'} · <b>${own}</b> ${own === 1 ? 'eigenes Stück' : 'eigene Stücke'}` : done ? `<b>${done}</b> von ${all.length} Liedern gespielt` : open ? `Echte Lieder vom Blatt spielen – ${open === 1 ? '1 Lied ist' : open + ' Lieder sind'} offen` : 'Echte Lieder vom Blatt – lerne noch ein paar Noten'}</small></span><i class="cta">${open ? 'Los!' : 'Ansehen'}</i></button>`;
 }
 export function songBook(app) {
   const p = app.profile; app.backdrop('abend');
   app.screen(`<div class="maphead"><div><small class="kicker">Echte Lieder vom Blatt · ${songStarTotal(p)} von ${songs().length * 6} Sternen</small><h2>Liederbuch</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
+    ${pieceShelf(p)}<h3 class="shelfh">Lieder</h3>
     <p class="lead">Ein Lied öffnet sich, sobald du alle seine Noten kennst. Erst <b>Note für Note</b>, dann <b>im Tempo</b>.</p>
     <div class="nodes songs">${songs().map((s, i) => { const r = songRec(p, s.id), miss = missingNotes(p, s), open = !miss.length; return `<button class="node song ${r.step ? 'done' : ''}" ${open ? '' : 'disabled'} data-act="song" data-id="${s.id}"><span class="num">${i + 1}</span><b>${esc(s.title)}</b><small>${esc(s.from)}</small>${open ? `<span class="srow"><small>Note für Note</small>${stars(r.step)}</span><span class="srow"><small>Im Tempo</small>${stars(r.tempo)}</span>` : `<small class="lock">Dafür fehlt dir noch: ${miss.slice(0, 4).map(k => nameHtml(N(k))).join(', ')}${miss.length > 4 ? ' …' : ''}</small>`}</button>`; }).join('')}</div>`,
-  { back: () => map(app), song: e => songCard(app, songById(e.dataset.id)) }, 'wide');
+  { back: () => map(app), song: e => songCard(app, songById(e.dataset.id)), ...shelfHandlers(app) }, 'wide');
 }
 export function songCard(app, song, msg = '') {
   const p = app.profile, r = songRec(p, song.id), mic = app.audio.micState, noMic = !app.keysOn && (mic === 'denied' || mic === 'unsupported'); let tempo = app._songTempo == null ? 0 : app._songTempo;

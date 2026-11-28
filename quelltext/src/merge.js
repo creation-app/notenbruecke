@@ -1,4 +1,5 @@
 // Zwei Stände desselben Kontos zusammenführen (z. B. iPad und Handy): Nichts Erreichtes geht verloren.
+import { mergePieces } from './piece.js';
 const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
 const num = x => (typeof x === 'number' && isFinite(x) ? x : 0);
 /** a = Server, b = dieses Gerät. Einstellungen (Name, Figur, Spielart …) kommen von b, Fortschritt ist das Beste aus beiden. */
@@ -18,6 +19,7 @@ export function mergeProfiles(a, b) {
   { const da2 = obj(a.daily), db2 = obj(b.daily); if (Object.keys(da2).length || Object.keys(db2).length) { const ahead = num(da2.egg) > num(db2.egg) || (num(da2.egg) === num(db2.egg) && num(da2.warm) >= num(db2.warm)) ? da2 : db2, la2 = String(da2.last || ''), lb2 = String(db2.last || ''); out.daily = { egg: num(ahead.egg), warm: num(ahead.warm), total: Math.max(num(da2.total), num(db2.total)), last: la2 > lb2 ? la2 : lb2 }; } }
   { const ea = obj(a.endless), eb = obj(b.endless); if (Object.keys(ea).length || Object.keys(eb).length) { out.endless = {}; for (const k of new Set([...Object.keys(ea), ...Object.keys(eb)])) { const x = obj(ea[k]), y = obj(eb[k]); out.endless[k] = { best: Math.max(num(x.best), num(y.best)), runs: Math.max(num(x.runs), num(y.runs)) }; } } }
   { const sa2 = obj(a.songs), sb2 = obj(b.songs); if (Object.keys(sa2).length || Object.keys(sb2).length) { out.songs = {}; for (const k of new Set([...Object.keys(sa2), ...Object.keys(sb2)])) { const x = obj(sa2[k]), y = obj(sb2[k]); out.songs[k] = { step: Math.max(num(x.step), num(y.step)), tempo: Math.max(num(x.tempo), num(y.tempo)), bpm: Math.max(num(x.bpm), num(y.bpm)), runs: Math.max(num(x.runs), num(y.runs)) }; } } }
+  if (Array.isArray(a.pieces) || Array.isArray(b.pieces)) out.pieces = mergePieces(a.pieces, b.pieces);
   out.regenBest = Math.max(num(a.regenBest), num(b.regenBest));
   if (Array.isArray(a.skip) || Array.isArray(b.skip)) { const sa = a.skip || [], sb = b.skip || []; out.skip = Array.from({ length: Math.max(sa.length, sb.length) }, (_, i) => Math.max(num(sa[i]), num(sb[i]))); }
   if (Array.isArray(a.skipG) || Array.isArray(b.skipG)) { const sa = a.skipG || [], sb = b.skipG || []; out.skipG = Array.from({ length: Math.max(sa.length, sb.length) }, (_, i) => Math.max(num(sa[i]), num(sb[i]))); }

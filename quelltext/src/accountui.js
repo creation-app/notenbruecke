@@ -30,11 +30,11 @@ function logoutAsk(app, back) {
     <div class="col"><button class="btn go" data-act="rm">Von diesem Gerät entfernen</button><button class="btn" data-act="keep">Hier behalten (ohne Online-Sicherung)</button><button class="btn quiet" data-act="back">Doch nicht abmelden</button></div>
     <p class="muted">Auf einem geteilten Gerät (z. B. Schul-iPad) am besten entfernen. Später einfach wieder anmelden.</p>`, {
     back: () => accountScreen(app, back), rm: async () => { if (p.acct && p.acct.dirty) await ACC.sync(app, p); await ACC.logout(app, p, true); app.toast('Abgemeldet.'); app.profile ? map(app) : (app.state.current = null, import('./screens.js').then(S => S.title(app))); },
-    keep: async () => { if (p.acct && p.acct.dirty) await ACC.sync(app, p); await ACC.logout(app, p, false); accountScreen(app, back); } });
+    keep: async () => { if (p.acct && p.acct.dirty) await ACC.sync(app, p); p.acctInfo = true; await ACC.logout(app, p, false); accountScreen(app, back); } });
 }
-export function registerForm(app, back) {
+export function registerForm(app, back, done = () => map(app)) {
   const p = app.profile, sugg = /^[A-Za-z0-9ÄÖÜäöüß][A-Za-z0-9ÄÖÜäöüß _.-]{1,18}[A-Za-z0-9ÄÖÜäöüß]$/.test(p.name) ? p.name : '';
-  app.screen(`<div class="maphead"><h2>Konto anlegen</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="aform">
+  app.screen(`<div class="maphead"><h2>Konto für „${esc(p.name)}“ anlegen</h2><button class="btn sm" data-act="back">${done === back ? 'Ohne Konto weiter' : 'Zurück'}</button></div><div class="aform">
     <label class="fld">Benutzername<input id="aname" autocomplete="username" maxlength="20" value="${esc(sugg)}"><small>3 bis 20 Zeichen. Tipp: nicht dein ganzer Name, z. B. „Lea Klavier“.</small></label>
     ${pwField('apw', 'Passwort (mindestens 6 Zeichen)', 'new-password')}
     <label class="fld">E-Mail <span class="muted">(freiwillig)</span><input id="amail" type="email" autocomplete="email" maxlength="200"><small>Dann kannst du dich auch mit der E-Mail anmelden.</small></label></div>
@@ -43,7 +43,7 @@ export function registerForm(app, back) {
     back, show: showPw,
     ok: async () => { const name = val('aname').trim(), pw = val('apw'), mail = val('amail').trim(); if (name.length < 3) return setErr('Bitte wähle einen Benutzernamen (mindestens 3 Zeichen).'); if (pw.length < 6) return setErr('Das Passwort braucht mindestens 6 Zeichen.');
       busy(true, 'Konto anlegen'); const r = await ACC.register(app, p, name, pw, mail); if (!r.ok) { busy(false, 'Konto anlegen'); return setErr(r.error || 'Das hat nicht geklappt.'); }
-      track('konto/neu'); app.screen(`<h2>Geschafft!</h2><p>Dein Spielstand ist jetzt online gesichert.</p><p class="shortcode">${esc(r.user.name)}</p><p>Auf einem anderen Gerät: <b>Mit Konto anmelden</b> wählen und diesen Benutzernamen mit deinem Passwort eingeben.</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: () => map(app) }); } });
+      track('konto/neu'); app.screen(`<h2>Geschafft!</h2><p>Dein Spielstand ist jetzt online gesichert.</p><p class="shortcode">${esc(r.user.name)}</p><p>Auf einem anderen Gerät: <b>Mit Konto anmelden</b> wählen und diesen Benutzernamen mit deinem Passwort eingeben.</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: done }); } });
   setTimeout(() => { const i = document.getElementById(sugg ? 'apw' : 'aname'); if (i) i.focus(); }, 50);
 }
 export function loginForm(app, back, preset = '') {

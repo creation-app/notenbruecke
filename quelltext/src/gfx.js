@@ -114,7 +114,7 @@ const hm = (i, j) => j >= 0 && j < 9 && i >= 0 && i < 11 && HEAD_MAP[j][i] === '
 /** Viertelnote; (x,y) = Mitte des Notenkopfs. style: 'gold' | 'ink' | 'ghost' | 'ok' */
 export function drawNote(ctx, x, y, o = {}) {
   const st = o.style || 'ink', line = o.line || C.K;
-  const b = o.beats || 1, hollow = b >= 2, dotted = Math.abs(b - 1.5) < 0.01 || Math.abs(b - 3) < 0.01, flag = b <= 0.5, noStem = b >= 4;
+  const b = o.beats || 1, hollow = b >= 2, dotted = [0.375, 0.75, 1.5, 3, 6].some(v => Math.abs(b - v) < 0.01), flag = b < 0.99, flag2 = b < 0.4, noStem = b >= 4;
   const fill = st === 'gold' ? [C.YE, C.OR] : st === 'ok' ? [C.GL, C.G1] : st === 'ghost' ? [null, null] : [line, line];
   for (let j = 0; j < 9; j++) for (let i = 0; i < 11; i++) if (hm(i, j)) {
     const edge = !(hm(i - 1, j) && hm(i + 1, j) && hm(i, j - 1) && hm(i, j + 1));
@@ -122,9 +122,18 @@ export function drawNote(ctx, x, y, o = {}) {
   }
   if (st === 'gold') { px(ctx, x - 3, y - 2, '#FFF'); px(ctx, x - 2, y - 2, '#FFF'); px(ctx, x - 3, y - 1, '#FFF'); }
   if (o.stem !== false && !noStem) { ctx.fillStyle = line; const sl = o.stemLen || 27; if (o.up !== false) ctx.fillRect(x + 5, y - 1 - sl, 1, sl); else ctx.fillRect(x - 5, y + 2, 1, sl);
-    if (flag) { if (o.up !== false) for (let k = 0; k < 6; k++) ctx.fillRect(x + 6 + Math.min(k, 3), y - 1 - sl + k * 2, k < 4 ? 2 : 1, 2); else for (let k = 0; k < 6; k++) ctx.fillRect(x - 4 + Math.min(k, 3), y + sl - k * 2, k < 4 ? 2 : 1, 2); } }
+    if (flag) for (const f of flag2 ? [0, 5] : [0]) { if (o.up !== false) for (let k = 0; k < 6; k++) ctx.fillRect(x + 6 + Math.min(k, 3), y - 1 - sl + f + k * 2, k < 4 ? 2 : 1, 2); else for (let k = 0; k < 6; k++) ctx.fillRect(x - 4 + Math.min(k, 3), y + sl - f - k * 2, k < 4 ? 2 : 1, 2); } }
   if (dotted) { ctx.fillStyle = line; ctx.fillRect(x + 8, y - (Math.abs(y - STAFF_BOTTOM) % 10 === 0 ? 3 : 1), 2, 2); }
   if (o.alt) { if (o.halo) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) drawAccidental(ctx, x - 13 + dx, y + dy, o.alt, o.halo); drawAccidental(ctx, x - 13, y, o.alt, line); } // halo: heller Rand, damit das Vorzeichen auf jedem Hintergrund lesbar ist
+}
+const REST4 = ['..X....', '..XX...', '...XX..', '....XX.', '...XXX.', '..XXX..', '..XX...', '...XX..', '....XX.', '..XXXX.', '.XXX...', '.XX....', '.XX....', '..XX...', '...X...'];
+const REST8 = ['.XX....', 'XXXX..X', '.XXXXXX', '.....X.', '....XX.', '....X..', '...XX..', '...X...', '..XX...', '..X....'];
+/** Pause: Ganze hängt unter der vierten Linie, Halbe liegt auf der dritten, Viertel und Achtel als kleine Zeichen. */
+export function drawRest(ctx, x, beats, col) {
+  const dotted = [0.375, 0.75, 1.5, 3, 6].some(v => Math.abs(beats - v) < 0.01), mid = yOfPos(4); ctx.fillStyle = col;
+  if (beats >= 3.99) ctx.fillRect(x - 4, yOfPos(6) + 1, 9, 4); else if (beats >= 1.99) ctx.fillRect(x - 4, mid - 4, 9, 4);
+  else if (beats >= 0.99) fromMap(REST4, { X: col }, ctx, x - 3, mid - 7); else { fromMap(REST8, { X: col }, ctx, x - 3, mid - 5); if (beats < 0.4) fromMap(REST8.slice(0, 3), { X: col }, ctx, x - 5, mid + 1); }
+  if (dotted) { ctx.fillStyle = col; ctx.fillRect(x + 7, mid - 3, 2, 2); }
 }
 const SHARP = ['..X..X.', '..X..XX', '..XXXX.', 'XXX..X.', '..X..X.', '..X..XX', '..XXXX.', 'XXX..X.', '..X..X.'];
 const FLAT = ['X....', 'X....', 'X....', 'X....', 'X.XX.', 'XX..X', 'X...X', 'X..X.', 'XXX..'];

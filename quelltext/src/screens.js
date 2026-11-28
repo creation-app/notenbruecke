@@ -8,7 +8,8 @@ import { newProfile, importCode, exportShort, importShort, exportPayload, import
 import { CONFIG } from './config.js';
 import { SONGS, gainFor, refFor } from './audio.js';
 import { trainSetup, trainCard } from './trainui.js';
-import { accountScreen, loginForm } from './accountui.js';
+import { accountScreen, loginForm, registerForm } from './accountui.js';
+import { takePending } from './pieceui.js';
 import { accountsOn, ago, pull } from './account.js';
 import { weakNotes, WEAK_MIN, boardDisc } from './training.js';
 import { INSTR, INSTRUMENTS, isGuitar } from './instrument.js';
@@ -43,29 +44,51 @@ function heroCanvas(i, size = 72, hat = 0) { const c = makeHero(i, hat).idle0; c
 export function fill(root) { root.querySelectorAll('[data-cr]').forEach(e => e.appendChild(crCanvas(e.dataset.cr, e.dataset.locked === '1', +e.dataset.size || 64))); root.querySelectorAll('[data-egg]').forEach(e => { const c = makeEgg(+e.dataset.egg, +e.dataset.warm || 0, e.dataset.locked === '1'), size = +e.dataset.size || 48; c.style.height = size + 'px'; c.style.width = size * c.width / c.height + 'px'; c.className = 'pix'; c.setAttribute('aria-hidden', 'true'); e.appendChild(c); }); root.querySelectorAll('[data-pet]').forEach(e => { const c = makePet(e.dataset.pet, e.dataset.locked === '1')[0], size = +e.dataset.size || 64; c.style.width = size + 'px'; c.style.height = size * c.height / c.width + 'px'; c.className = 'pix'; c.setAttribute('aria-hidden', 'true'); e.appendChild(c); }); root.querySelectorAll('[data-hero]').forEach(e => e.appendChild(heroCanvas(+e.dataset.hero, +e.dataset.size || 72, +e.dataset.hat || 0))); }
 
 export function title(app) {
-  app.backdrop('himmel'); const has = app.state.profiles.length > 0;
+  app.backdrop('himmel'); const ps = app.state.profiles, has = ps.length > 0, signed = ps.filter(p => p.acct), free = ps.filter(p => !p.acct);
+  const start = () => { app.audio.ensure(); app.musicReady = true; app.audio.startMusic(); };
+  const acc = !accountsOn() ? '' : `<div class="tacc"><p>${signed.length ? `Angemeldet als <b>${signed.map(p => esc(p.acct.name)).join(', ')}</b>` : 'Auf jedem Gerät weiterspielen'}</p><div class="row">${signed.length && !free.length ? '' : '<button class="btn sm" data-act="reg">Konto erstellen</button>'}<button class="btn sm" data-act="acc">${signed.length ? 'Anderes Konto anmelden' : 'Anmelden'}</button></div></div>`;
   app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBRÜCKE</div><p class="sub">Ein Abenteuer auf fünf Linien</p>
-    <button class="btn big" data-act="go">${has ? 'Weiterspielen' : 'Neues Spiel'}</button>${has ? '<p><button class="btn" data-act="quick">Freies Training</button></p>' : ''}${accountsOn() ? '<p><button class="btn" data-act="acc">Mit Konto anmelden</button></p>' : ''}<p><button class="btn sm" data-act="info">Info und Datenschutz</button></p></div>`, { acc: () => { app.audio.ensure(); loginForm(app, () => title(app)); }, go: () => { app.audio.ensure(); app.musicReady = true; app.audio.startMusic(); has ? profiles(app) : newProf(app); },
-    quick: () => { app.audio.ensure(); app.musicReady = true; app.audio.startMusic(); if (app.state.profiles.length === 1) { app.state.current = app.state.profiles[0].id; app.save(); app.applyProfile(); trainSetup(app); } else profiles(app, 'train'); }, info: () => about(app, () => title(app)) }, 'clear');
+    <div class="tmain"><button class="btn big" data-act="go">${has ? 'Weiterspielen' : 'Neues Spiel'}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ''}</div>${acc}
+    <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, { acc: () => { app.audio.ensure(); loginForm(app, () => title(app)); },
+    reg: () => { start(); if (free.length === 1) { app.state.current = free[0].id; app.save(); app.applyProfile(); registerForm(app, () => title(app)); } else if (free.length > 1) accountFor(app, free); else newProf(app, true); },
+    go: () => { start(); has ? profiles(app) : newProf(app); },
+    quick: () => { start(); if (app.state.profiles.length === 1) { app.state.current = app.state.profiles[0].id; app.save(); app.applyProfile(); trainSetup(app); } else profiles(app, 'train'); }, info: () => about(app, () => title(app)) }, 'clear');
+}
+/** Mehrere Profile ohne Konto: erst fragen, für wen das Konto sein soll. */
+function accountFor(app, list) {
+  app.screen(`<div class="maphead"><h2>Für wen ist das Konto?</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="plist">${list.map(p => `<button class="pcard" data-act="pick" data-id="${p.id}"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}"></span><b>${esc(p.name)}</b><small>${totalStars(p)} Sterne</small></button>`).join('')}
+    <button class="pcard new" data-act="new"><span class="plus">+</span><b>Neu</b><small>Neues Profil</small></button></div>`, {
+    back: () => title(app), new: () => newProf(app, true), pick: e => { app.state.current = e.dataset.id; app.save(); app.applyProfile(); registerForm(app, () => accountFor(app, list)); } });
 }
 export function profiles(app, to) {
   app.backdrop('himmel');
   app.screen(`<h2>${to === 'train' ? 'Wer trainiert?' : 'Wer spielt?'}</h2><div class="plist">${app.state.profiles.map(p => `<button class="pcard" data-act="pick" data-id="${p.id}"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}"></span><b>${esc(p.name)}</b><small>${totalStars(p)} Sterne · ${p.creatures.length} Notenwesen</small></button>`).join('')}
     <button class="pcard new" data-act="new"><span class="plus">+</span><b>Neu</b><small>Neues Profil</small></button></div>
     <div class="row">${accountsOn() ? '<button class="btn go" data-act="acc">Mit Konto anmelden</button>' : ''}<button class="btn" data-act="code">Spielstand-Code eingeben</button></div>`, {
-    pick: e => { app.state.current = e.dataset.id; app.save(); app.applyProfile(); pull(app, app.profile); to === 'train' ? trainSetup(app) : map(app); }, new: () => newProf(app), code: () => importScreen(app), acc: () => loginForm(app, () => profiles(app, to)) });
+    pick: e => { app.state.current = e.dataset.id; app.save(); app.applyProfile(); pull(app, app.profile); const go = () => (to === 'train' ? trainSetup(app) : map(app)); accountNewsDue(app.profile) ? accountNews(app, go) : go(); }, new: () => newProf(app), code: () => importScreen(app), acc: () => loginForm(app, () => profiles(app, to)) });
 }
-function newProf(app) {
+/** Einmaliger Hinweis für alle, die schon spielen und noch kein Konto haben. */
+export function accountNewsDue(p) { return accountsOn() && !!p && !p.acct && !p.acctInfo && (Object.keys(p.levels || {}).length > 0 || !!p.train || (p.skip || p.skipG || []).some(Boolean)); }
+export function accountNews(app, then) {
+  const p = app.profile, seen = () => { p.acctInfo = true; app.save(); };
+  app.screen(`<div class="news"><small class="kicker">Neu in der Notenbrücke</small><h2>Jetzt gibt es Konten!</h2>
+    <ul class="plus"><li><b>Nichts geht verloren.</b> Dein Spielstand ist online gesichert.</li><li><b>Überall weiterspielen.</b> Auf Handy, Tablet und Computer.</li><li><b>Deine Lehrkraft sieht, was du geschafft hast</b> – und kann dir gezielt helfen.</li></ul>
+    <p class="muted">Kostenlos. Du brauchst nur einen Benutzernamen und ein Passwort. Alles, was „${esc(p.name)}“ bisher erreicht hat, kommt mit.</p>
+    <div class="row"><button class="btn" data-act="later">Später</button><button class="btn go" data-act="reg">Konto erstellen</button></div></div>`, {
+    later: () => { seen(); app.toast('Du findest das Konto jederzeit in den <b>Einstellungen</b>.'); then(); }, reg: () => { seen(); registerForm(app, then, then); } });
+}
+
+function newProf(app, withAccount) {
   let hero = 0, mode = 'abenteuer', instr = 'klavier';
-  const render = () => app.screen(`<h2>Neues Profil</h2><div class="fld">Mein Instrument<div class="row instr">${INSTRUMENTS.map(i => `<button class="btn opt ${instr === i.id ? 'sel' : ''}" data-act="instr" data-v="${i.id}" aria-pressed="${instr === i.id}"><b>${i.name}</b></button>`).join('')}</div></div>
+  const render = () => app.screen(`<h2>Neues Profil</h2>${withAccount ? '<p class="note">Erst dein Profil, im nächsten Schritt dein Konto.</p>' : ''}<div class="fld">Mein Instrument<div class="row instr">${INSTRUMENTS.map(i => `<button class="btn opt ${instr === i.id ? 'sel' : ''}" data-act="instr" data-v="${i.id}" aria-pressed="${instr === i.id}"><b>${i.name}</b></button>`).join('')}</div></div>
     <label class="fld">Dein Name<input id="pname" maxlength="14" autocomplete="off" value="${esc(app._pn || '')}"></label>
     <div class="fld">Deine Figur<div class="heroes">${HEROES.map((h, i) => `<button class="hpick ${i === hero ? 'sel' : ''}" data-act="hero" data-i="${i}" aria-label="Figur ${h.name}"><span data-hero="${i}" data-size="60"></span></button>`).join('')}</div></div>
     <div class="fld">So möchte ich spielen<div class="row"><button class="btn opt ${mode === 'abenteuer' ? 'sel' : ''}" data-act="mode" data-m="abenteuer"><b>Abenteuer</b><small>Mit mehr Tipps und ohne Zeitdruck</small></button>
     <button class="btn opt ${mode === 'profi' ? 'sel' : ''}" data-act="mode" data-m="profi"><b>Profi</b><small>Mit Stoppuhr, Serien und weniger Tipps</small></button></div></div>
-    <p class="err" id="perr" role="alert"></p><div class="row">${app.state.profiles.length ? '<button class="btn" data-act="back">Zurück</button>' : ''}<button class="btn go" data-act="ok">Los geht’s</button></div>`, {
-    hero: e => { keep(); hero = +e.dataset.i; render(); }, mode: e => { keep(); mode = e.dataset.m; render(); }, instr: e => { keep(); instr = e.dataset.v; render(); }, back: () => profiles(app),
+    <p class="err" id="perr" role="alert"></p><div class="row">${app.state.profiles.length || withAccount ? '<button class="btn" data-act="back">Zurück</button>' : ''}<button class="btn go" data-act="ok">${withAccount ? 'Weiter' : 'Los geht’s'}</button></div>`, {
+    hero: e => { keep(); hero = +e.dataset.i; render(); }, mode: e => { keep(); mode = e.dataset.m; render(); }, instr: e => { keep(); instr = e.dataset.v; render(); }, back: () => app.state.profiles.length ? profiles(app) : title(app),
     ok: () => { const name = document.getElementById('pname').value.trim(); if (!name) { document.getElementById('perr').textContent = 'Bitte gib einen Namen ein.'; return; }
-      const p = newProfile(name, hero, mode); if (instr !== 'klavier') p.instr = instr; app.state.profiles.push(p); app.state.current = p.id; app._pn = ''; app.save(); app.applyProfile(); story(app, INTRO, () => { p.seenIntro = true; app.save(); askLevel(app); }); } });
+      const p = newProfile(name, hero, mode); if (instr !== 'klavier') p.instr = instr; app.state.profiles.push(p); app.state.current = p.id; app._pn = ''; app.save(); app.applyProfile(); const go = () => story(app, INTRO, () => { p.seenIntro = true; app.save(); askLevel(app); }); withAccount ? registerForm(app, go, go) : go(); } });
   const keep = () => { app._pn = document.getElementById('pname').value; };
   render();
 }
@@ -136,6 +159,7 @@ export function map(app, world) {
   app.refreshLook();
   const p = app.profile; if (world == null) world = p.lastWorld || 0; if (!worldUnlocked(p, world)) world = 0; p.lastWorld = world; p.seenWorld = p.seenWorld || {};
   const W = WORLDS[world]; app.backdrop(W.theme);
+  if (app.pendingPiece && takePending(app)) return;
   { const due = duePets(p); if (due.length) { p.pets = [...(Array.isArray(p.pets) ? p.pets : []), ...due]; if (due.includes(PEGASUS)) p.buddy = PEGASUS; app.save(); app.refreshLook(); due.forEach(id => track('tier/' + id)); return petCard(app, due, () => map(app, world)); } }
   if (!p.seenWorld[seenKey(world)]) { p.seenWorld[seenKey(world)] = 1; app.save(); return story(app, WORLD_INTRO[world], () => map(app, world), W.theme); }
   const ls = levelsOf(world), mOpen = masterOpen(p, world), kr = crownCount(p), goal = p.goal || 5, today = Math.floor((p.days[dayKey()] || 0) / 60);
@@ -331,13 +355,14 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.16 · 28.11.2026';
+export const VERSION = '2.17 · 28.11.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">
     <h3>Die Notenbrücke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre. Version ${VERSION}${CONFIG.shop ? ' · Kauf-Fassung' : ' · Test-Fassung'}.</p>
     <h3>Datenschutz in Kürze</h3><p><b>Mikrofon:</b> Das Spiel wertet den Ton direkt auf diesem Gerät aus, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder übertragen.</p>
     <p><b>Spielstände ohne Konto:</b> Name, Fortschritt und Übungszeiten liegen nur im Browser dieses Geräts. Sie verlassen das Gerät nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
+    <p><b>Eigene Stücke:</b> Eine Noten-Datei, die du lädst, wird nur auf diesem Gerät gelesen und nirgendwohin geschickt. Die Noten des Stücks gehören danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des Stücks.</p>
     ${CONFIG.apiUrl ? `<p><b>Mit Konto (freiwillig):</b> Gespeichert werden Benutzername, Passwort (nur verschlüsselt, als nicht umkehrbarer Hash), auf Wunsch eine E-Mail-Adresse sowie der Spielstand (Fortschritt, Übungszeiten, Einstellungen). Die Daten liegen in einer Datenbank beim Dienst Cloudflare und sind nur für die Lehrkraft einsehbar, die das Spiel betreibt. Sie werden nicht weitergegeben. Das Konto kann jederzeit über die Lehrkraft gelöscht werden. Es werden keine Cookies verwendet.</p>
     <p><b>Zählung:</b> Anonym wird gezählt, welche Teile des Spiels wie oft und wie lange gespielt werden – ohne Namen, ohne Cookies, ohne Geräte-Kennung –, damit das Spiel verbessert werden kann.</p>` : '<p><b>Zählung:</b> Derzeit wird nichts gezählt und nichts an Dritte gesendet.</p>'}
     <p><b>Bereitstellung:</b> Die Seite wird über GitHub Pages ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse.</p>
