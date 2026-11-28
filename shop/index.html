@@ -1641,7 +1641,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   var API_URL, CONFIG;
   var init_config = __esm({
     "src/config.js"() {
-      API_URL = "";
+      API_URL = "https://notenbruecke-api.notenbruecke.workers.dev";
       CONFIG = {
         shop: typeof window !== "undefined" && !!window.NB_SHOP,
         freeLevels: ["h1", "h2", "h3", "h4", "h5", "ga1", "ga2", "ga3", "ga4", "ga5"],
@@ -6374,7 +6374,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       };
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.15 \xB7 28.11.2026";
+      VERSION = "2.16 \xB7 28.11.2026";
     }
   });
 

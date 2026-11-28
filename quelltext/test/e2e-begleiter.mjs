@@ -1,7 +1,7 @@
 // Begleiter: Notenwesen in der Sammlung auswählen, es erscheint im Level und im Menü, bleibt gespeichert, lässt sich ablegen.
 import { chromium } from 'playwright'; import path from 'node:path'; const errors = [];
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const page = await browser.newPage({ viewport: { width: 1024, height: 768 } }); page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+const page = await browser.newPage({ viewport: { width: 1024, height: 768 } }); page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
 const act = async a => { await page.click(`#screen [data-act="${a}"]`); await page.waitForTimeout(60); while (await page.$('#screen:not([hidden]) .petcard')) { await page.click('#screen .petcard [data-act="ok"]'); await page.waitForTimeout(60); } }; /* Tier-Karten prüft e2e-pegasus */ const wait = ms => page.waitForTimeout(ms); const ok = (c, m) => { if (!c) { errors.push(m); console.log('FEHLER', m); } };
 await page.goto('file://' + path.resolve('dist/notenbruecke.html')); await wait(300); await act('go'); await page.fill('#pname', 'Budi'); await act('ok'); for (let i = 0; i < 4; i++) await act('next'); await act('new'); await act('next'); await act('next'); await wait(100);
 await page.evaluate(() => { const p = __nb.profile; p.keys = true; p.creatures = ['c1', 'e1']; p.notes.e1 = { box: 3, seen: 4, ok: 4 }; __nb.save(); __screens.map(__nb, 0); });
