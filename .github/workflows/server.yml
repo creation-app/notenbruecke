@@ -83,6 +83,16 @@ jobs:
         if: steps.da.outputs.ok == 'ja'
         run: |
           for i in 1 2 3 4 5 6; do sleep 10; curl -fsS "$URL/api/health" && break; done; echo; curl -fsS "$URL/api/health" > /dev/null; echo "SERVER-ADRESSE $URL"
+      - name: Rauchtest (Datenbank und Schutz, ohne ein Konto anzulegen)
+        if: steps.da.outputs.ok == 'ja'
+        run: |
+          code() { curl -sS -o /tmp/antwort.txt -w '%{http_code}' -m 20 "$@"; }
+          want() { if [ "$2" != "$3" ]; then echo "::error::$1: erwartet $2, bekommen $3 – $(head -c 300 /tmp/antwort.txt)"; exit 1; else echo "ok  $1 ($3)"; fi; }
+          want "Anmeldung mit unbekanntem Namen wird abgelehnt (liest die Datenbank)" 401 "$(code -X POST -H 'Content-Type: application/json' --data '{"name":"gibt-es-nicht-rauchtest","password":"falsch-falsch"}' "$URL/api/login")"
+          want "Konto mit ungültigem Namen wird abgelehnt" 400 "$(code -X POST -H 'Content-Type: application/json' --data '{"name":"x","password":"zu-kurz"}' "$URL/api/register")"
+          want "Spielstand ohne Anmeldung ist gesperrt" 401 "$(code "$URL/api/state")"
+          want "Lehrer-Übersicht ohne Anmeldung ist gesperrt" 401 "$(code "$URL/api/teacher/overview")"
+          want "Aufruf von der Spiel-Seite ist erlaubt (CORS)" 204 "$(code -X OPTIONS -H 'Origin: https://creation-app.github.io' -H 'Access-Control-Request-Method: POST' "$URL/api/login")"
       - name: Server-Adresse im Repository ablegen
         if: steps.da.outputs.ok == 'ja'
         run: |
