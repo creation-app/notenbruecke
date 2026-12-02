@@ -79,3 +79,35 @@ test('Zugang: Sperre bei vielen falschen Codes', async () => {
   for (let i = 0; i < 8; i++) await call('/api/redeem', { body: { code: 'AAAA-AAA' + i } }, u.token);
   const r = await call('/api/redeem', { body: { code: 'AAAA-AAAA' } }, u.token); assert.equal(r.status, 429); assert.match(r.error, /warte/);
 });
+// ---------- Bezahl-Abo: Stripe wird durch eine kleine Attrappe auf Port 8799 ersetzt (.dev.vars: STRIPE_API und MAIL_API zeigen darauf) ----------
+import http from 'node:http'; import crypto from 'node:crypto';
+const SECRET = 'whsec_test', seen = []; const mock = http.createServer((req, res) => { let b = ''; req.on('data', d => b += d); req.on('end', () => { seen.push({ m: req.method, u: req.url, b, auth: req.headers.authorization }); res.setHeader('Content-Type', 'application/json');
+  if (req.url === '/v1/checkout/sessions') return res.end(JSON.stringify({ id: 'cs_1', url: 'https://checkout.stripe.test/c/pay_1' })); if (req.url.startsWith('/v1/subscriptions/')) return res.end(JSON.stringify({ id: 'sub_TEST42', cancel_at_period_end: true })); if (req.url === '/emails') return res.end('{"id":"m1"}'); res.statusCode = 404; res.end('{}'); }); });
+const hook = async (type, object, opt = {}) => { const raw = JSON.stringify({ type, data: { object } }), t = opt.t || Math.floor(Date.now() / 1000), sig = opt.sig || crypto.createHmac('sha256', SECRET).update(`${t}.${raw}`).digest('hex');
+  const r = await fetch(API + '/api/stripe/webhook', { method: 'POST', headers: { 'Stripe-Signature': `t=${t},v1=${sig}` }, body: raw }); return { status: r.status, ...(await r.json().catch(() => ({}))) }; };
+test('Abo: Checkout, Webhook mit Unterschrift, Zugang, Kündigung ohne Anmeldung', async t => {
+  await new Promise(r => mock.listen(8799, r)); t.after(() => mock.close());
+  const { token: tt } = await call('/api/teacher/login', { body: { password: 'lehrer-test-123' } }), mail = `abo.${T}@example.org`, name = 'Abo ' + T;
+  const reg = await call('/api/register', { body: { name, email: mail, password: 'geheim1', state: {} } }); const ov = await call('/api/teacher/overview', {}, tt), uid = ov.users.find(u => u.name === name).id;
+  assert.equal((await call('/api/checkout', { body: { plan: 'month' } })).status, 401, 'Checkout nur mit Konto'); assert.equal((await call('/api/checkout', { body: { plan: 'quatsch' } }, reg.token)).status, 400);
+  let r = await call('/api/checkout', { body: { plan: 'year' } }, reg.token); assert.equal(r.status, 200); assert.equal(r.url, 'https://checkout.stripe.test/c/pay_1');
+  const sent = new URLSearchParams(seen.find(s => s.u === '/v1/checkout/sessions').b); assert.equal(sent.get('mode'), 'subscription'); assert.equal(sent.get('line_items[0][price]'), 'price_year_test'); assert.equal(sent.get('client_reference_id'), String(uid)); assert.equal(sent.get('subscription_data[metadata][user_id]'), String(uid)); assert.equal(sent.get('customer_email'), mail); assert.match(sent.get('success_url'), /\/shop\/#bezahlt$/); assert.match(sent.get('custom_text[submit][message]'), /zahlungspflichtig/); assert.equal(seen.find(s => s.u === '/v1/checkout/sessions').auth, 'Bearer sk_test_123');
+  // Webhook: Unterschrift ist Pflicht
+  assert.equal((await hook('customer.subscription.created', {}, { sig: 'abc' })).status, 400, 'falsche Unterschrift'); assert.equal((await hook('customer.subscription.created', {}, { t: Math.floor(Date.now() / 1000) - 4000 })).status, 400, 'zu alt');
+  const end = Math.floor(Date.now() / 1000) + 365 * 86400; assert.equal((await hook('checkout.session.completed', { client_reference_id: String(uid), customer: 'cus_1', subscription: 'sub_TEST42', customer_details: { email: mail } })).status, 200);
+  assert.equal((await call('/api/access', {}, reg.token)).until, 0, 'vor dem Abo-Ereignis noch kein Zugang');
+  const sb = (o = {}) => ({ id: 'sub_TEST42', customer: 'cus_1', status: 'active', cancel_at_period_end: false, metadata: { user_id: String(uid) }, items: { data: [{ current_period_end: end, price: { recurring: { interval: 'year' } } }] }, ...o });
+  assert.equal((await hook('customer.subscription.created', sb())).status, 200); assert.equal((await call('/api/access', {}, reg.token)).until, end * 1000, 'Zugang bis Ende des bezahlten Zeitraums');
+  let bi = await call('/api/billing', {}, reg.token); assert.deepEqual(bi.sub, { status: 'active', plan: 'year', until: end * 1000, cancel: false });
+  assert.equal((await call('/api/checkout', { body: { plan: 'month' } }, reg.token)).status, 409, 'kein zweites Abo');
+  // Kündigung ohne Anmeldung
+  assert.equal((await call('/api/cancel', { body: { login: '' } })).status, 400); assert.equal((await call('/api/cancel', { body: { login: 'gibt-es-nicht-' + T } })).status, 404);
+  r = await call('/api/cancel', { body: { login: name } }); assert.equal(r.status, 200); assert.match(r.ref, /^K-TEST42$/); assert.equal(r.endsAt, end * 1000); assert.equal(r.mailed, true);
+  assert.match(seen.find(s => s.u === '/v1/subscriptions/sub_TEST42').b, /cancel_at_period_end=true/); const em = JSON.parse(seen.find(s => s.u === '/emails').b); assert.deepEqual(em.to, [mail]); assert.match(em.text, /Kündigung ist bei uns eingegangen/); assert.match(em.text, /K-TEST42/);
+  bi = await call('/api/billing', {}, reg.token); assert.equal(bi.sub.cancel, true); assert.equal(bi.until, end * 1000, 'Zugang bleibt bis Periodenende');
+  assert.equal((await call('/api/cancel', { body: { login: mail } })).status, 200, 'zweiter Klick (per E-Mail) ist harmlos'); assert.equal(seen.filter(s => s.u.startsWith('/v1/subscriptions/')).length, 1, 'Stripe wird nur einmal gerufen');
+  // Verlängerung und Ende
+  assert.equal((await hook('customer.subscription.updated', sb({ cancel_at_period_end: false, items: { data: [{ current_period_end: end + 365 * 86400, price: { recurring: { interval: 'year' } } }] } }))).status, 200); assert.equal((await call('/api/access', {}, reg.token)).until, (end + 365 * 86400) * 1000, 'Verlängerung');
+  assert.equal((await hook('customer.subscription.deleted', sb())).status, 200); assert.equal((await call('/api/billing', {}, reg.token)).sub.status, 'canceled'); assert.ok((await call('/api/access', {}, reg.token)).until >= end * 1000, 'Ende entzieht nichts Bezahltes');
+  assert.equal((await call('/api/cancel', { body: { login: name } })).status, 404, 'nach Ende kein laufendes Abo mehr');
+});

@@ -28,3 +28,18 @@ CREATE TABLE IF NOT EXISTS codes (
   created INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS redemptions (code TEXT NOT NULL, user_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (code, user_id));
+-- Bezahl-Abo (Stripe): ein Abo je Konto. Stripe ist die Quelle der Wahrheit, der Server spiegelt nur den Stand.
+CREATE TABLE IF NOT EXISTS subs (
+  user_id INTEGER PRIMARY KEY,
+  customer TEXT NOT NULL DEFAULT '',
+  sub TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT '',
+  plan TEXT NOT NULL DEFAULT '',            -- month | year
+  period_end INTEGER NOT NULL DEFAULT 0,    -- ms, Ende des bezahlten Zeitraums
+  cancel INTEGER NOT NULL DEFAULT 0,        -- 1 = zum Ende des Zeitraums gekündigt
+  canceled_at INTEGER NOT NULL DEFAULT 0,   -- ms, wann die Kündigung erklärt wurde (Nachweis)
+  email TEXT NOT NULL DEFAULT '',
+  updated INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS subs_customer ON subs(customer);
+CREATE INDEX IF NOT EXISTS subs_sub ON subs(sub);

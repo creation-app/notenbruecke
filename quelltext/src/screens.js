@@ -10,7 +10,7 @@ import { SONGS, gainFor, refFor } from './audio.js';
 import { trainSetup, trainCard } from './trainui.js';
 import { accountScreen, loginForm, registerForm } from './accountui.js';
 import { takePending } from './pieceui.js';
-import { accountsOn, ago, pull, redeem } from './account.js';
+import { accountsOn, ago, pull, redeem, checkout } from './account.js';
 import { weakNotes, WEAK_MIN, boardDisc } from './training.js';
 import { INSTR, INSTRUMENTS, isGuitar } from './instrument.js';
 import { SETS, LEVEL_SET, SKIP_KEY } from './levels.js';
@@ -293,7 +293,7 @@ export function settings(app, msg = '') {
     ${accountsOn() ? `<div class="card"><h3>Konto</h3>${p.acct ? `<p>Angemeldet als <b>${esc(p.acct.name)}</b>.</p><p class="muted">${p.acct.expired ? 'Bitte neu anmelden.' : p.acct.err ? 'Noch nicht gesichert – das Spiel versucht es später nochmal.' : `Online gesichert ${ago(p.acct.at)}.`}</p>` : '<p>Sichere deinen Spielstand online und spiele auf jedem Gerät weiter.</p>'}<button class="btn sm ${p.acct ? '' : 'go'}" data-act="acc">${p.acct ? 'Konto verwalten' : 'Konto anlegen oder anmelden'}</button></div>` : ''}
     <div class="card"><h3>Spielstand mitnehmen</h3><p>Dein Kurzcode zum Aufschreiben:</p><p class="shortcode" aria-label="Kurzcode">${exportShort(p, worldIds(), LEVEL_SET)}</p><p class="muted">Der Kurzcode merkt sich, wie weit du bist. Alles (Name, Sterne, Übungspass) steckt im QR-Code.</p><button class="btn sm" data-act="exp">QR-Code und Link</button> <button class="btn sm" data-act="imp">Code eingeben</button></div>
     ${standalone() ? '' : `<div class="card" id="instCard"><h3>Als App aufs Gerät</h3>${window.__install ? '<p>Lege die Notenbrücke wie eine App auf deinen Startbildschirm – mit eigenem Symbol und im Vollbild.</p><button class="btn sm go" data-act="inst">Jetzt installieren</button>' : `<p>${isApple() ? '<b>iPad und iPhone:</b> In Safari auf <b>Teilen</b> tippen (Kästchen mit Pfeil) und dann <b>„Zum Home-Bildschirm“</b> wählen.' : '<b>Android und Computer:</b> Im Browser-Menü <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.'}</p>`}<p class="muted">Auf iPad und iPhone beginnt die App mit leerem Spielstand. Nimm deinen Stand vorher mit dem Kurzcode oder dem QR-Code mit.</p></div>`}
-    <div class="card"><h3>Für Lehrkräfte</h3>${tg('unlock', p.unlockAll, 'Alle Level freischalten', 'Zum gezielten Üben einzelner Noten')}<button class="btn sm ${app._del ? 'danger' : ''}" data-act="del">${app._del ? 'Wirklich löschen? Nochmal tippen' : 'Dieses Profil löschen'}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? (isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString('de-DE')}` : 'Freigeschaltet') : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? '' : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}` : ''}</div></div><p class="note" role="status">${msg}</p>`, {
+    <div class="card"><h3>Für Lehrkräfte</h3>${tg('unlock', p.unlockAll, 'Alle Level freischalten', 'Zum gezielten Üben einzelner Noten')}<button class="btn sm ${app._del ? 'danger' : ''}" data-act="del">${app._del ? 'Wirklich löschen? Nochmal tippen' : 'Dieses Profil löschen'}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? (isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString('de-DE')}` : 'Freigeschaltet') : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? '' : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}${CONFIG.payments ? `<p><a href="../kuendigen/" target="_blank" rel="noopener">Abo kündigen</a></p>` : ''}` : ''}</div></div><p class="note" role="status">${msg}</p>`, {
     inst: async () => { const ev = window.__install; if (!ev) return settings(app); window.__install = null; try { ev.prompt(); await ev.userChoice; } catch (e) { /* abgebrochen */ } settings(app); },
     back: () => { app._del = false; map(app); }, mode: () => { p.mode = p.mode === 'profi' ? 'abenteuer' : 'profi'; app.save(); settings(app); }, keys: () => { p.keys = !p.keys; app.save(); settings(app); },
     mute: () => { app.setMuted(!app.audio.muted); settings(app); },
@@ -332,18 +332,24 @@ export function storyBook(app, upto, back) {
     if (ls.every(l => p.levels[l.id])) html += WORLD_OUTRO[wi].map(t => `<p><i>${esc(t)}</i></p>`).join(''); });
   app.screen(`<div class="maphead"><h2>${upto ? 'Was bisher geschah' : 'Die Geschichte'}</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">${html}</div>`, { back }, 'wide');
 }
+/** Links zu den Pflichtseiten (liegen neben dem Spiel). „Verträge hier kündigen“ ist der Kündigungsbutton nach § 312k BGB: ohne Anmeldung erreichbar. */
+export function legalLinks() {
+  const R = CONFIG.shop ? '../' : '', a = (p, t) => `<a href="${R}${p}/" target="_blank" rel="noopener">${t}</a>`;
+  return `<p class="muted legal">${a('impressum', 'Impressum')} · ${a('datenschutz', 'Datenschutz')} · ${a('widerruf', 'Widerruf')} · ${a('agb', 'AGB')} · ${a('kuendigen', 'Verträge hier kündigen')}</p>`;
+}
 /** Kauf-Variante: Hinweis auf die Vollversion (nur Abo, monatlich oder jährlich). Zugang auch per Gutschein-Code oder Schlüssel. Die Kauf-Adressen kommen aus der Konfiguration. */
 export function paywall(app, level, msg = '') {
-  track('kaufseite'); const p = app.profile, a = p && p.acct, buy = (url, label, act) => url ? `<a class="btn go" href="${esc(url)}" target="_blank" rel="noopener" data-act="${act}">${label}</a>` : `<button class="btn" disabled>${label}</button>`;
-  const open = CONFIG.checkoutMonth || CONFIG.checkoutYear, back = () => paywall(app, level);
+  track('kaufseite'); const p = app.profile, a = p && p.acct, buy = (on, label, act) => on ? `<button class="btn go" data-act="${act}">${label}</button>` : `<button class="btn" disabled>${label}</button>`;
+  const open = CONFIG.payments, back = () => paywall(app, level);
+  const pay = async plan => { const err = t => { document.getElementById('kerr').textContent = t; }; if (!a) return accountScreen(app, back); err('Einen Moment …'); const r = await checkout(app, p, plan); if (!r.ok || !r.url) return err(r.error || 'Das hat nicht geklappt.'); track('kaufklick-' + (plan === 'year' ? 'jahr' : 'monat')); location.href = r.url; };
   app.screen(`<small class="kicker">Für Eltern und Lehrkräfte</small><h2>Weiterspielen mit der Vollversion</h2><p class="lead">${CONFIG.freeCount} Level hast du gespielt, egal auf welcher Stufe du eingestiegen bist. Die Vollversion öffnet alle vier Welten mit ${LEVELS.length} Leveln, Bassschlüssel, Vorzeichen, Training und die Tagesaufgabe.</p>
-    <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth}</p><p>Pro Monat, jederzeit kündbar.</p>${buy(CONFIG.checkoutMonth, 'Abo starten', 'month')}</div>
-    <div class="card"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear}</p><p>Pro Jahr, jederzeit kündbar. Günstiger als zwölf Einzelmonate.</p>${buy(CONFIG.checkoutYear, 'Abo starten', 'year')}</div></div>
-    ${open ? '' : `<p class="note">Der Kauf ist noch nicht freigeschaltet. Bis dahin sind die ${CONFIG.freeCount} freien Level spielbar.</p>`}
+    <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth}</p><p>Pro Monat, jederzeit kündbar.</p>${buy(open, 'Abo starten', 'month')}</div>
+    <div class="card"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear}</p><p>Pro Jahr, jederzeit kündbar. Günstiger als zwölf Einzelmonate.</p>${buy(open, 'Abo starten', 'year')}</div></div>
+    ${open ? `<p class="muted">${esc(CONFIG.vatNote)}. Das Abo verlängert sich automatisch um einen Monat bzw. ein Jahr, bis du kündigst. Kündigen geht jederzeit online, auch ohne Anmeldung (Link unten). Mit der Bestellung stimmst du den AGB zu.</p>` : `<p class="note">Der Kauf ist noch nicht freigeschaltet. Bis dahin sind die ${CONFIG.freeCount} freien Level spielbar.</p>`}
     <label class="fld">Ich habe einen Code<input id="keyIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7QM-4XPD" aria-label="Gutschein-Code"></label><p class="err" id="kerr" role="alert">${esc(msg)}</p>
-    ${a ? '' : '<p class="muted">Codes gehören zu einem Konto, damit sie auf jedem Gerät gelten.</p>'}
-    <div class="row"><button class="btn" data-act="back">Zurück</button>${a ? '' : '<button class="btn" data-act="acct">Konto anlegen oder anmelden</button>'}<button class="btn go" data-act="key">Einlösen</button></div>`, {
-    back: () => map(app), month: () => track('kaufklick-monat'), year: () => track('kaufklick-jahr'), acct: () => accountScreen(app, back),
+    ${a ? '' : '<p class="muted">Abo und Codes gehören zu einem Konto, damit sie auf jedem Gerät gelten.</p>'}
+    <div class="row"><button class="btn" data-act="back">Zurück</button>${a ? '' : '<button class="btn" data-act="acct">Konto anlegen oder anmelden</button>'}<button class="btn go" data-act="key">Einlösen</button></div>${open ? legalLinks() : ''}`, {
+    back: () => map(app), acct: () => accountScreen(app, back), month: () => pay('month'), year: () => pay('year'),
     key: async () => { const err = t => { document.getElementById('kerr').textContent = t; }, v = document.getElementById('keyIn').value.trim(); if (!v) return err('Bitte gib deinen Code ein.');
       try {
         if (/NBK/i.test(v)) { await app.activate(v); return notice(app, 'Vollversion freigeschaltet', 'Alle Welten sind jetzt offen. Viel Spaß!'); }   // älterer Schlüssel, prüfbar ohne Server
@@ -366,7 +372,7 @@ export const VERSION = '2.18 · 02.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">
-    <h3>Die Notenbrücke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre. Version ${VERSION}${CONFIG.shop ? ' · Kauf-Fassung' : ' · Test-Fassung'}.</p>
+    <h3>Die Notenbrücke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre. Version ${VERSION}${CONFIG.shop ? ' · Kauf-Fassung' : ' · Test-Fassung'}.</p>${CONFIG.shop && CONFIG.payments ? legalLinks() : ''}
     <h3>Datenschutz in Kürze</h3><p><b>Mikrofon:</b> Das Spiel wertet den Ton direkt auf diesem Gerät aus, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder übertragen.</p>
     <p><b>Spielstände ohne Konto:</b> Name, Fortschritt und Übungszeiten liegen nur im Browser dieses Geräts. Sie verlassen das Gerät nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
     <p><b>Eigene Stücke:</b> Eine Noten-Datei, die du lädst, wird nur auf diesem Gerät gelesen und nirgendwohin geschickt. Die Noten des Stücks gehören danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des Stücks.</p>

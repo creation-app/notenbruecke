@@ -69,5 +69,9 @@ export async function redeem(app, p, code) {
   const r = await api('/api/redeem', { body: { code }, token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; quietSave(app); }
   if (r.ok) { p.acct.until = r.until; quietSave(app); } return r;
 }
+/** Stripe-Bezahlseite für das Abo öffnen lassen. Gibt bei Erfolg { url } zurück. */
+export async function checkout(app, p, plan) {
+  const r = await api('/api/checkout', { body: { plan }, token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; quietSave(app); } return r;
+}
 export async function changePassword(p, old, password) { return api('/api/password', { body: { old, password }, token: p.acct.token }); }
 export function ago(t) { if (!t) return 'noch nie'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'gerade eben' : s < 3600 ? `vor ${Math.round(s / 60)} Minuten` : s < 86400 ? `vor ${Math.round(s / 3600)} Stunden` : `am ${new Date(t).toLocaleDateString('de-DE')}`; }
