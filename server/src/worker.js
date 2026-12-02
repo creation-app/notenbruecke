@@ -41,6 +41,12 @@ async function session(env, req) {
 }
 async function newSession(env, userId) { const tok = rand(32); await env.DB.prepare('INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)').bind(await sha256(tok), userId, Date.now() + SESSION_DAYS * DAY).run(); return tok; }
 const pub = u => ({ name: u.name, email: u.email || null });
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // ohne I, O, 0, 1: leichter abzuschreiben
+export const newCode = () => { const b = crypto.getRandomValues(new Uint8Array(8)); let c = ''; for (const x of b) c += CODE_CHARS[x & 31]; return c.slice(0, 4) + '-' + c.slice(4); };
+export const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); // Groß/Klein, Bindestrich und Leerzeichen egal
+const pretty = c => c.slice(0, 4) + '-' + c.slice(4);
+async function accessUntil(DB, id) { const r = await DB.prepare('SELECT until FROM access WHERE user_id = ?').bind(id).first(); return r ? r.until : 0; }
+async function grant(DB, id, days, source, now) { const cur = await accessUntil(DB, id), until = Math.max(now, cur) + days * DAY; await DB.prepare('INSERT INTO access (user_id, until, source) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET until = excluded.until, source = excluded.source').bind(id, until, source).run(); return until; }
 
 async function teacherOk(env, req) {
   const m = /^Bearer t\.(\d+)\.(.+)$/.exec(req.headers.get('Authorization') || ''); if (!m || !env.LEHRER_PASSWORT) return false;
@@ -92,6 +98,21 @@ export default {
           return json({ rev: (+b.rev || 0) + 1 });
         }
       }
+      // ---------- Zugang: Enddatum abfragen, Gutschein-Code einlösen ----------
+      if (path === '/api/access' && req.method === 'GET') { const id = await session(env, req); if (!id) return fail(401, 'Bitte melde dich neu an.', { relogin: true }); return json({ until: await accessUntil(DB, id), now }); }
+      if (path === '/api/redeem' && req.method === 'POST') {
+        const id = await session(env, req); if (!id) return fail(401, 'Bitte melde dich neu an.', { relogin: true });
+        const lk = await DB.prepare('SELECT v FROM kv WHERE k = ?').bind('redeem:' + id).first(), st = lk ? JSON.parse(lk.v) : { f: 0, until: 0 };
+        if (st.until > now) return fail(429, `Zu viele falsche Codes. Bitte warte ${Math.ceil((st.until - now) / 60000)} Minuten.`);
+        const b = await body(req) || {}, code = normCode(b.code), bad = async msg => { st.f++; if (st.f >= 8) { st.f = 0; st.until = now + 15 * 60000; } await DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('redeem:' + id, JSON.stringify(st)).run(); return fail(400, msg); };
+        if (code.length !== 8) return bad('Dieser Code sieht nicht richtig aus. Er hat 8 Zeichen, zum Beispiel K7QM-4XPD.');
+        const c = await DB.prepare('SELECT * FROM codes WHERE code = ?').bind(code).first(); if (!c) return bad('Diesen Code gibt es nicht. Bitte prüfe die Schreibweise.');
+        if (c.valid_until && c.valid_until < now) return fail(400, 'Dieser Code ist abgelaufen.');
+        if (await DB.prepare('SELECT 1 FROM redemptions WHERE code = ? AND user_id = ?').bind(code, id).first()) return fail(400, 'Diesen Code hast du schon eingelöst.');
+        const r = await DB.prepare('UPDATE codes SET uses = uses + 1 WHERE code = ? AND uses < max_uses').bind(code).run(); if (!r.meta.changes) return fail(400, 'Dieser Code wurde schon so oft benutzt, wie er erlaubt ist.');
+        await DB.prepare('INSERT INTO redemptions (code, user_id, at) VALUES (?, ?, ?)').bind(code, id, now).run();
+        await DB.prepare('DELETE FROM kv WHERE k = ?').bind('redeem:' + id).run(); const until = await grant(DB, id, c.days, 'code', now); return json({ until, days: c.days });
+      }
       if (path === '/api/logout' && req.method === 'POST') { const m = /^Bearer (.+)$/.exec(req.headers.get('Authorization') || ''); if (m) await DB.prepare('DELETE FROM sessions WHERE token = ?').bind(await sha256(m[1])).run(); return json({ ok: true }); }
       if (path === '/api/password' && req.method === 'POST') {
         const id = await session(env, req); if (!id) return fail(401, 'Bitte melde dich neu an.', { relogin: true }); const b = await body(req) || {}; const u = await DB.prepare('SELECT pw FROM users WHERE id = ?').bind(id).first();
@@ -119,16 +140,30 @@ export default {
         if (!(await teacherOk(env, req))) return fail(401, 'Bitte melde dich als Lehrer neu an.', { relogin: true });
         if (path === '/api/teacher/overview' && req.method === 'GET') {
           const days = Math.max(7, Math.min(365, +url.searchParams.get('days') || 60)), from = today(now - days * DAY);
-          const users = (await DB.prepare('SELECT id, name, email, created, seen, summary FROM users ORDER BY seen DESC').all()).results.map(u => ({ ...u, summary: JSON.parse(u.summary || '{}') }));
+          const users = (await DB.prepare('SELECT u.id, u.name, u.email, u.created, u.seen, u.summary, COALESCE(a.until, 0) AS access FROM users u LEFT JOIN access a ON a.user_id = u.id ORDER BY u.seen DESC').all()).results.map(u => ({ ...u, summary: JSON.parse(u.summary || '{}') }));
           const stats = (await DB.prepare('SELECT day, ev, n FROM stats WHERE day >= ? ORDER BY day').bind(from).all()).results;
           return json({ users, stats, from, now });
+        }
+        if (path === '/api/teacher/codes' && req.method === 'POST') {
+          const b = await body(req) || {}, days = Math.round(+b.days), uses = Math.round(+b.uses || 1), count = Math.round(+b.count || 1), valid = Math.round(+b.validDays || 0), note = String(b.note || '').slice(0, 80);
+          if (!(days >= 1 && days <= 730)) return fail(400, 'Die Laufzeit muss zwischen 1 und 730 Tagen liegen.'); if (!(uses >= 1 && uses <= 1000)) return fail(400, 'Die Zahl der Einlösungen muss zwischen 1 und 1000 liegen.'); if (!(count >= 1 && count <= 50)) return fail(400, 'Es gehen 1 bis 50 Codes auf einmal.');
+          const out = []; for (let i = 0; i < count; i++) { const code = normCode(newCode()); await DB.prepare('INSERT INTO codes (code, days, max_uses, uses, valid_until, note, created) VALUES (?, ?, ?, 0, ?, ?, ?)').bind(code, days, uses, valid ? now + valid * DAY : 0, note, now).run(); out.push(pretty(code)); }
+          return json({ codes: out, days, uses });
+        }
+        if (path === '/api/teacher/codes' && req.method === 'GET') return json({ codes: (await DB.prepare('SELECT * FROM codes ORDER BY created DESC LIMIT 300').all()).results.map(c => ({ ...c, code: pretty(c.code) })), now });
+        const mc = /^\/api\/teacher\/codes\/([A-Za-z0-9-]+)$/.exec(path); if (mc && req.method === 'DELETE') { await DB.prepare('DELETE FROM codes WHERE code = ?').bind(normCode(mc[1])).run(); return json({ ok: true }); }
+        const ma = /^\/api\/teacher\/user\/(\d+)\/access$/.exec(path);
+        if (ma && req.method === 'POST') {
+          const b = await body(req) || {}, id = +ma[1]; if (!(await DB.prepare('SELECT 1 FROM users WHERE id = ?').bind(id).first())) return fail(404, 'Konto nicht gefunden.');
+          if (b.days === 0 || b.clear) { await DB.prepare('DELETE FROM access WHERE user_id = ?').bind(id).run(); return json({ until: 0 }); }
+          const days = Math.round(+b.days); if (!(days >= 1 && days <= 730)) return fail(400, 'Die Laufzeit muss zwischen 1 und 730 Tagen liegen.'); return json({ until: await grant(DB, id, days, 'lehrer', now) });
         }
         const m = /^\/api\/teacher\/user\/(\d+)$/.exec(path), mr = /^\/api\/teacher\/user\/(\d+)\/password$/.exec(path);
         if (mr && req.method === 'POST') { const b = await body(req) || {}, pw = String(b.password || ''); if (pw.length < 6 || pw.length > 100) return fail(400, 'Das neue Passwort braucht mindestens 6 Zeichen.');
           const r = await DB.prepare('UPDATE users SET pw = ?, fails = 0, lock_until = 0 WHERE id = ?').bind(await hashPw(pw), +mr[1]).run(); if (!r.meta.changes) return fail(404, 'Konto nicht gefunden.');
           await DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(+mr[1]).run(); return json({ ok: true }); }
         if (m && req.method === 'GET') { const u = await DB.prepare('SELECT id, name, email, created, seen, state FROM users WHERE id = ?').bind(+m[1]).first(); return u ? json({ ...u, state: JSON.parse(u.state) }) : fail(404, 'Konto nicht gefunden.'); }
-        if (m && req.method === 'DELETE') { await DB.batch([DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(+m[1]), DB.prepare('DELETE FROM users WHERE id = ?').bind(+m[1])]); return json({ ok: true }); }
+        if (m && req.method === 'DELETE') { await DB.batch([DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(+m[1]), DB.prepare('DELETE FROM access WHERE user_id = ?').bind(+m[1]), DB.prepare('DELETE FROM redemptions WHERE user_id = ?').bind(+m[1]), DB.prepare('DELETE FROM users WHERE id = ?').bind(+m[1])]); return json({ ok: true }); }
       }
       return fail(404, 'Nicht gefunden.');
     } catch (e) { return fail(500, 'Serverfehler. Bitte später nochmal versuchen.', { detail: String(e && e.message || e).slice(0, 200) }); }

@@ -44,3 +44,38 @@ test('Nutzungszahlen und Lehrer-Übersicht', async () => {
   const forged = 't.' + (Date.now() + 99999) + '.abc'; assert.equal((await call('/api/teacher/overview', {}, forged)).status, 401, 'gefälschtes Lehrer-Token');
   const tom = r.users.find(u => u.name === 'Tom ' + T); assert.equal((await call(`/api/teacher/user/${tom.id}`, { method: 'DELETE' }, token)).status, 200); assert.ok(!(await call('/api/teacher/overview', {}, token)).users.some(u => u.name === 'Tom ' + T));
 });
+test('Zugang: Code erzeugen, einlösen, verlängern, Fehlerfälle, Lehrer-Freischaltung', async () => {
+  const { token: tt } = await call('/api/teacher/login', { body: { password: 'lehrer-test-123' } });
+  const reg = async n => (await call('/api/register', { body: { name: n + ' ' + T, password: 'geheim1', state: {} } }));
+  const a = await reg('Zoe'), b = await reg('Kai');
+  assert.equal((await call('/api/access', {}, a.token)).until, 0, 'neues Konto: kein Zugang');
+  assert.equal((await call('/api/access')).status, 401);
+  assert.equal((await call('/api/teacher/codes', { body: { days: 30, uses: 2 } })).status, 401, 'Codes nur für den Lehrer');
+  assert.equal((await call('/api/teacher/codes', { body: { days: 0, uses: 1 } }, tt)).status, 400); assert.equal((await call('/api/teacher/codes', { body: { days: 30, count: 99 } }, tt)).status, 400);
+  const mk = await call('/api/teacher/codes', { body: { days: 30, uses: 2, note: 'Klasse 7b' } }, tt); assert.equal(mk.status, 200); const code = mk.codes[0]; assert.match(code, /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+  assert.equal((await call('/api/redeem', { body: { code } })).status, 401, 'ohne Konto geht nichts');
+  assert.equal((await call('/api/redeem', { body: { code: 'ABCD-EFGH' } }, a.token)).status, 400, 'unbekannter Code');
+  let r = await call('/api/redeem', { body: { code: ' ' + code.toLowerCase().replace('-', ' ') } }, a.token); assert.equal(r.status, 200, 'Schreibweise egal'); assert.equal(r.days, 30);
+  const d30 = r.until - Date.now(); assert.ok(d30 > 29.9 * 864e5 && d30 < 30.1 * 864e5);
+  assert.equal((await call('/api/access', {}, a.token)).until, r.until);
+  assert.equal((await call('/api/redeem', { body: { code } }, a.token)).status, 400, 'dasselbe Konto nicht zweimal');
+  assert.equal((await call('/api/redeem', { body: { code } }, b.token)).status, 200, 'zweite Einlösung erlaubt');
+  const c = await reg('Mo'); r = await call('/api/redeem', { body: { code } }, c.token); assert.equal(r.status, 400); assert.match(r.error, /so oft/, 'Einlösungen aufgebraucht');
+  // Verlängerung: zweiter Code addiert sich ans bestehende Ende
+  const mk2 = await call('/api/teacher/codes', { body: { days: 10, uses: 1 } }, tt); const before = (await call('/api/access', {}, a.token)).until;
+  r = await call('/api/redeem', { body: { code: mk2.codes[0] } }, a.token); assert.equal(r.until - before, 10 * 864e5, 'addiert sich');
+  // Teacher-Liste, Übersicht, manuelle Freischaltung, Entziehen
+  const list = await call('/api/teacher/codes', {}, tt); const row = list.codes.find(x => x.code === code); assert.equal(row.uses, 2); assert.equal(row.note, 'Klasse 7b');
+  const ov = await call('/api/teacher/overview', {}, tt); const zoe = ov.users.find(u => u.name === 'Zoe ' + T); assert.ok(zoe.access > Date.now()); const mo = ov.users.find(u => u.name === 'Mo ' + T); assert.equal(mo.access, 0);
+  r = await call(`/api/teacher/user/${mo.id}/access`, { body: { days: 14 } }, tt); assert.equal(r.status, 200); assert.ok(Math.abs((await call('/api/access', {}, c.token)).until - Date.now() - 14 * 864e5) < 5000);
+  assert.equal((await call(`/api/teacher/user/${mo.id}/access`, { body: { days: 0 } }, tt)).until, 0); assert.equal((await call('/api/access', {}, c.token)).until, 0, 'Zugang entzogen');
+  assert.equal((await call(`/api/teacher/user/${mo.id}/access`, { body: { days: 14 } })).status, 401, 'nur Lehrer');
+  // abgelaufener Code und widerrufener Code
+  const old = await call('/api/teacher/codes', { body: { days: 5, uses: 1, validDays: 1 } }, tt); assert.equal((await call('/api/redeem', { body: { code: old.codes[0] } }, c.token)).status, 200, 'noch gültig');
+  const gone = await call('/api/teacher/codes', { body: { days: 5, uses: 5 } }, tt); assert.equal((await call(`/api/teacher/codes/${gone.codes[0]}`, { method: 'DELETE' }, tt)).status, 200); assert.equal((await call('/api/redeem', { body: { code: gone.codes[0] } }, b.token)).status, 400, 'gelöscht');
+});
+test('Zugang: Sperre bei vielen falschen Codes', async () => {
+  const u = await call('/api/register', { body: { name: 'Rate ' + T, password: 'geheim1', state: {} } });
+  for (let i = 0; i < 8; i++) await call('/api/redeem', { body: { code: 'AAAA-AAA' + i } }, u.token);
+  const r = await call('/api/redeem', { body: { code: 'AAAA-AAAA' } }, u.token); assert.equal(r.status, 429); assert.match(r.error, /warte/);
+});
