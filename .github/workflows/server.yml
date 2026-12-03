@@ -92,7 +92,7 @@ jobs:
           MAIL_SCRIPT_KEY: ${{ secrets.MAIL_SCRIPT_KEY }}
           SITE_URL: ${{ secrets.SITE_URL }}
         run: |
-          [ -n "$SITE_URL" ] || SITE_URL="https://${{ github.repository_owner }}.github.io/notenbruecke"
+          [ -n "$SITE_URL" ] || SITE_URL="https://notenbruecke.de"
           for v in STRIPE_KEY STRIPE_WEBHOOK_SECRET STRIPE_PRICE_MONTH STRIPE_PRICE_YEAR RESEND_API_KEY MAIL_FROM MAIL_SCRIPT_URL MAIL_SCRIPT_KEY SITE_URL; do
             if [ -n "${!v}" ]; then printf '%s' "${!v}" | npx wrangler secret put "$v" > /dev/null && echo "ok  $v hinterlegt"; else echo "–   $v nicht eingetragen"; fi
           done
