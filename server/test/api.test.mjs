@@ -82,7 +82,7 @@ test('Zugang: Sperre bei vielen falschen Codes', async () => {
 // ---------- Bezahl-Abo: Stripe wird durch eine kleine Attrappe auf Port 8799 ersetzt (.dev.vars: STRIPE_API und MAIL_API zeigen darauf) ----------
 import http from 'node:http'; import crypto from 'node:crypto';
 const SECRET = 'whsec_test', seen = []; const mock = http.createServer((req, res) => { let b = ''; req.on('data', d => b += d); req.on('end', () => { seen.push({ m: req.method, u: req.url, b, auth: req.headers.authorization }); res.setHeader('Content-Type', 'application/json');
-  if (req.url === '/v1/checkout/sessions') return res.end(JSON.stringify({ id: 'cs_1', url: 'https://checkout.stripe.test/c/pay_1' })); if (req.url.startsWith('/v1/subscriptions/')) return res.end(JSON.stringify({ id: 'sub_TEST42', cancel_at_period_end: true })); if (req.url === '/emails') return res.end('{"id":"m1"}'); res.statusCode = 404; res.end('{}'); }); });
+  if (req.url === '/v1/checkout/sessions') return res.end(JSON.stringify({ id: 'cs_1', url: 'https://checkout.stripe.test/c/pay_1' })); if (req.url.startsWith('/v1/subscriptions/')) return res.end(JSON.stringify({ id: 'sub_TEST42', cancel_at_period_end: true })); if (req.url === '/emails') return res.end('{"id":"m1"}'); if (req.url === '/script') return res.end('{"ok":true}'); res.statusCode = 404; res.end('{}'); }); });
 const hook = async (type, object, opt = {}) => { const raw = JSON.stringify({ type, data: { object } }), t = opt.t || Math.floor(Date.now() / 1000), sig = opt.sig || crypto.createHmac('sha256', SECRET).update(`${t}.${raw}`).digest('hex');
   const r = await fetch(API + '/api/stripe/webhook', { method: 'POST', headers: { 'Stripe-Signature': `t=${t},v1=${sig}` }, body: raw }); return { status: r.status, ...(await r.json().catch(() => ({}))) }; };
 test('Abo: Checkout, Webhook mit Unterschrift, Zugang, Kündigung ohne Anmeldung', async t => {
@@ -103,7 +103,7 @@ test('Abo: Checkout, Webhook mit Unterschrift, Zugang, Kündigung ohne Anmeldung
   // Kündigung ohne Anmeldung
   assert.equal((await call('/api/cancel', { body: { login: '' } })).status, 400); assert.equal((await call('/api/cancel', { body: { login: 'gibt-es-nicht-' + T } })).status, 404);
   r = await call('/api/cancel', { body: { login: name } }); assert.equal(r.status, 200); assert.match(r.ref, /^K-TEST42$/); assert.equal(r.endsAt, end * 1000); assert.equal(r.mailed, true);
-  assert.match(seen.find(s => s.u === '/v1/subscriptions/sub_TEST42').b, /cancel_at_period_end=true/); const em = JSON.parse(seen.find(s => s.u === '/emails').b); assert.deepEqual(em.to, [mail]); assert.match(em.text, /Kündigung ist bei uns eingegangen/); assert.match(em.text, /K-TEST42/);
+  assert.match(seen.find(s => s.u === '/v1/subscriptions/sub_TEST42').b, /cancel_at_period_end=true/); const em = JSON.parse(seen.find(s => s.u === '/script').b); assert.equal(em.key, 'skript-test'); assert.equal(em.to, mail); assert.match(em.text, /Kündigung ist bei uns eingegangen/); assert.match(em.text, /K-TEST42/);
   bi = await call('/api/billing', {}, reg.token); assert.equal(bi.sub.cancel, true); assert.equal(bi.until, end * 1000, 'Zugang bleibt bis Periodenende');
   assert.equal((await call('/api/cancel', { body: { login: mail } })).status, 200, 'zweiter Klick (per E-Mail) ist harmlos'); assert.equal(seen.filter(s => s.u.startsWith('/v1/subscriptions/')).length, 1, 'Stripe wird nur einmal gerufen');
   // Verlängerung und Ende

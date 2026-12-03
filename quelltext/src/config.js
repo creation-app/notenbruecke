@@ -5,8 +5,8 @@ export const CONFIG = {
   shop: typeof window !== 'undefined' && !!window.NB_SHOP,
   freeCount: 5,                                       // so viele Level darf man in der Kauf-Variante spielen, egal auf welcher Stufe man startet
   priceMonth: '4,99 €', priceYear: '29,99 €',         // nur Abo, kein Einmalkauf
-  payments: false,                                    // true erst, wenn Stripe-Zugangsdaten im Repository stehen (siehe server/README.md); false = Kaufknöpfe grau
-  vatNote: 'Endpreis inkl. gesetzlicher Umsatzsteuer', // vor dem Start prüfen: Regelbesteuerung oder Kleinunternehmer (§ 19 UStG)?
+  payments: true,                                     // true erst, wenn Stripe-Zugangsdaten im Repository stehen (siehe server/README.md); false = Kaufknöpfe grau
+  vatNote: 'Endpreis, keine Umsatzsteuer (Kleinunternehmer nach § 19 UStG)', // vor dem Start prüfen: Regelbesteuerung oder Kleinunternehmer (§ 19 UStG)?
   apiUrl: (typeof window !== 'undefined' && window.NB_API !== undefined) ? window.NB_API : API_URL,  // Server für Konten und Statistik; leer = beides aus
   pubKey: {"kty":"EC","crv":"P-256","x":"6ZA8UmaJ8MpG0x4OnGe_dMbzVTbSnzEW7kJwKpGBObI","y":"ltiwubgM3vXBnjZ6hzAn4PZDQKpiJpuhDKL-x1BAxAU"},
 };
