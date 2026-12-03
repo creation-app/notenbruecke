@@ -13,4 +13,8 @@ fs.copyFileSync('static/sw.js', 'dist/sw.js'); fs.copyFileSync('static/manifest.
 const api = (fs.readFileSync('src/config.js', 'utf8').match(/API_URL = '([^']*)'/) || [])[1] || '';
 const lr = await build({ entryPoints: ['src/lehrer.js'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2019' });
 fs.mkdirSync('dist/lehrer', { recursive: true }); fs.writeFileSync('dist/lehrer/index.html', fs.readFileSync('src/lehrer.template.html', 'utf8').replace("/*API*/''", () => JSON.stringify(api)).replace('/*BUNDLE*/', () => lr.outputFiles[0].text.replace(/<\/script/g, '<\\/script')));
+// Pflichtseiten (Impressum, Datenschutz, Widerruf, AGB) und Kündigungsseite
+import { pages, missing } from './src/recht.mjs'; import { GEPRUEFT } from './src/anbieter.mjs';
+for (const [dir, html] of Object.entries(pages(api))) { fs.mkdirSync('dist/' + dir, { recursive: true }); fs.writeFileSync(`dist/${dir}/index.html`, html); }
+if (missing().length || !GEPRUEFT) console.log('HINWEIS Pflichtseiten sind noch Entwürfe: ' + (missing().length ? 'es fehlen Angaben in src/anbieter.mjs (' + missing().join(', ') + '); ' : '') + (GEPRUEFT ? '' : 'rechtliche Prüfung steht aus.'));
 console.log('gebaut:', (page(false).length / 1024).toFixed(0), 'KB (Test- und Kauf-Fassung)');

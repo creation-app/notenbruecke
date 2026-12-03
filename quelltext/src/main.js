@@ -83,13 +83,17 @@ class App {
     if (this.state.licenseKey) { try { this.license = await verifyKey(this.state.licenseKey); } catch (e) { this.license = null; } }
     const h = decodeURIComponent(location.hash || ''); const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } };
     if (h.startsWith('#k=')) { clear(); try { await this.activate(h.slice(3)); S.notice(this, 'Vollversion freigeschaltet', this.license.until ? `Dein Abo läuft bis zum ${this.license.until.toLocaleDateString('de-DE')}. Viel Spaß!` : 'Alle Welten sind jetzt offen. Viel Spaß!'); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
+    else if (h === '#bezahlt') { clear(); S.notice(this, 'Danke!', 'Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.'); (async () => { for (let i = 0; i < 8 && !this.licensed; i++) { await new Promise(r => setTimeout(r, 2500)); await ACC.refreshAccess(this, this.profile); } if (this.licensed) this.toast('Vollversion freigeschaltet. Viel Spaß!'); })(); }
     else if (h.startsWith('#p=')) { clear(); try { this.pendingPiece = decodePiece(h.slice(3)); PU.pendingNotice(this); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
     else if (h.startsWith('#s=')) { clear(); try { const p = await importPayload(h.slice(3)); S.confirmImport(this, p); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
   }
   async activate(key) { const lic = await verifyKey(key); if (!isActive(lic)) throw new Error('Dieser Schlüssel ist abgelaufen.'); this.license = lic; this.state.licenseKey = String(key).replace(/\s+/g, ''); this.save(); track('freigeschaltet-' + lic.type); return lic; }
-  get licensed() { return isActive(this.license); }
-  /** In der Kauf-Variante sind nur die ersten Level frei. */
-  locked(level) { return CONFIG.shop && !this.licensed && !CONFIG.freeLevels.includes(level.id); }
+  /** Zugang bis (ms): das spätere Ende aus Schlüssel und Konto-Zugang (Code, Lehrer-Freischaltung, Abo). 0 = keiner. */
+  get accessUntil() { const p = this.profile, k = this.license ? (this.license.until ? this.license.until.getTime() + 864e5 : Infinity) : 0; return Math.max(k, (p && p.acct && p.acct.until) || 0); }
+  get licensed() { return this.accessUntil > Date.now(); }
+  /** In der Kauf-Variante sind fünf Level frei – die ersten fünf, die man tatsächlich spielt, egal auf welcher Stufe man einsteigt. Schon gespielte bleiben offen. */
+  locked(level) { const p = this.profile; return CONFIG.shop && !this.licensed && !!p && !p.levels[level.id] && Object.keys(p.levels).length >= CONFIG.freeCount; }
+  get freeLeft() { const p = this.profile; return p ? Math.max(0, CONFIG.freeCount - Object.keys(p.levels).length) : CONFIG.freeCount; }
   get profile() { return this.state.profiles.find(p => p.id === this.state.current) || null; }
   get keysOn() { const p = this.profile; return this.keysSession || !!(p && p.keys); }
   get listening() { return this.audio.micState === 'on' && !this.keysOn; }

@@ -14,6 +14,38 @@ function same(a, b) { if (typeof a !== 'string' || typeof b !== 'string' || a.le
 export async function checkPw(pw, stored) { const [, iter, salt, h] = String(stored).split('$'); return !!h && same(await pbkdf2(pw, salt, +iter), h); }
 async function hmac(secret, msg) { const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return b64(await crypto.subtle.sign('HMAC', k, enc.encode(msg))); }
 
+// ---------- Bezahl-Abo über Stripe (Checkout-Seite von Stripe, keine Kartendaten auf unserem Server) ----------
+const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hmacHex(secret, msg) { const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return hex(await crypto.subtle.sign('HMAC', k, enc.encode(msg))); }
+/** Prüft die Unterschrift von Stripe (Header „Stripe-Signature“), damit niemand einen Zugang vortäuschen kann. */
+export async function stripeSigOk(secret, header, raw, now = Date.now(), tolerance = 300) {
+  const parts = Object.fromEntries(String(header || '').split(',').map(x => x.split('=')).filter(x => x.length === 2)), t = +parts.t; if (!secret || !t || !parts.v1 || Math.abs(now / 1000 - t) > tolerance) return false;
+  return same(await hmacHex(secret, `${t}.${raw}`), parts.v1);
+}
+const form = (o, pre = '', out = []) => { for (const [k, v] of Object.entries(o)) { const key = pre ? `${pre}[${k}]` : k; if (v && typeof v === 'object') form(v, key, out); else if (v !== undefined && v !== null) out.push(encodeURIComponent(key) + '=' + encodeURIComponent(v)); } return out; };
+async function stripe(env, path, body) {
+  const r = await fetch((env.STRIPE_API || 'https://api.stripe.com') + path, { method: 'POST', headers: { Authorization: 'Bearer ' + env.STRIPE_KEY, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form(body).join('&') });
+  const j = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, j };
+}
+/** E-Mail über Resend (optional). Ohne Schlüssel wird nichts verschickt. */
+async function mail(env, to, subject, text) {
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM || !to) return false;
+  try { const r = await fetch((env.MAIL_API || 'https://api.resend.com') + '/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text }) }); return r.ok; } catch (e) { return false; }
+}
+const fmtDay = t => new Date(t + 3600000).toISOString().slice(0, 10).split('-').reverse().join('.');
+/** Stand eines Stripe-Abos in die Datenbank übernehmen und den Zugang bis zum Ende des bezahlten Zeitraums setzen. */
+async function applySub(DB, sb, userId, email, now) {
+  const item = sb.items && sb.items.data && sb.items.data[0] || {}, endSec = sb.current_period_end || item.current_period_end || 0, plan = (item.price && item.price.recurring && item.price.recurring.interval === 'year') || (sb.plan && sb.plan.interval === 'year') ? 'year' : 'month';
+  let uid = userId || +(sb.metadata && sb.metadata.user_id) || 0;
+  if (!uid) { const r = await DB.prepare('SELECT user_id FROM subs WHERE sub = ? OR customer = ?').bind(sb.id || '', sb.customer || '').first(); uid = r ? r.user_id : 0; }
+  if (!uid || !(await DB.prepare('SELECT 1 FROM users WHERE id = ?').bind(uid).first())) return false;
+  const old = await DB.prepare('SELECT email, canceled_at FROM subs WHERE user_id = ?').bind(uid).first(), end = endSec * 1000;
+  await DB.prepare('INSERT INTO subs (user_id, customer, sub, status, plan, period_end, cancel, canceled_at, email, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET customer = excluded.customer, sub = excluded.sub, status = excluded.status, plan = excluded.plan, period_end = excluded.period_end, cancel = excluded.cancel, email = CASE WHEN excluded.email != \'\' THEN excluded.email ELSE subs.email END, updated = excluded.updated')
+    .bind(uid, sb.customer || '', sb.id || '', sb.status || '', plan, end, sb.cancel_at_period_end || sb.status === 'canceled' ? 1 : 0, (old && old.canceled_at) || 0, email || (old && old.email) || '', now).run();
+  if (end > now && ['active', 'trialing', 'past_due', 'canceled'].includes(sb.status)) { const cur = await accessUntil(DB, uid); if (end > cur) await DB.prepare('INSERT INTO access (user_id, until, source) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET until = excluded.until, source = excluded.source').bind(uid, end, 'abo').run(); }
+  return true;
+}
+
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Max-Age': '86400' };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS } });
 const fail = (status, msg, extra = {}) => json({ error: msg, ...extra }, status);
@@ -41,6 +73,12 @@ async function session(env, req) {
 }
 async function newSession(env, userId) { const tok = rand(32); await env.DB.prepare('INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)').bind(await sha256(tok), userId, Date.now() + SESSION_DAYS * DAY).run(); return tok; }
 const pub = u => ({ name: u.name, email: u.email || null });
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // ohne I, O, 0, 1: leichter abzuschreiben
+export const newCode = () => { const b = crypto.getRandomValues(new Uint8Array(8)); let c = ''; for (const x of b) c += CODE_CHARS[x & 31]; return c.slice(0, 4) + '-' + c.slice(4); };
+export const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); // Groß/Klein, Bindestrich und Leerzeichen egal
+const pretty = c => c.slice(0, 4) + '-' + c.slice(4);
+async function accessUntil(DB, id) { const r = await DB.prepare('SELECT until FROM access WHERE user_id = ?').bind(id).first(); return r ? r.until : 0; }
+async function grant(DB, id, days, source, now) { const cur = await accessUntil(DB, id), until = Math.max(now, cur) + days * DAY; await DB.prepare('INSERT INTO access (user_id, until, source) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET until = excluded.until, source = excluded.source').bind(id, until, source).run(); return until; }
 
 async function teacherOk(env, req) {
   const m = /^Bearer t\.(\d+)\.(.+)$/.exec(req.headers.get('Authorization') || ''); if (!m || !env.LEHRER_PASSWORT) return false;
@@ -92,6 +130,61 @@ export default {
           return json({ rev: (+b.rev || 0) + 1 });
         }
       }
+      // ---------- Zugang: Enddatum abfragen, Gutschein-Code einlösen ----------
+      if (path === '/api/access' && req.method === 'GET') { const id = await session(env, req); if (!id) return fail(401, 'Bitte melde dich neu an.', { relogin: true }); return json({ until: await accessUntil(DB, id), now }); }
+      if (path === '/api/redeem' && req.method === 'POST') {
+        const id = await session(env, req); if (!id) return fail(401, 'Bitte melde dich neu an.', { relogin: true });
+        const lk = await DB.prepare('SELECT v FROM kv WHERE k = ?').bind('redeem:' + id).first(), st = lk ? JSON.parse(lk.v) : { f: 0, until: 0 };
+        if (st.until > now) return fail(429, `Zu viele falsche Codes. Bitte warte ${Math.ceil((st.until - now) / 60000)} Minuten.`);
+        const b = await body(req) || {}, code = normCode(b.code), bad = async msg => { st.f++; if (st.f >= 8) { st.f = 0; st.until = now + 15 * 60000; } await DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('redeem:' + id, JSON.stringify(st)).run(); return fail(400, msg); };
+        if (code.length !== 8) return bad('Dieser Code sieht nicht richtig aus. Er hat 8 Zeichen, zum Beispiel K7QM-4XPD.');
+        const c = await DB.prepare('SELECT * FROM codes WHERE code = ?').bind(code).first(); if (!c) return bad('Diesen Code gibt es nicht. Bitte prüfe die Schreibweise.');
+        if (c.valid_until && c.valid_until < now) return fail(400, 'Dieser Code ist abgelaufen.');
+        if (await DB.prepare('SELECT 1 FROM redemptions WHERE code = ? AND user_id = ?').bind(code, id).first()) return fail(400, 'Diesen Code hast du schon eingelöst.');
+        const r = await DB.prepare('UPDATE codes SET uses = uses + 1 WHERE code = ? AND uses < max_uses').bind(code).run(); if (!r.meta.changes) return fail(400, 'Dieser Code wurde schon so oft benutzt, wie er erlaubt ist.');
+        await DB.prepare('INSERT INTO redemptions (code, user_id, at) VALUES (?, ?, ?)').bind(code, id, now).run();
+        await DB.prepare('DELETE FROM kv WHERE k = ?').bind('redeem:' + id).run(); const until = await grant(DB, id, c.days, 'code', now); return json({ until, days: c.days });
+      }
+      // ---------- Abo abschließen: Stripe-Checkout-Seite anlegen, die Adresse zurückgeben ----------
+      if (path === '/api/checkout' && req.method === 'POST') {
+        if (!env.STRIPE_KEY) return fail(503, 'Der Kauf ist noch nicht freigeschaltet.');
+        const id = await session(env, req); if (!id) return fail(401, 'Bitte melde dich an, damit dein Abo zu deinem Konto gehört.', { relogin: true });
+        const b = await body(req) || {}, price = b.plan === 'year' ? env.STRIPE_PRICE_YEAR : b.plan === 'month' ? env.STRIPE_PRICE_MONTH : ''; if (!price) return fail(400, 'Unbekannter Tarif.');
+        const u = await DB.prepare('SELECT name, email FROM users WHERE id = ?').bind(id).first(); if (!u) return fail(401, 'Konto nicht gefunden.', { relogin: true });
+        const cur = await DB.prepare('SELECT status, cancel FROM subs WHERE user_id = ?').bind(id).first(); if (cur && ['active', 'trialing', 'past_due'].includes(cur.status) && !cur.cancel) return fail(409, 'Du hast schon ein laufendes Abo.');
+        const site = (env.SITE_URL || '').replace(/\/+$/, '');
+        const r = await stripe(env, '/v1/checkout/sessions', { mode: 'subscription', 'line_items': { 0: { price, quantity: 1 } }, client_reference_id: String(id), customer_email: u.email || undefined, locale: 'de', billing_address_collection: 'auto',
+          success_url: site + '/shop/#bezahlt', cancel_url: site + '/shop/', subscription_data: { metadata: { user_id: String(id) } },
+          custom_text: { submit: { message: 'Mit Klick auf „Abonnieren“ bestellst du zahlungspflichtig. Das Abo verlängert sich automatisch, bis du es kündigst. Kündigen kannst du jederzeit online unter ' + site + '/kuendigen/ . Widerruf: ' + site + '/widerruf/' } } });
+        if (!r.ok || !r.j.url) return fail(502, 'Die Bezahlseite konnte gerade nicht geöffnet werden. Bitte versuche es später nochmal.'); return json({ url: r.j.url });
+      }
+      // ---------- Stripe meldet: bezahlt, verlängert, gekündigt (Unterschrift wird geprüft) ----------
+      if (path === '/api/stripe/webhook' && req.method === 'POST') {
+        const raw = await req.text(); if (!(await stripeSigOk(env.STRIPE_WEBHOOK_SECRET, req.headers.get('Stripe-Signature'), raw, now))) return fail(400, 'Ungültige Unterschrift.');
+        let ev; try { ev = JSON.parse(raw); } catch (e) { return fail(400, 'Ungültige Anfrage.'); } const o = ev && ev.data && ev.data.object || {};
+        if (ev.type === 'checkout.session.completed' && o.subscription) {
+          const uid = +o.client_reference_id || 0, email = (o.customer_details && o.customer_details.email) || o.customer_email || ''; if (uid) await DB.prepare('INSERT INTO subs (user_id, customer, sub, email, updated) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET customer = excluded.customer, sub = excluded.sub, email = excluded.email, updated = excluded.updated').bind(uid, o.customer || '', o.subscription, email, now).run();
+        } else if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type || '')) await applySub(DB, ev.type.endsWith('deleted') ? { ...o, status: 'canceled', cancel_at_period_end: true } : o, 0, '', now);
+        return json({ received: true });
+      }
+      // ---------- Abo-Stand für das eigene Konto ----------
+      if (path === '/api/billing' && req.method === 'GET') {
+        const id = await session(env, req); if (!id) return fail(401, 'Bitte melde dich neu an.', { relogin: true }); const r = await DB.prepare('SELECT status, plan, period_end, cancel FROM subs WHERE user_id = ?').bind(id).first();
+        return json({ sub: r ? { status: r.status, plan: r.plan, until: r.period_end, cancel: !!r.cancel } : null, until: await accessUntil(DB, id) });
+      }
+      // ---------- Kündigung ohne Anmeldung (Kündigungsbutton nach § 312k BGB): Konto-Angabe genügt, gekündigt wird zum Ende des bezahlten Zeitraums ----------
+      if (path === '/api/cancel' && req.method === 'POST') {
+        if (!env.STRIPE_KEY) return fail(503, 'Es gibt noch keine Abos.');
+        const ip = req.headers.get('CF-Connecting-IP') || 'x', key = 'cancel:' + (await sha256(ip)).slice(0, 16) + ':' + today(now), lim = await DB.prepare('SELECT v FROM kv WHERE k = ?').bind(key).first(), n = lim ? +lim.v : 0;
+        if (n >= 20) return fail(429, 'Zu viele Versuche heute. Bitte schreibe uns eine E-Mail.'); await DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(key, String(n + 1)).run();
+        const b = await body(req) || {}, login = String(b.login || '').trim(); if (!login) return fail(400, 'Bitte gib den Benutzernamen oder die E-Mail-Adresse deines Kontos ein.');
+        const row = await DB.prepare('SELECT s.* FROM subs s JOIN users u ON u.id = s.user_id WHERE (u.name = ? OR u.email = ? OR s.email = ?) AND s.sub != \'\' ORDER BY s.updated DESC LIMIT 1').bind(login, login, login).first();
+        if (!row || !['active', 'trialing', 'past_due'].includes(row.status)) return fail(404, 'Zu dieser Angabe gibt es kein laufendes Abo. Prüfe die Schreibweise oder schreibe uns eine E-Mail.');
+        const r = row.cancel ? { ok: true, j: {} } : await stripe(env, '/v1/subscriptions/' + encodeURIComponent(row.sub), { cancel_at_period_end: 'true' }); if (!r.ok) return fail(502, 'Die Kündigung konnte gerade nicht ausgeführt werden. Bitte versuche es später nochmal oder schreibe uns eine E-Mail.');
+        await DB.prepare('UPDATE subs SET cancel = 1, canceled_at = CASE WHEN canceled_at = 0 THEN ? ELSE canceled_at END, updated = ? WHERE user_id = ?').bind(now, now, row.user_id).run();
+        const ref = 'K-' + String(row.sub).slice(-6).toUpperCase(), stamp = new Date(now).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }), text = `Deine Kündigung ist bei uns eingegangen.\n\nVertrag: Abo „Die Notenbrücke“ (${row.plan === 'year' ? 'Jahr' : 'Monat'}), Referenz ${ref}\nErklärt am: ${stamp}\nDas Abo endet am: ${fmtDay(row.period_end)}. Bis dahin kannst du die Vollversion weiter nutzen.\n`;
+        const mailed = await mail(env, row.email, 'Bestätigung deiner Kündigung', text); return json({ ok: true, ref, at: now, stamp, endsAt: row.period_end, plan: row.plan, mailed });
+      }
       if (path === '/api/logout' && req.method === 'POST') { const m = /^Bearer (.+)$/.exec(req.headers.get('Authorization') || ''); if (m) await DB.prepare('DELETE FROM sessions WHERE token = ?').bind(await sha256(m[1])).run(); return json({ ok: true }); }
       if (path === '/api/password' && req.method === 'POST') {
         const id = await session(env, req); if (!id) return fail(401, 'Bitte melde dich neu an.', { relogin: true }); const b = await body(req) || {}; const u = await DB.prepare('SELECT pw FROM users WHERE id = ?').bind(id).first();
@@ -119,16 +212,30 @@ export default {
         if (!(await teacherOk(env, req))) return fail(401, 'Bitte melde dich als Lehrer neu an.', { relogin: true });
         if (path === '/api/teacher/overview' && req.method === 'GET') {
           const days = Math.max(7, Math.min(365, +url.searchParams.get('days') || 60)), from = today(now - days * DAY);
-          const users = (await DB.prepare('SELECT id, name, email, created, seen, summary FROM users ORDER BY seen DESC').all()).results.map(u => ({ ...u, summary: JSON.parse(u.summary || '{}') }));
+          const users = (await DB.prepare('SELECT u.id, u.name, u.email, u.created, u.seen, u.summary, COALESCE(a.until, 0) AS access FROM users u LEFT JOIN access a ON a.user_id = u.id ORDER BY u.seen DESC').all()).results.map(u => ({ ...u, summary: JSON.parse(u.summary || '{}') }));
           const stats = (await DB.prepare('SELECT day, ev, n FROM stats WHERE day >= ? ORDER BY day').bind(from).all()).results;
           return json({ users, stats, from, now });
+        }
+        if (path === '/api/teacher/codes' && req.method === 'POST') {
+          const b = await body(req) || {}, days = Math.round(+b.days), uses = Math.round(+b.uses || 1), count = Math.round(+b.count || 1), valid = Math.round(+b.validDays || 0), note = String(b.note || '').slice(0, 80);
+          if (!(days >= 1 && days <= 730)) return fail(400, 'Die Laufzeit muss zwischen 1 und 730 Tagen liegen.'); if (!(uses >= 1 && uses <= 1000)) return fail(400, 'Die Zahl der Einlösungen muss zwischen 1 und 1000 liegen.'); if (!(count >= 1 && count <= 50)) return fail(400, 'Es gehen 1 bis 50 Codes auf einmal.');
+          const out = []; for (let i = 0; i < count; i++) { const code = normCode(newCode()); await DB.prepare('INSERT INTO codes (code, days, max_uses, uses, valid_until, note, created) VALUES (?, ?, ?, 0, ?, ?, ?)').bind(code, days, uses, valid ? now + valid * DAY : 0, note, now).run(); out.push(pretty(code)); }
+          return json({ codes: out, days, uses });
+        }
+        if (path === '/api/teacher/codes' && req.method === 'GET') return json({ codes: (await DB.prepare('SELECT * FROM codes ORDER BY created DESC LIMIT 300').all()).results.map(c => ({ ...c, code: pretty(c.code) })), now });
+        const mc = /^\/api\/teacher\/codes\/([A-Za-z0-9-]+)$/.exec(path); if (mc && req.method === 'DELETE') { await DB.prepare('DELETE FROM codes WHERE code = ?').bind(normCode(mc[1])).run(); return json({ ok: true }); }
+        const ma = /^\/api\/teacher\/user\/(\d+)\/access$/.exec(path);
+        if (ma && req.method === 'POST') {
+          const b = await body(req) || {}, id = +ma[1]; if (!(await DB.prepare('SELECT 1 FROM users WHERE id = ?').bind(id).first())) return fail(404, 'Konto nicht gefunden.');
+          if (b.days === 0 || b.clear) { await DB.prepare('DELETE FROM access WHERE user_id = ?').bind(id).run(); return json({ until: 0 }); }
+          const days = Math.round(+b.days); if (!(days >= 1 && days <= 730)) return fail(400, 'Die Laufzeit muss zwischen 1 und 730 Tagen liegen.'); return json({ until: await grant(DB, id, days, 'lehrer', now) });
         }
         const m = /^\/api\/teacher\/user\/(\d+)$/.exec(path), mr = /^\/api\/teacher\/user\/(\d+)\/password$/.exec(path);
         if (mr && req.method === 'POST') { const b = await body(req) || {}, pw = String(b.password || ''); if (pw.length < 6 || pw.length > 100) return fail(400, 'Das neue Passwort braucht mindestens 6 Zeichen.');
           const r = await DB.prepare('UPDATE users SET pw = ?, fails = 0, lock_until = 0 WHERE id = ?').bind(await hashPw(pw), +mr[1]).run(); if (!r.meta.changes) return fail(404, 'Konto nicht gefunden.');
           await DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(+mr[1]).run(); return json({ ok: true }); }
         if (m && req.method === 'GET') { const u = await DB.prepare('SELECT id, name, email, created, seen, state FROM users WHERE id = ?').bind(+m[1]).first(); return u ? json({ ...u, state: JSON.parse(u.state) }) : fail(404, 'Konto nicht gefunden.'); }
-        if (m && req.method === 'DELETE') { await DB.batch([DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(+m[1]), DB.prepare('DELETE FROM users WHERE id = ?').bind(+m[1])]); return json({ ok: true }); }
+        if (m && req.method === 'DELETE') { await DB.batch([DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(+m[1]), DB.prepare('DELETE FROM access WHERE user_id = ?').bind(+m[1]), DB.prepare('DELETE FROM redemptions WHERE user_id = ?').bind(+m[1]), DB.prepare('DELETE FROM users WHERE id = ?').bind(+m[1])]); return json({ ok: true }); }
       }
       return fail(404, 'Nicht gefunden.');
     } catch (e) { return fail(500, 'Serverfehler. Bitte später nochmal versuchen.', { detail: String(e && e.message || e).slice(0, 200) }); }
