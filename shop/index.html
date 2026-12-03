@@ -1679,9 +1679,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         priceMonth: "4,99 \u20AC",
         priceYear: "29,99 \u20AC",
         // nur Abo, kein Einmalkauf
-        payments: false,
+        payments: true,
         // true erst, wenn Stripe-Zugangsdaten im Repository stehen (siehe server/README.md); false = Kaufknöpfe grau
-        vatNote: "Endpreis inkl. gesetzlicher Umsatzsteuer",
+        vatNote: "Endpreis, keine Umsatzsteuer (Kleinunternehmer nach \xA7 19 UStG)",
         // vor dem Start prüfen: Regelbesteuerung oder Kleinunternehmer (§ 19 UStG)?
         apiUrl: typeof window !== "undefined" && window.NB_API !== void 0 ? window.NB_API : API_URL,
         // Server für Konten und Statistik; leer = beides aus

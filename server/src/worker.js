@@ -27,10 +27,14 @@ async function stripe(env, path, body) {
   const r = await fetch((env.STRIPE_API || 'https://api.stripe.com') + path, { method: 'POST', headers: { Authorization: 'Bearer ' + env.STRIPE_KEY, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form(body).join('&') });
   const j = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, j };
 }
-/** E-Mail über Resend (optional). Ohne Schlüssel wird nichts verschickt. */
+/** E-Mail verschicken (optional): entweder über ein Google-Apps-Script mit dem Gmail-Konto des Anbieters (MAIL_SCRIPT_URL + MAIL_SCRIPT_KEY, gratis) oder über Resend (RESEND_API_KEY + MAIL_FROM, braucht eigene Domain). Ohne beides wird nichts verschickt. */
 async function mail(env, to, subject, text) {
-  if (!env.RESEND_API_KEY || !env.MAIL_FROM || !to) return false;
-  try { const r = await fetch((env.MAIL_API || 'https://api.resend.com') + '/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text }) }); return r.ok; } catch (e) { return false; }
+  if (!to) return false;
+  try {
+    if (env.MAIL_SCRIPT_URL && env.MAIL_SCRIPT_KEY) { const r = await fetch(env.MAIL_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: env.MAIL_SCRIPT_KEY, to, subject, text }), redirect: 'follow' }); const j = await r.json().catch(() => ({})); return r.ok && j.ok === true; }
+    if (!env.RESEND_API_KEY || !env.MAIL_FROM) return false;
+    const r = await fetch((env.MAIL_API || 'https://api.resend.com') + '/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text }) }); return r.ok;
+  } catch (e) { return false; }
 }
 const fmtDay = t => new Date(t + 3600000).toISOString().slice(0, 10).split('-').reverse().join('.');
 /** Stand eines Stripe-Abos in die Datenbank übernehmen und den Zugang bis zum Ende des bezahlten Zeitraums setzen. */
