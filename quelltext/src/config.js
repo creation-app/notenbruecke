@@ -4,7 +4,7 @@ export const API_URL = 'https://notenbruecke-api.notenbruecke.workers.dev';
 export const CONFIG = {
   shop: typeof window !== 'undefined' && !!window.NB_SHOP,
   root: typeof window !== 'undefined' && window.NB_ROOT != null ? window.NB_ROOT : (typeof window !== 'undefined' && window.NB_SHOP ? '../' : ''), // Weg zur Hauptadresse (für Rechtsseiten, Service Worker)
-  freeCount: 5,                                       // so viele Level darf man in der Kauf-Variante spielen, egal auf welcher Stufe man startet
+  freeCount: 5,                                       // in der Kauf-Variante frei: die ersten so vielen Level der ersten Welt (immer dieselben)
   priceMonth: '4,99 €', priceYear: '29,99 €',         // nur Abo, kein Einmalkauf
   payments: true,                                     // true erst, wenn Stripe-Zugangsdaten im Repository stehen (siehe server/README.md); false = Kaufknöpfe grau
   vatNote: 'Endpreis, keine Umsatzsteuer (Kleinunternehmer nach § 19 UStG)', // vor dem Start prüfen: Regelbesteuerung oder Kleinunternehmer (§ 19 UStG)?

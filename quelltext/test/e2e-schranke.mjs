@@ -11,11 +11,13 @@ const server = { until: 0 }; await page.route('**/api/**', async route => { cons
   return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' }); });
 await page.goto('file://' + path.resolve('dist/shop/index.html')); await wait(500); await act('go'); await page.fill('#pname', 'Lena'); await act('ok'); await act('skip'); await wait(150);
 const st = () => page.evaluate(() => ({ lic: __nb.licensed, free: __nb.freeLeft, l1: __nb.locked(__levels[0]), l9: __nb.locked(__levels.find(l => l.id === 'h9')) }));
-let s = await st(); ok(!s.lic && s.free === 5 && !s.l9, 'Neues Profil: nichts gespielt, 5 freie Level, h9 nicht gesperrt');
-// Einstieg auf hoher Stufe: fünf Level h5..h9 gespielt (die ersten Level sind übersprungen), danach ist Schluss
-await page.evaluate(() => { for (const id of ['h5', 'h6', 'h7', 'h8']) __nb.profile.levels[id] = { stars: 2 }; }); s = await st(); ok(s.free === 1 && !(await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h9')))), 'Nach 4 gespielten Leveln ist das 5. noch frei (auch ein hohes)');
-await page.evaluate(() => { __nb.profile.levels.h9 = { stars: 1 }; __nb.save(); }); await wait(100);
-ok(await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h10'))) && !(await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h5')))), 'Nach 5 gespielten: neues Level gesperrt, gespielte bleiben offen');
+let s = await st(); ok(!s.lic && s.free === 5 && !s.l1 && s.l9, 'Neues Profil: 5 freie Level (h1–h5), h9 gesperrt');
+const lk = id => page.evaluate(id => __nb.locked(__levels.find(l => l.id === id)), id);
+ok(!(await lk('h5')) && (await lk('h6')), 'Frei sind genau h1–h5, h6 ist gesperrt');
+// Einstieg auf hoher Stufe (Einstufung übersprungen) öffnet nichts zusätzlich
+await page.evaluate(() => { for (const id of ['h6', 'h7', 'h8']) __nb.profile.levels[id] = { stars: 2 }; }); ok(await lk('h9') && await lk('h7'), 'Übersprungene/gespielte höhere Level öffnen nichts');
+await page.evaluate(() => { for (const id of ['h6', 'h7', 'h8']) delete __nb.profile.levels[id]; for (const id of ['h1', 'h2', 'h3', 'h4', 'h5']) __nb.profile.levels[id] = { stars: 2 }; __nb.save(); }); await wait(100);
+ok(await lk('h10') && !(await lk('h5')) && (await st()).free === 0, 'Nach den 5 Probe-Leveln: neues Level gesperrt, gespielte bleiben offen');
 await page.evaluate(() => __screens.levelCard(__nb, __levels.find(l => l.id === 'h10'))); await wait(150);
 const txt = await page.textContent('#screen'); ok(!!(await page.$('.offers')) && txt.includes('Monat') && txt.includes('Jahr') && !txt.includes('Einmalkauf') && txt.includes('4,99'), 'Kaufseite: Monat und Jahr, kein Einmalkauf'); await page.screenshot({ path: 'shots/s1-kaufseite.png' });
 // Code ohne Konto
@@ -30,8 +32,8 @@ ok(!(await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h10'))))
 await page.reload(); await wait(700); ok(await page.evaluate(() => __nb.licensed), 'Zugang bleibt nach Neuladen');
 await page.evaluate(() => { __nb.profile.acct.until = Date.now() - 1000; __nb.save(); }); ok(!(await st()).lic && await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h10'))), 'Abgelaufener Zugang sperrt wieder');
 await page.evaluate(() => __screens.settings(__nb)); await wait(150); ok((await page.textContent('#screen')).includes('Noch nicht freigeschaltet'), 'Einstellungen zeigen den Stand');
-// Gratis-Level zählen fürs ganze Gerät: ein neues Profil bekommt keine neuen 5 Level.
+// Ein neues Profil (oder gelöschte Browserdaten) bekommt keine anderen Level frei.
 { const r = await page.evaluate(() => { const st = __nb.state, old = st.current; st.profiles.push({ id: 'neu12345', name: 'Max', hero: 0, mode: 'abenteuer', levels: {}, notes: {}, conf: {}, creatures: [], days: {}, a4: 440, keys: false, unlockAll: false, regenBest: 0, seenIntro: true }); st.current = 'neu12345';
-    const res = { free: __nb.freeLeft, h1: __nb.locked(__levels.find(l => l.id === 'h1')), h5: __nb.locked(__levels.find(l => l.id === 'h5')) }; st.current = old; return res; });
-  ok(r.free === 0 && r.h1 && !r.h5, 'Neues Profil auf demselben Gerät: keine neuen freien Level (schon gespielte bleiben offen)'); }
+    const res = { free: __nb.freeLeft, h6: __nb.locked(__levels.find(l => l.id === 'h6')), h1: __nb.locked(__levels.find(l => l.id === 'h1')), h5: __nb.locked(__levels.find(l => l.id === 'h5')) }; st.current = old; return res; });
+  ok(r.free === 5 && !r.h1 && !r.h5 && (await lk('h6')), 'Neues Profil: wieder nur dieselben 5 Level (Browserdaten löschen bringt nichts Neues)'); }
 ok(errors.length === 0, 'keine Konsolenfehler ' + errors.join(' | ')); await browser.close(); console.log(fails ? fails + ' Fehler' : 'alles gut'); process.exit(fails ? 1 : 0);

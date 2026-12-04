@@ -364,7 +364,7 @@ export function paywall(app, level, msg = '', what = '', autoPlan = null) {
     if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, '', what, plan), 'Für das Abo brauchst du ein Konto. Danach geht es direkt weiter zur Bezahlung.');
     err('Einen Moment …'); const r = await checkout(app, app.profile, plan); if (!r.ok || !r.url) return err(r.error || 'Das hat nicht geklappt.'); track('kaufklick-' + (plan === 'year' ? 'jahr' : 'monat')); once(app.profile, '8b-zur-bezahlseite'); app.save(); flushStats(); location.href = r.url; };
   app.screen(`<div class="maphead"><div><small class="kicker">Für Eltern</small><h2>Weiterspielen mit der Vollversion</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
-    <p class="lead pwl">${what ? `<b>${esc(what)}</b> gehört zur Vollversion.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft – super!`} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschlüssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene Stücke und freies Training.</p>
+    <p class="lead pwl">${what ? `<b>${esc(what)}</b> gehört zur Vollversion.` : (app.freeLeft ? `Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft – super!`)} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschlüssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene Stücke und freies Training.</p>
     <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth.replace(' ', '&nbsp;')}</p><p class="small">pro Monat, monatlich kündbar</p>${buy('Abo starten', 'month')}</div>
     <div class="card best"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear.replace(' ', '&nbsp;')}</p><p class="small">pro Jahr – nur ${(parseFloat(CONFIG.priceYear.replace(',', '.')) / 12).toFixed(2).replace('.', ',')}&nbsp;€ im Monat</p>${buy('Abo starten', 'year')}</div></div>
     <p class="muted small">${open ? `${esc(CONFIG.vatNote)}. Das Abo verlängert sich automatisch um einen Monat bzw. ein Jahr, bis du kündigst – jederzeit online, auch ohne Anmeldung. Mit der Bestellung stimmst du den AGB zu. ` : `Der Kauf ist noch nicht freigeschaltet. `}${a ? `Angemeldet als <b>${esc(a.name)}</b>.` : 'Zum Abo gehört ein Konto, damit es auf jedem Gerät gilt.'}</p>
@@ -392,7 +392,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.20 · 04.12.2026';
+export const VERSION = '2.21 · 04.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">

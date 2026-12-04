@@ -1721,7 +1721,7 @@ window.NB_ROOT="";
         root: typeof window !== "undefined" && window.NB_ROOT != null ? window.NB_ROOT : typeof window !== "undefined" && window.NB_SHOP ? "../" : "",
         // Weg zur Hauptadresse (für Rechtsseiten, Service Worker)
         freeCount: 5,
-        // so viele Level darf man in der Kauf-Variante spielen, egal auf welcher Stufe man startet
+        // in der Kauf-Variante frei: die ersten so vielen Level der ersten Welt (immer dieselben)
         priceMonth: "4,99 \u20AC",
         priceYear: "29,99 \u20AC",
         // nur Abo, kein Einmalkauf
@@ -7824,7 +7824,7 @@ window.NB_ROOT="";
       location.href = r.url;
     };
     app.screen(`<div class="maphead"><div><small class="kicker">F\xFCr Eltern</small><h2>Weiterspielen mit der Vollversion</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
-    <p class="lead pwl">${what ? `<b>${esc(what)}</b> geh\xF6rt zur Vollversion.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft \u2013 super!`} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschl\xFCssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene St\xFCcke und freies Training.</p>
+    <p class="lead pwl">${what ? `<b>${esc(what)}</b> geh\xF6rt zur Vollversion.` : app.freeLeft ? `Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft \u2013 super!`} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschl\xFCssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene St\xFCcke und freies Training.</p>
     <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth.replace(" ", "&nbsp;")}</p><p class="small">pro Monat, monatlich k\xFCndbar</p>${buy("Abo starten", "month")}</div>
     <div class="card best"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear.replace(" ", "&nbsp;")}</p><p class="small">pro Jahr \u2013 nur ${(parseFloat(CONFIG.priceYear.replace(",", ".")) / 12).toFixed(2).replace(".", ",")}&nbsp;\u20AC im Monat</p>${buy("Abo starten", "year")}</div></div>
     <p class="muted small">${open ? `${esc(CONFIG.vatNote)}. Das Abo verl\xE4ngert sich automatisch um einen Monat bzw. ein Jahr, bis du k\xFCndigst \u2013 jederzeit online, auch ohne Anmeldung. Mit der Bestellung stimmst du den AGB zu. ` : `Der Kauf ist noch nicht freigeschaltet. `}${a ? `Angemeldet als <b>${esc(a.name)}</b>.` : "Zum Abo geh\xF6rt ein Konto, damit es auf jedem Ger\xE4t gilt."}</p>
@@ -7946,7 +7946,7 @@ window.NB_ROOT="";
       };
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.20 \xB7 04.12.2026";
+      VERSION = "2.21 \xB7 04.12.2026";
     }
   });
 
@@ -9621,15 +9621,17 @@ window.NB_ROOT="";
     get licensed() {
       return this.accessUntil > Date.now();
     }
-    /** In der Kauf-Variante sind fünf Level frei – die ersten fünf, die man tatsächlich spielt, egal auf welcher Stufe man einsteigt. Schon gespielte bleiben offen. */
-    /** Kauf-Fassung ohne Vollversion: Nur die ersten Level (gezählt für das ganze Gerät, über alle Profile) sind frei. Training, Tagesaufgabe, Endlos, Lieder,
-     *  eigene Stücke und Meisterprüfungen gehören zur Vollversion. */
+    /** Kauf-Fassung ohne Vollversion: Frei sind genau die ersten fünf Level der ersten Welt (je Instrument) – immer dieselben. Wer die Browserdaten löscht
+     *  oder ein neues Profil anlegt, bekommt also nichts Neues. Training, Tagesaufgabe, Endlos, Lieder, eigene Stücke und Meisterprüfungen gehören zur Vollversion. */
+    freeLevels() {
+      return levelsOf(0).filter(isStory).slice(0, CONFIG.freeCount);
+    }
     locked(level) {
       if (!CONFIG.shop || this.licensed) return false;
       if (!level || !isStory(level)) return true;
-      return !this.freeIds().includes(level.id) && this.freeIds().length >= CONFIG.freeCount;
+      return !this.freeLevels().some((l) => l.id === level.id);
     }
-    /** Story-Level, die auf diesem Gerät schon gespielt wurden (bleibt auch, wenn ein Profil gelöscht oder neu angelegt wird). */
+    /** Gespielte Story-Level merken (für Umzug und Auswertung; entscheidet nicht mehr über die Sperre). */
     freeIds() {
       const s = this.state, own = this.profile ? Object.keys(this.profile.levels || {}).filter((k) => STORY_IDS.has(k)) : [];
       s.freeUsed = Array.isArray(s.freeUsed) ? s.freeUsed : [];
@@ -9637,7 +9639,8 @@ window.NB_ROOT="";
       return s.freeUsed;
     }
     get freeLeft() {
-      return Math.max(0, CONFIG.freeCount - this.freeIds().length);
+      const p = this.profile;
+      return this.freeLevels().filter((l) => !(p && p.levels[l.id])).length;
     }
     /** Teile, die nur mit Vollversion gehen: zeigt die Kaufseite und gibt true zurück. */
     needFull(what) {

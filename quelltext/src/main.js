@@ -101,13 +101,13 @@ class App {
   /** Zugang bis (ms): das spätere Ende aus Schlüssel und Konto-Zugang (Code, Lehrer-Freischaltung, Abo). 0 = keiner. */
   get accessUntil() { const p = this.profile, k = this.license ? (this.license.until ? this.license.until.getTime() + 864e5 : Infinity) : 0; return Math.max(k, (p && p.acct && p.acct.token && !p.acct.expired && p.acct.until) || 0); } // Konto-Freischaltung nur mit gültiger Anmeldung; der Server bestätigt sie beim Start
   get licensed() { return this.accessUntil > Date.now(); }
-  /** In der Kauf-Variante sind fünf Level frei – die ersten fünf, die man tatsächlich spielt, egal auf welcher Stufe man einsteigt. Schon gespielte bleiben offen. */
-  /** Kauf-Fassung ohne Vollversion: Nur die ersten Level (gezählt für das ganze Gerät, über alle Profile) sind frei. Training, Tagesaufgabe, Endlos, Lieder,
-   *  eigene Stücke und Meisterprüfungen gehören zur Vollversion. */
-  locked(level) { if (!CONFIG.shop || this.licensed) return false; if (!level || !isStory(level)) return true; return !this.freeIds().includes(level.id) && this.freeIds().length >= CONFIG.freeCount; }
-  /** Story-Level, die auf diesem Gerät schon gespielt wurden (bleibt auch, wenn ein Profil gelöscht oder neu angelegt wird). */
+  /** Kauf-Fassung ohne Vollversion: Frei sind genau die ersten fünf Level der ersten Welt (je Instrument) – immer dieselben. Wer die Browserdaten löscht
+   *  oder ein neues Profil anlegt, bekommt also nichts Neues. Training, Tagesaufgabe, Endlos, Lieder, eigene Stücke und Meisterprüfungen gehören zur Vollversion. */
+  freeLevels() { return LV.levelsOf(0).filter(isStory).slice(0, CONFIG.freeCount); }
+  locked(level) { if (!CONFIG.shop || this.licensed) return false; if (!level || !isStory(level)) return true; return !this.freeLevels().some(l => l.id === level.id); }
+  /** Gespielte Story-Level merken (für Umzug und Auswertung; entscheidet nicht mehr über die Sperre). */
   freeIds() { const s = this.state, own = this.profile ? Object.keys(this.profile.levels || {}).filter(k => STORY_IDS.has(k)) : []; s.freeUsed = Array.isArray(s.freeUsed) ? s.freeUsed : []; for (const k of own) if (!s.freeUsed.includes(k)) s.freeUsed.push(k); return s.freeUsed; }
-  get freeLeft() { return Math.max(0, CONFIG.freeCount - this.freeIds().length); }
+  get freeLeft() { const p = this.profile; return this.freeLevels().filter(l => !(p && p.levels[l.id])).length; }
   /** Teile, die nur mit Vollversion gehen: zeigt die Kaufseite und gibt true zurück. */
   needFull(what) { if (!CONFIG.shop || this.licensed) return false; S.paywall(this, null, '', what); return true; }
   get profile() { return this.state.profiles.find(p => p.id === this.state.current) || null; }
