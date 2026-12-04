@@ -1,6 +1,6 @@
 // Unteres Bedienfeld: Mikrofon-Anzeige links, rechts Klaviatur / Antwortknöpfe / Brückenbauer-Steuerung.
 import { noteOfMidi, nameHtml, N, midiOf } from './music.js';
-import { isGuitar, OPEN, FRETS, STRING_SHORT } from './instrument.js';
+import { isGuitar, OPEN, FRETS, STRING_SHORT, grip } from './instrument.js';
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11], BLACK_AFTER = [0, 1, 3, 4, 5];
 export class Panel {
@@ -21,12 +21,14 @@ export class Panel {
 
   /** Griffbrett wie im Gitarrenheft: Sattel oben, Saiten von links (tiefe E-Saite) nach rechts (hohe e-Saite), darunter der 1. bis 3. Bund. */
   fretboard() {
-    this.clear(); const fb = document.createElement('div'); fb.className = 'fb'; fb.setAttribute('role', 'group'); fb.setAttribute('aria-label', 'Griffbrett');
+    const lv = this.app.scene && this.app.scene.level, ks = lv ? [...(lv.notes || []), ...(lv.melody || []), ...(lv.pool || []).map(e => e.key), ...((lv.song && lv.song.keys) || [])] : [];
+    const four = !!(lv && lv.cfg && lv.cfg.acc) || ks.some(k => { try { const g = grip(midiOf(N(k))); return !!g && g.fret > FRETS; } catch (e) { return false; } }), frets = four ? FRETS + 1 : FRETS;
+    this.clear(); const fb = document.createElement('div'); fb.className = 'fb' + (four ? ' f4' : ''); fb.setAttribute('role', 'group'); fb.setAttribute('aria-label', 'Griffbrett');
     const add = (cls, html) => { const e = document.createElement('span'); e.className = cls; e.innerHTML = html; fb.appendChild(e); return e; };
     add('fn', ''); STRING_SHORT.forEach(s => add('sn', s));
-    for (let f = 0; f <= FRETS; f++) { add('fn', f ? f + '.' : 'leer');
+    for (let f = 0; f <= frets; f++) { add('fn', f ? f + '.' : 'leer');
       for (let s = 0; s < 6; s++) { const midi = OPEN[s] + f, k = document.createElement('button'); k.className = 'fc' + (f ? '' : ' open'); k.style.setProperty('--sw', [6, 5, 4, 3, 2, 2][s] + 'px'); k.innerHTML = `<i>${f || ''}</i>`;
-        k.setAttribute('aria-label', `${STRING_SHORT[s]}-Saite, ${f ? f + '. Bund' : 'leer'}`); k.tabIndex = -1; k.addEventListener('pointerdown', e => { e.preventDefault(); this.app.keyTap(midi); }); this.keys.set(midi, k); fb.appendChild(k); } }
+        k.setAttribute('aria-label', `${STRING_SHORT[s]}-Saite, ${f ? f + '. Bund' : 'leer'}`); k.tabIndex = -1; k.addEventListener('pointerdown', e => { e.preventDefault(); this.app.keyTap(midi); }); const g = grip(midi); if (!this.keys.has(midi) || (g && g.string === s && g.fret === f)) this.keys.set(midi, k); fb.appendChild(k); } } // Hinweis leuchtet am Griff, den auch der Text nennt
     this.right.appendChild(fb);
   }
   keyboard(clef, from) {

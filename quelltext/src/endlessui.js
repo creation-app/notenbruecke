@@ -12,6 +12,7 @@ export function endlessBar(p) {
   return `<button class="dailybar endbar" data-act="endless" ${open ? '' : 'disabled'}><span class="inf" aria-hidden="true">∞</span><span class="dtxt"><b>Endlos-Modus</b><small>${!open ? `Öffnet sich nach ${DAILY_MIN_LEVELS} Leveln` : top ? `Drei Leben, immer schneller. Dein Rekord: <b>${top}</b>` : 'Drei Leben, immer schneller. Wie weit kommst du?'}</small></span>${open ? '<i class="cta">Los!</i>' : ''}</button>`;
 }
 export function endlessCard(app) {
+  if (app.needFull && app.needFull('Der Endlos-Modus')) return;
   const p = app.profile, W = WHAT();
   app.screen(`<div class="maphead"><div><small class="kicker">Drei Leben · es wird immer schneller</small><h2>Endlos-Modus</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
     <p class="lead">Wie weit kommst du? Es kommen alle Noten dran, die du schon kennst. Jeder Fehler kostet ein Leben – und wer zu lange braucht, verliert auch eins.</p>

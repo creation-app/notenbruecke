@@ -87,13 +87,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .kb .hint{background:var(--or);box-shadow:inset 0 -8px 0 #D97A1C;animation:blink .7s steps(2) infinite}
 .kb .good{background:var(--g1)!important;box-shadow:inset 0 -8px 0 var(--g2)!important}
 .kb .bad{background:var(--red)!important}
-.fb{display:grid;grid-template-columns:46px repeat(6,var(--fw,60px));grid-template-rows:22px calc(var(--fh,30px) - 5px) repeat(3,var(--fh,30px));background:#7A5230;border:4px solid var(--k);padding:0 10px 6px 0;flex:none}
+.fb{display:grid;grid-template-columns:46px repeat(6,var(--fw,60px));grid-template-rows:22px calc(var(--fh,30px) * var(--fs,1) - 5px) repeat(var(--fr,3),calc(var(--fh,30px) * var(--fs,1)));background:#7A5230;border:4px solid var(--k);padding:0 10px 6px 0;flex:none}
 .fb .sn{color:#FFF1D6;font-size:18px;font-weight:700;text-align:center;line-height:22px}.fb .fn{color:#FFF1D6;font-size:15px;text-align:right;padding-right:8px;align-self:center;white-space:nowrap}
 .fc{position:relative;background:none;border:0;border-bottom:3px solid #CFC6B0;padding:0;cursor:pointer;min-width:0}.fc.open{border-bottom:8px solid #FFF1D6;background:#5C3D22}
 .fc::before{content:"";position:absolute;left:50%;top:0;bottom:-8px;width:var(--sw,2px);margin-left:calc(var(--sw,2px) / -2);background:#E8DFC9}
 .fc i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid var(--k);display:none;align-items:center;justify-content:center;font-style:normal;font-size:16px;font-weight:700;color:var(--k);z-index:1}
 .fc.heard i{display:flex;background:var(--b1)}.fc.hint i{display:flex;background:var(--or);animation:blink .7s steps(2) infinite}.fc.good i{display:flex;background:var(--g1)}.fc.bad i{display:flex;background:var(--red);color:#fff}
-#stage.tall .fb{--fw:96px;--fh:54px;grid-template-columns:54px repeat(6,var(--fw));grid-template-rows:32px calc(var(--fh) - 5px) repeat(3,var(--fh))}#stage.tall .fb .sn{font-size:25px;line-height:32px}#stage.tall .fb .fn{font-size:19px}#stage.tall .fc i{width:38px;height:38px;margin:-19px 0 0 -19px;font-size:22px}#stage.phone .fb{transform:scale(1.45,1.04);transform-origin:right center;margin-left:190px}
+#stage.tall .fb{--fw:96px;--fh:54px;grid-template-columns:54px repeat(6,var(--fw));grid-template-rows:32px calc(var(--fh) * var(--fs,1) - 5px) repeat(var(--fr,3),calc(var(--fh) * var(--fs,1)))}#stage.tall .fb .sn{font-size:25px;line-height:32px}#stage.tall .fb .fn{font-size:19px}#stage.tall .fc i{width:38px;height:38px;margin:-19px 0 0 -19px;font-size:22px}#stage.phone .fb{transform:scale(1.45,1.04);transform-origin:right center;margin-left:190px}
 #bubble.top{bottom:auto;top:calc(100px + var(--wy,0px))}
 @keyframes blink{50%{filter:brightness(1.35)}}
 .answers{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;max-width:1400px}
@@ -135,6 +135,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .fbtext{display:block;margin:12px 0 2px;font-weight:700}.fbtext textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-weight:400;font-size:21px;padding:8px 10px;border:4px solid var(--k);background:#fff;margin-top:6px;user-select:text;-webkit-user-select:text;resize:vertical}
 .tlink.dark{color:var(--k);text-shadow:none;font-size:19px;margin-top:6px}
 #stage.port .fbbar{font-size:19px}#stage.port .fbs{font-size:50px}#stage.phone:not(.port) .fbs{font-size:44px}#stage.phone:not(.port) .fbq{margin:6px 0 4px}
+.node.next{background:#FFF4C2;border-color:var(--k);box-shadow:0 0 0 4px var(--ye),6px 6px 0 var(--k);animation:nextPulse 1.6s ease-in-out infinite}
+.go-here{position:absolute;top:-16px;right:8px;background:var(--g1);color:#fff;font-weight:700;font-size:15px;padding:2px 8px;border:3px solid var(--k);white-space:nowrap;z-index:1}
+@keyframes nextPulse{0%,100%{box-shadow:0 0 0 4px var(--ye),6px 6px 0 var(--k)}50%{box-shadow:0 0 0 9px rgba(255,217,102,.55),6px 6px 0 var(--k)}}
+@media (prefers-reduced-motion:reduce){.node.next{animation:none}}
+.readbtn{position:absolute;top:10px;right:10px;z-index:2;font:inherit;font-weight:700;font-size:18px;background:#fff;border:3px solid var(--k);box-shadow:3px 3px 0 var(--k);padding:6px 12px;cursor:pointer;min-height:44px}.readbtn.on{background:var(--ye)}#stage.port .readbtn,#stage.phone .readbtn{position:static;float:right;margin:-4px -4px 8px 10px}.readbtn.inrow,#stage.port .readbtn.inrow,#stage.phone .readbtn.inrow{position:static;float:none;margin:0 auto 0 0;box-shadow:3px 3px 0 var(--k)}.sheet{position:relative}
+.fb.f4{--fr:4;--fs:.8}.fb.f4 .fc i{transform:scale(.9)}
+.pwl{margin:4px 0 8px}.offers .card{padding:10px 14px 14px;margin:0}.offers .card h3{margin:0}.offers .card p{margin:2px 0 8px}.offers .card .small{font-size:18px}.offers .bigno{white-space:nowrap}.offers .card.best{box-shadow:6px 6px 0 var(--k),inset 0 0 0 3px var(--ye)}
+.muted.small{font-size:16px;margin:6px 0}.coderow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:52px}.coderow .tlink{margin:0;padding:6px 0}#codeBox{display:inline-flex;gap:8px;align-items:center}#codeBox[hidden]{display:none}#codeBox input{font:inherit;font-size:20px;padding:6px 10px;border:4px solid var(--k);width:220px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.pwfoot .legal{margin:0;width:100%;text-align:center}.pwfoot{justify-content:center}
+.lockfull{display:inline-block;margin-left:6px;font-size:14px;font-weight:700;background:var(--ye);border:2px solid var(--k);padding:0 6px;vertical-align:middle}
+#stage.phone:not(.port) .pwl{font-size:17px;line-height:1.3}#stage.phone:not(.port) .offers .bigno{font-size:28px}#stage.phone:not(.port) .offers .card .small{font-size:15px}#stage.port .offers{grid-template-columns:1fr 1fr;gap:10px}#stage.port .offers .bigno{font-size:26px}
 .tlink{margin-top:18px;background:none;border:0;font:inherit;font-size:20px;font-weight:700;color:var(--cream);text-decoration:underline;text-underline-offset:4px;padding:10px 14px;cursor:pointer;text-shadow:2px 2px 0 var(--k)}
 .story{display:flex;gap:24px;align-items:center}.story p{font-size:28px;font-weight:400;margin:0}
 .kicker{font-weight:700;color:var(--b2);text-transform:uppercase;letter-spacing:1px;font-size:18px}
@@ -205,7 +216,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 #stage.port .mic{width:auto;flex:none}#stage.port .mic-l1{font-size:25px}#stage.port .mic-l2{font-size:30px;min-height:72px}#stage.port .lvlbtn{font-size:22px;padding:6px 14px}
 #stage.port .right{margin:0;flex:none;justify-content:center}#stage.port #panel.solo .right{flex:1;align-items:center}
 #stage.port .kb,#stage.port.phone .kb{transform:scale(1.24,var(--ksy));transform-origin:center;margin:calc((var(--ksy) - 1) * 75px) 0}#stage.port .kb span,#stage.port.phone .kb span{display:inline-block;transform:scale(calc(1 / 1.24 * 1.3),calc(1 / var(--ksy) * 1.3))}
-#stage.port .fb,#stage.port.phone .fb{--fw:100px;--fh:calc(33px * var(--ksy));transform:none;margin:0;grid-template-columns:54px repeat(6,var(--fw));grid-template-rows:34px calc(var(--fh) - 5px) repeat(3,var(--fh))}
+#stage.port .fb,#stage.port.phone .fb{--fw:100px;--fh:calc(33px * var(--ksy));transform:none;margin:0;grid-template-columns:54px repeat(6,var(--fw));grid-template-rows:34px calc(var(--fh) * var(--fs,1) - 5px) repeat(var(--fr,3),calc(var(--fh) * var(--fs,1)))}
 #stage.port .fb .sn{font-size:26px;line-height:34px}#stage.port .fb .fn{font-size:20px}#stage.port .fc i{width:44px;height:44px;margin:-22px 0 0 -22px;font-size:26px;border-width:4px}
 #stage.port .answers{gap:16px}#stage.port .btn.ans{min-width:150px;min-height:120px;font-size:58px}#stage.port.pbig .btn.ans{min-height:160px;font-size:66px}
 #stage.port .bauctl{gap:22px}#stage.port .btn.sq{width:150px;min-height:150px;font-size:56px}#stage.port .bauctl .go{min-height:150px;font-size:44px;padding:0 44px}
@@ -239,6 +250,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <div id="screen" hidden></div>
 </div>
 <script>window.NB_SHOP=true;
+window.NB_ROOT="../";
 (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -457,7 +469,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   }
   function prepare(worlds, levels, dedupe = false) {
     levels.forEach((l) => {
-      l.clef = worlds[l.world].clef;
+      l.clef = l.clef || worlds[l.world].clef;
       l.theme = worlds[l.world].theme;
       [...l.notes, ...l.melody || []].forEach(N);
     });
@@ -509,8 +521,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   function masterLevels(world) {
     const W = WORLDS[world];
     if (!W) return [];
-    const notes = [...new Set(levelsOf(world).flatMap((l) => l.notes))];
-    return MASTER_TYPES.map((type) => ({ id: `m-${W.id}-${type}`, world, type, master: true, title: MASTER_TITLE[type], notes, fresh: [], len: MASTER_LEN[type] || 10, clef: W.clef, theme: W.theme, accidentals: notes.some((k) => N(k).alt !== 0) }));
+    const ls = levelsOf(world), notes = [...new Set(ls.flatMap((l) => l.notes))], clef = new Set(ls.map((l) => l.clef)).size > 1 ? "grand" : W.clef;
+    return MASTER_TYPES.map((type) => ({ id: `m-${W.id}-${type}`, world, type, master: true, title: MASTER_TITLE[type], notes, fresh: [], len: MASTER_LEN[type] || 10, clef, theme: W.theme, accidentals: notes.some((k) => N(k).alt !== 0) }));
   }
   function masterOpen(profile, world) {
     return !!profile.unlockAll || worldCleared(profile, world);
@@ -548,7 +560,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   function totalStars(profile) {
     return Object.values(profile.levels).reduce((a, l) => a + (l.stars || 0), 0) + Object.values(profile.train || {}).reduce((a, t) => a + (t.stars || 0), 0);
   }
-  var PIANO_WORLDS, GUITAR_WORLDS, WORLDS, TYPE_LABEL, L, T1, T2, T3, T4, T5, B1, B2, B3, B4, B5, ENTCHEN, FREUDE, HAENSCHEN, JAKOB, TIEFSEE, JAKOB2, ELISE, PIANO_LEVELS, GS1, GS2, GH, GS3, GS4, GM, GS5, GS6, GT, GALL, G_HAENSCHEN, G_FREUDE, G_LAMM, G_JAKOB, G_ENTCHEN, G_TIEF, G_JAKOB_TIEF, G_LEITER, GUITAR_LEVELS, PIANO_PLACEMENT, GUITAR_PLACEMENT, SETS, ALL_LEVELS, LEVELS, ALL_NOTES, PLACEMENT, SKIP_KEY, LEVEL_SET, MASTER_TYPES, MASTER_TITLE, MASTER_LEN, MASTER_RULES, PLACEMENT_Q, PLACEMENT_PASS;
+  var PIANO_WORLDS, GUITAR_WORLDS, WORLDS, TYPE_LABEL, L, T1, T2, T3, T4, T5, B1, B2, B3, B4, B5, ENTCHEN, FREUDE, HAENSCHEN, JAKOB, TIEFSEE, JAKOB2, ELISE, BZ1, BZ2, ENTCHEN_F, PIANO_LEVELS, GS1, GS2, GH, GS3, GS4, GM, GS5, GS6, GT, GALL, G_HAENSCHEN, G_FREUDE, G_LAMM, G_JAKOB, G_ENTCHEN, G_TIEF, G_JAKOB_TIEF, G_LEITER, G_HAENSCHEN_D, GUITAR_LEVELS, PIANO_PLACEMENT, GUITAR_PLACEMENT, SETS, ALL_LEVELS, LEVELS, ALL_NOTES, PLACEMENT, SKIP_KEY, LEVEL_SET, MASTER_TYPES, MASTER_TITLE, MASTER_LEN, MASTER_RULES, PLACEMENT_Q, PLACEMENT_PASS;
   var init_levels = __esm({
     "src/levels.js"() {
       init_music();
@@ -562,7 +574,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         { id: "g-hoch", name: "Die hohen Saiten", short: "Hohe Saiten", clef: "treble", theme: "himmel", need: 0 },
         { id: "g-mitte", name: "Die mittleren Saiten", short: "Mittlere Saiten", clef: "treble", theme: "zauber", need: 7 },
         { id: "g-tief", name: "Die tiefen Saiten", short: "Tiefe Saiten", clef: "treble", theme: "tiefe", need: 6 },
-        { id: "g-alle", name: "Die Sechs-Saiten-Br\xFCcke", short: "Alle Saiten", clef: "treble", theme: "abend", need: 6, mix: true }
+        { id: "g-alle", name: "Die Sechs-Saiten-Br\xFCcke", short: "Alle Saiten", clef: "treble", theme: "abend", need: 6, mix: true },
+        { id: "g-zauber", name: "Land der Zauberzeichen", short: "Zauberzeichen", clef: "treble", theme: "zauber", need: 3 }
       ];
       WORLDS = PIANO_WORLDS;
       TYPE_LABEL = { jump: "Springen", regen: "Notenregen", bau: "Br\xFCckenbauer", boss: "Melodie" };
@@ -584,6 +597,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       TIEFSEE = "C E G c G E C F A c A F G H d G C".split(" ");
       JAKOB2 = "c d e c c1 d1 e1 c1 e f g e1 f1 g1 g a g f e c g1 a1 g1 f1 e1 c1 c g c c1 g1 c1".split(" ");
       ELISE = "e2 dis2 e2 dis2 e2 h1 d2 c2 a1 c1 e1 a1 h1 e1 gis1 h1 c2".split(" ");
+      BZ1 = ["f", "fis", "g", "a", "b", "h"];
+      BZ2 = ["c", "cis", "d", "es", "e", "fis", "b"];
+      ENTCHEN_F = "F G A B c c d d d d c d d d d c B B B B A A G G G G F".split(" ");
       PIANO_LEVELS = [
         L("h1", 0, "jump", "Die ersten T\xF6ne", ["c1", "g1"], ["c1", "g1"], { len: 8 }),
         L("h2", 0, "jump", "Die Dreiklang-Treppe", ["c1", "e1", "g1"], ["e1"]),
@@ -620,6 +636,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         L("z5", 2, "jump", "Zwei Namen, eine Taste", ["gis1", "as1", "cis2", "des2", "fis1", "b1", "es2"], ["gis1", "as1", "des2"]),
         L("z6", 2, "regen", "Funkensturm", ["fis1", "b1", "cis2", "es2", "gis1", "as1", "des2", "g1", "a1"]),
         L("z7", 2, "boss", "F\xFCr Elise", [...new Set(ELISE)], ["dis2"], { melody: ELISE }),
+        L("z8", 2, "jump", "Zauberzeichen in der Tiefe", BZ1, ["fis", "b"], { clef: "bass", len: 8 }),
+        L("z9", 2, "regen", "Blubbernde Zeichen", BZ1, [], { clef: "bass" }),
+        L("z10", 2, "jump", "Geheimg\xE4nge am Meeresgrund", BZ2, ["cis", "es"], { clef: "bass" }),
+        L("z11", 2, "bau", "Zeichen unter Wasser", ["fis", "b", "cis", "es", "f", "h", "d"], [], { clef: "bass", accidentals: true }),
+        L("z12", 2, "boss", "Alle meine Entchen in F-Dur", [...new Set(ENTCHEN_F)], ["B"], { clef: "bass", melody: ENTCHEN_F }),
         L("b1", 3, "jump", "Zwei H\xE4nde, eine Br\xFCcke", ["c", "e", "g", "c1", "e1", "g1"]),
         L("b2", 3, "regen", "Links und rechts", ["c", "d", "e", "f", "g", "c1", "d1", "e1", "f1", "g1"]),
         L("b3", 3, "jump", "Rund um das mittlere c", ["f", "g", "a", "h", "c1", "d1", "e1", "f1", "g1"], [], { len: 12 }),
@@ -644,6 +665,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       G_TIEF = "e g a a c1 h a g e f g a h c1 a e".split(" ");
       G_JAKOB_TIEF = "c1 d1 e1 c1 c1 d1 e1 c1 e1 f1 g1 e1 f1 g1 g1 a1 g1 f1 e1 c1 g1 a1 g1 f1 e1 c1 c1 g c1 c1 g c1".split(" ");
       G_LEITER = "e f g a h c1 d1 e1 f1 g1 a1 h1 c2 d2 e2 f2 g2 f2 e2 d2 c2 h1 a1 g1 f1 e1 d1 c1 h a g f e".split(" ");
+      G_HAENSCHEN_D = "a1 fis1 fis1 g1 e1 e1 d1 e1 fis1 g1 a1 a1 a1 a1 fis1 fis1 g1 e1 e1 d1 fis1 a1 a1 d1".split(" ");
       GUITAR_LEVELS = [
         L("ga1", 0, "jump", "Die hohe e-Saite", ["e2", "f2"], ["e2", "f2"], { len: 8 }),
         L("ga2", 0, "jump", "Das hohe g", GS1, ["g2"]),
@@ -677,7 +699,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         L("gd2", 3, "regen", "Der gro\xDFe Notenregen", GALL),
         L("gd3", 3, "bau", "Schreiben von tief bis hoch", GALL, [], { words: ["HEFE", "DACH", "CHEF"] }),
         L("gd4", 3, "boss", "Bruder Jakob auf den tiefen Saiten", [...new Set(G_JAKOB_TIEF)], [], { melody: G_JAKOB_TIEF }),
-        L("gd5", 3, "boss", "Die gro\xDFe Tonleiter", [...new Set(G_LEITER)], [], { melody: G_LEITER })
+        L("gd5", 3, "boss", "Die gro\xDFe Tonleiter", [...new Set(G_LEITER)], [], { melody: G_LEITER }),
+        L("ge1", 4, "jump", "Das fis auf der e-Saite", ["e2", "f2", "fis2", "g2"], ["fis2"], { len: 8 }),
+        L("ge2", 4, "jump", "Das fis auf der d-Saite", ["d1", "e1", "f1", "fis1", "g1"], ["fis1"]),
+        L("ge3", 4, "regen", "Kreuzregen", ["fis1", "fis2", "f1", "f2", "g1", "g2", "e2"]),
+        L("ge4", 4, "jump", "Cis und gis", ["h1", "c2", "cis2", "d2", "g1", "gis1", "a1"], ["cis2", "gis1"]),
+        L("ge5", 4, "jump", "Das b auf der g-Saite", ["g1", "a1", "b1", "h1", "c2"], ["b1"]),
+        L("ge6", 4, "bau", "Zeichen setzen", ["fis1", "fis2", "cis2", "gis1", "b1", "f1", "c2"], [], { accidentals: true }),
+        L("ge7", 4, "regen", "Zauberregen der Saiten", ["fis1", "fis2", "cis2", "gis1", "b1", "g1", "a1", "h1", "d2", "e2"]),
+        L("ge8", 4, "boss", "H\xE4nschen klein in D-Dur", [...new Set(G_HAENSCHEN_D)], [], { melody: G_HAENSCHEN_D })
       ];
       PIANO_PLACEMENT = [
         { name: "Violinschl\xFCssel: c\xB9 bis g\xB9", clef: "treble", notes: T1, skip: [6, 0, 0, 0] },
@@ -685,13 +715,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         { name: "Violinschl\xFCssel: bis a\xB2", clef: "treble", notes: ["e2", "f2", "g2", "a2", "d2", "h1"], skip: [15, 1, 0, 0] },
         { name: "Bassschl\xFCssel: kleines c bis c\xB9", clef: "bass", notes: B3, skip: [15, 9, 0, 0] },
         { name: "Bassschl\xFCssel: bis zum gro\xDFen C", clef: "bass", notes: ["G", "A", "H", "C", "D", "E", "F"], skip: [15, 13, 1, 1] },
-        { name: "Vorzeichen", clef: "treble", notes: ["fis1", "b1", "cis2", "es2", "gis1", "as1", "des2"], skip: [15, 13, 7, 1], acc: true }
+        { name: "Vorzeichen", clef: "treble", notes: ["fis1", "b1", "cis2", "es2", "gis1", "as1", "des2"], skip: [15, 13, 7, 1], acc: true },
+        { name: "Vorzeichen im Bassschl\xFCssel", clef: "bass", notes: ["fis", "b", "cis", "es", "B"], skip: [15, 13, 12, 1], acc: true }
       ];
       GUITAR_PLACEMENT = [
         { name: "Hohe e-Saite: e, f und g", clef: "treble", notes: GS1, skip: [4, 0, 0, 0] },
         { name: "Hohe Saiten: e-Saite und h-Saite", clef: "treble", notes: GH, skip: [10, 1, 0, 0] },
         { name: "Mittlere Saiten: g-Saite und d-Saite", clef: "treble", notes: GM, skip: [10, 9, 1, 0] },
-        { name: "Tiefe Saiten: A-Saite und E-Saite", clef: "treble", notes: GT, skip: [10, 9, 9, 1] }
+        { name: "Tiefe Saiten: A-Saite und E-Saite", clef: "treble", notes: GT, skip: [10, 9, 9, 1] },
+        { name: "Vorzeichen: fis, cis, gis und b", clef: "treble", notes: ["fis1", "fis2", "cis2", "gis1", "b1"], skip: [10, 9, 9, 5, 8], acc: true }
       ];
       SETS = { klavier: { ...prepare(PIANO_WORLDS, PIANO_LEVELS), placement: PIANO_PLACEMENT, skipKey: "skip", free: 5 }, gitarre: { ...prepare(GUITAR_WORLDS, GUITAR_LEVELS, true), placement: GUITAR_PLACEMENT, skipKey: "skipG", free: 5 } };
       ALL_LEVELS = [...PIANO_LEVELS, ...GUITAR_LEVELS];
@@ -719,7 +751,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   }
   function wildLevel(id) {
     const i = WILD.findIndex((w) => w[0] === id);
-    return i < 0 ? null : levelsOf(WORLDS.length - 1)[i] || null;
+    return i < 0 ? null : levelsOf(wildWorld())[i] || null;
+  }
+  function wildWorld() {
+    for (let i = WORLDS.length - 1; i >= 0; i--) if (WORLDS[i].mix) return i;
+    return WORLDS.length - 1;
   }
   function earnedNow(profile) {
     const out = [];
@@ -1682,6 +1718,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       API_URL = "https://notenbruecke-api.notenbruecke.workers.dev";
       CONFIG = {
         shop: typeof window !== "undefined" && !!window.NB_SHOP,
+        root: typeof window !== "undefined" && window.NB_ROOT != null ? window.NB_ROOT : typeof window !== "undefined" && window.NB_SHOP ? "../" : "",
+        // Weg zur Hauptadresse (für Rechtsseiten, Service Worker)
         freeCount: 5,
         // so viele Level darf man in der Kauf-Variante spielen, egal auf welcher Stufe man startet
         priceMonth: "4,99 \u20AC",
@@ -2357,16 +2395,16 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   }
   function normalize(c = {}) {
     const cfg = { input: c.input === "name" ? "name" : "play", range: RANGES[LEVEL_SET].includes(c.range) ? c.range : RANGES[LEVEL_SET][0], acc: !!c.acc, len: c.len === "count" ? "count" : "time", weak: !!c.weak };
-    if (cfg.weak || guitar()) cfg.acc = false;
+    if (cfg.weak) cfg.acc = false;
     return cfg;
   }
   function weakNotes(profile) {
-    if (guitar()) return GRANGE.gall.filter((k) => profile.notes && profile.notes[k] && profile.notes[k].seen >= 2 && !isMastered(profile.notes[k])).map((k) => ({ key: k, clef: "treble" }));
-    return Object.keys(profile.notes || {}).filter((k) => safe(k) && profile.notes[k].seen >= 2 && !isMastered(profile.notes[k])).map((k) => ({ key: k, clef: TREBLE.includes(k) || ACC.includes(k) ? "treble" : BASS.includes(k) ? "bass" : N(k).step < 0 ? "bass" : "treble" }));
+    if (guitar()) return [...GRANGE.gall, ...GACC].filter((k) => profile.notes && profile.notes[k] && profile.notes[k].seen >= 2 && !isMastered(profile.notes[k])).map((k) => ({ key: k, clef: "treble" }));
+    return Object.keys(profile.notes || {}).filter((k) => safe(k) && profile.notes[k].seen >= 2 && !isMastered(profile.notes[k])).map((k) => ({ key: k, clef: TREBLE.includes(k) || ACC.includes(k) ? "treble" : BASS.includes(k) || BASS_ACC.includes(k) ? "bass" : N(k).step < 0 ? "bass" : "treble" }));
   }
   function pool(cfg, profile) {
     if (cfg.weak) return weakNotes(profile);
-    if (GRANGE[cfg.range]) return GRANGE[cfg.range].map((k) => ({ key: k, clef: "treble" }));
+    if (GRANGE[cfg.range]) return [...GRANGE[cfg.range], ...cfg.acc ? GACC : []].map((k) => ({ key: k, clef: "treble" }));
     const out = [];
     if (cfg.range !== "bass") {
       TREBLE.forEach((k) => out.push({ key: k, clef: "treble" }));
@@ -2439,7 +2477,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   function sameSound(a, b) {
     return !!a && !!b && midiOf(N(a.key)) === midiOf(N(b.key));
   }
-  var TRAIN_SECS, TRAIN_COUNT, RECORD_MIN_ACC, RECORD_MIN_NOTES, STAR_MIN_ACC, WEAK_MIN, STAR_AT, SLOW_MS, safe, PA, TREBLE, BASS, ACC, BASS_ACC, KNOWN, GA, GRANGE, RANGES, RANGE_LABEL, guitar, rangeLabel;
+  var TRAIN_SECS, TRAIN_COUNT, RECORD_MIN_ACC, RECORD_MIN_NOTES, STAR_MIN_ACC, WEAK_MIN, STAR_AT, SLOW_MS, safe, PA, TREBLE, BASS, ACC, BASS_ACC, KNOWN, GA, GRANGE, GACC, RANGES, RANGE_LABEL, guitar, rangeLabel;
   var init_training = __esm({
     "src/training.js"() {
       init_levels();
@@ -2464,11 +2502,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       PA = SETS.klavier.all;
       TREBLE = PA[0].filter((k) => N(k).alt === 0);
       BASS = PA[1].filter((k) => N(k).alt === 0);
-      ACC = PA[2].filter((k) => N(k).alt !== 0);
+      ACC = PA[2].filter((k) => N(k).alt !== 0 && midiOf(N(k)) >= 60);
       BASS_ACC = ["fis", "b", "cis", "es", "gis", "as", "des", "dis", "B", "As", "Fis", "Es"];
       KNOWN = new Set(PA.flat());
       GA = SETS.gitarre.all;
-      GRANGE = { g0: GA[0], g1: GA[1], g2: GA[2], gall: GA.flat() };
+      GRANGE = { g0: GA[0], g1: GA[1], g2: GA[2], gall: GA.slice(0, 4).flat().filter((k) => N(k).alt === 0) };
+      GACC = (GA[4] || []).filter((k) => N(k).alt !== 0);
       RANGES = { klavier: ["treble", "bass", "both"], gitarre: ["g0", "g1", "g2", "gall"] };
       RANGE_LABEL = { treble: "Violinschl\xFCssel", bass: "Bassschl\xFCssel", both: "Beide Schl\xFCssel", g0: "Hohe Saiten", g1: "Mittlere Saiten", g2: "Tiefe Saiten", gall: "Alle Saiten" };
       guitar = () => LEVEL_SET === "gitarre";
@@ -2514,13 +2553,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         ["Der Himmel der hohen T\xF6ne. Irgendwo dort oben, auf der schwebenden Insel, steht das Schloss der Kl\xE4nge \u2013 stumm und grau verhangen.", "Deine zwei d\xFCnnsten Saiten zeigen dir den Weg: zuerst die hohe e-Saite, dann die h-Saite."],
         ["Hinter dem Schloss liegt das Tal der mittleren T\xF6ne. Hier hat der Nebel die Lieder versteckt, die jeder kennt.", "Die g-Saite und die d-Saite holen sie zur\xFCck. Ihre Noten sitzen unten im System."],
         ["Unter dem Tal beginnt die Tiefe. Hier brummen die dunklen T\xF6ne der beiden dicken Saiten.", "Ihre Noten wohnen unter dem System, auf kleinen Hilfslinien. Z\xE4hle sie in Ruhe ab."],
-        ["Von ganz unten bis ganz oben spannt sich die gr\xF6\xDFte aller Br\xFCcken: sechs Saiten, ein Weg.", "Jetzt kommen alle T\xF6ne durcheinander. Schau genau hin: hoch, mittel oder tief?"]
+        ["Von ganz unten bis ganz oben spannt sich die gr\xF6\xDFte aller Br\xFCcken: sechs Saiten, ein Weg.", "Jetzt kommen alle T\xF6ne durcheinander. Schau genau hin: hoch, mittel oder tief?"],
+        ["Hinter der gro\xDFen Br\xFCcke liegt das Land der Zauberzeichen. Hier tr\xE4gt mancher Ton ein Zeichen: Das Kreuz hebt ihn einen Bund h\xF6her, das b senkt ihn einen Bund tiefer.", "In diesen Zeichen hat sich der Nebel versteckt. Finde ihn!"]
       ];
       G_WORLD_OUTRO = [
         ["Das Schloss der Kl\xE4nge leuchtet wieder! Aus allen Fenstern klingt es \u2013 und die Notenwesen des Himmels tanzen auf den Linien.", "Doch im Tal dahinter h\xE4ngt noch grauer Dunst. Dort warten die mittleren Saiten."],
         ["Das Tal singt wieder \u2013 mit Liedern, die jeder mitsummen kann.", "Der Graue Nebel flieht nach unten, in die Tiefe der dicken Saiten."],
         ["Mit dem letzten tiefen Ton zerrei\xDFt der Graue Nebel wie ein alter Vorhang. Dahinter: Farben, Stimmen, Musik.", "Das Klangreich ist frei. Und du kannst jetzt etwas, das dir niemand mehr nimmt: Du kannst Noten lesen \u2013 auf allen sechs Saiten.", "Die Notenwesen bleiben bei dir. Besuche sie in deiner Sammlung \u2013 und komm wieder, damit kein Ton je wieder verstummt."],
-        ["Sechs Saiten, alle T\xF6ne, eine Melodie: Die gro\xDFe Br\xFCcke tr\xE4gt. Wer hier hin\xFCberkommt, liest Gitarrennoten so, wie sie wirklich im Heft stehen."]
+        ["Sechs Saiten, alle T\xF6ne, eine Melodie: Die gro\xDFe Br\xFCcke tr\xE4gt. Wer hier hin\xFCberkommt, liest Gitarrennoten so, wie sie wirklich im Heft stehen."],
+        ["Kreuz und b, hoch und tief: Kein Zauberzeichen kann dich mehr t\xE4uschen. Jetzt liest du auch die Lieder, die in anderen Tonarten stehen."]
       ];
       INTRO = P_INTRO;
       WORLD_INTRO = P_WORLD_INTRO;
@@ -2560,7 +2601,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         z4: "Setz die Zeichen selbst: erst die Note, dann Kreuz oder b.",
         z5: "Ein R\xE4tsel: Zwei verschiedene Namen, aber dieselbe Taste. gis und as sind Zwillinge.",
         z6: "Der Nebel spr\xFCht Funken. Sein letzter Trick!",
-        z7: "Im Herzen des Nebels wartet der letzte W\xE4chter. Nur eine ber\xFChmte Melodie kann ihn l\xF6sen.",
+        z7: "Im Herzen des Nebels wartet ein W\xE4chter. Nur eine ber\xFChmte Melodie kann ihn l\xF6sen.",
+        z8: "Der Nebel ist in die Tiefe geflohen. Auch hier unten tragen die T\xF6ne Zauberzeichen: fis und b, eine Oktave tiefer.",
+        z9: "Aus dem Meeresgrund steigen Blasen mit Zauberzeichen. Achte auf das Zeichen vor der Note!",
+        z10: "Zwischen den Felsen liegen Geheimg\xE4nge: cis und es. Der Nebel hofft, dass du sie \xFCbersiehst.",
+        z11: "Unter Wasser wird gebaut. Erst die Note, dann das Zeichen \u2013 Kreuz oder b.",
+        z12: "Der letzte W\xE4chter singt ganz tief \u2013 aber in F-Dur. H\xF6r auf das b: Ohne es klingt das Lied schief.",
         b1: "Unten die linke Hand, oben die rechte. Die Br\xFCcke w\xE4chst nur, wenn beide mitbauen.",
         b2: "Noten aus beiden Systemen wirbeln durcheinander. Schau genau hin: oben oder unten?",
         b3: "Rund um das mittlere c liegen die T\xF6ne dicht beieinander \u2013 mal im oberen, mal im unteren System.",
@@ -2598,7 +2644,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         gd2: "Alle Noten auf einmal. Wer jetzt ruhig bleibt, kann wirklich lesen.",
         gd3: "Jetzt schreibst du selbst \u2013 von der tiefsten Hilfslinie bis \xFCber die oberste Linie.",
         gd4: "Bruder Jakob einmal ganz tief: Der W\xE4chter staunt, wie warm die dicken Saiten klingen.",
-        gd5: "Die letzte Probe: alle T\xF6ne der Reihe nach, hinauf und wieder hinunter. Dann tr\xE4gt die Br\xFCcke."
+        gd5: "Die letzte Probe: alle T\xF6ne der Reihe nach, hinauf und wieder hinunter. Dann tr\xE4gt die Br\xFCcke.",
+        ge1: "Ein Zauberzeichen auf der d\xFCnnsten Saite: Das Kreuz macht aus f ein fis. Ein Bund weiter, und schon klingt es heller.",
+        ge2: "Auch die d-Saite kennt das fis \u2013 im 4. Bund, mit dem kleinen Finger.",
+        ge3: "Es regnet Kreuze! Schau genau hin, bevor du tippst.",
+        ge4: "Zwei neue Zeichen: cis auf der h-Saite und gis auf der g-Saite. Beide liegen einen Bund h\xF6her als c und g.",
+        ge5: "Das b ist ein Zauberzeichen nach unten: Es macht aus h ein b \u2013 auf der g-Saite im 3. Bund.",
+        ge6: "Jetzt setzt du die Zeichen selbst: erst die Note, dann Kreuz oder b.",
+        ge7: "Der Nebel spr\xFCht Zauberzeichen \xFCber alle Saiten. Sein letzter Trick!",
+        ge8: "Der letzte W\xE4chter h\xF6rt nur auf ein Lied in D-Dur. Ohne das fis klingt es falsch \u2013 mit ihm leuchtet die Br\xFCcke."
       };
     }
   });
@@ -2698,6 +2752,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     return { id: "training", type: "train", title: "Training", cfg, theme: cfg.weak ? "himmel" : cfg.acc ? "zauber" : THEME[cfg.range], clef: "treble", notes: [] };
   }
   function trainSetup(app, preset, back) {
+    if (app.needFull && app.needFull("Das freie Training")) return;
     back = back || (() => map(app));
     app.backdrop("himmel");
     const p = app.profile, full = !(CONFIG.shop && !app.licensed), weakN = weakNotes(p).length;
@@ -3095,9 +3150,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }
     return false;
   }
-  function lineOf(voice, pick = "top") {
+  function lineOf(voice2, pick = "top") {
     const byOn = /* @__PURE__ */ new Map();
-    for (const e of voice.events) {
+    for (const e of voice2.events) {
       const o = byOn.get(e.on);
       if (!o || (pick === "bottom" ? e.midi < o.midi : e.midi > o.midi)) byOn.set(e.on, e);
     }
@@ -3122,18 +3177,18 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         l.beats = q2(l.beats - (t - e.on));
         if (l.beats <= EPS) notes.pop();
       }
-      const n = e.step != null ? note(e.step, e.alt) : noteOfMidi(e.midi, voice.flat);
+      const n = e.step != null ? note(e.step, e.alt) : noteOfMidi(e.midi, voice2.flat);
       notes.push({ key: n.key, beats: e.dur });
       t = q2(e.on + e.dur);
     }
-    const bl = voice.num * 4 / voice.den, p0 = voice.pickup || 0;
+    const bl = voice2.num * 4 / voice2.den, p0 = voice2.pickup || 0;
     let pickup;
     if (first < p0 - EPS) pickup = q2(p0 - first);
     else {
       const w = q2((first - p0) % bl);
       pickup = w < EPS || bl - w < EPS ? 0 : q2(bl - w);
     }
-    return cleanPiece({ clef: voice.clef, num: voice.num, den: voice.den, bpm: voice.bpm, pickup, notes });
+    return cleanPiece({ clef: voice2.clef, num: voice2.num, den: voice2.den, bpm: voice2.bpm, pickup, notes });
   }
   function parseMidi(buf, shift = 0) {
     const d = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -3575,6 +3630,13 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   async function refreshAccess(app, p) {
     if (!accountsOn() || !p || !p.acct || !p.acct.token || p.acct.expired) return;
     const r = await api("/api/access", { token: p.acct.token });
+    if (r.status === 401) {
+      p.acct.expired = true;
+      p.acct.until = 0;
+      p.acct.err = "Bitte melde dich neu an.";
+      quietSave(app);
+      return;
+    }
     if (!r.ok) return;
     const u = r.until || 0;
     if (u !== (p.acct.until || 0)) {
@@ -3634,13 +3696,36 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }
   });
 
+  // src/anbieter.mjs
+  var ANBIETER;
+  var init_anbieter = __esm({
+    "src/anbieter.mjs"() {
+      ANBIETER = {
+        name: "Dr. Michael Wegler",
+        // vollständiger Name (bei Einzelunternehmen: Vor- und Nachname)
+        strasse: "Sonnenrainweg 19",
+        // Straße und Hausnummer (ladungsfähige Anschrift, kein Postfach)
+        ort: "71088 Holzgerlingen",
+        // PLZ und Ort
+        email: "info.appcreation@gmail.com",
+        // E-Mail-Adresse für Kontakt, Widerruf und Kündigung
+        telefon: "",
+        // freiwillig
+        ust: "Kleinunternehmer gem\xE4\xDF \xA7 19 UStG: Es wird keine Umsatzsteuer ausgewiesen.",
+        // z. B. „Umsatzsteuer-Identifikationsnummer: DE…“ oder „Kleinunternehmer gemäß § 19 UStG, keine Umsatzsteuer ausgewiesen“
+        schlichtung: "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+        // oder anpassen
+      };
+    }
+  });
+
   // src/accountui.js
-  function accountScreen(app, back = () => settings(app)) {
+  function accountScreen(app, back = () => settings(app), then = null, note2 = "") {
     const p = app.profile, a = p.acct;
     if (!a) return app.screen(`<div class="maphead"><h2>Konto</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div>
-    <p>Mit einem Konto ist dein Spielstand <b>online gesichert</b>. Du kannst auf jedem Ger\xE4t weiterspielen \u2013 du meldest dich einfach mit Benutzername und Passwort an.</p>
+    ${note2 ? `<p class="note">${esc(note2)}</p>` : ""}<p>Mit einem Konto ist dein Spielstand <b>online gesichert</b>. Du kannst auf jedem Ger\xE4t weiterspielen \u2013 du meldest dich einfach mit Benutzername und Passwort an.</p>
     <div class="col"><button class="btn go" data-act="reg">Konto f\xFCr \u201E${esc(p.name)}\u201C anlegen</button><button class="btn" data-act="login">Ich habe schon ein Konto</button></div>
-    <p class="muted">Dein bisheriger Spielstand wird beim Anlegen mitgenommen. Ohne Konto bleibt alles wie bisher nur auf diesem Ger\xE4t.</p>`, { back, reg: () => registerForm(app, () => accountScreen(app, back)), login: () => loginForm(app, () => accountScreen(app, back)) });
+    <p class="muted">Dein bisheriger Spielstand wird beim Anlegen mitgenommen. Ohne Konto bleibt alles wie bisher nur auf diesem Ger\xE4t.</p>`, { back, reg: () => registerForm(app, () => accountScreen(app, back, then, note2), then || void 0), login: () => loginForm(app, () => accountScreen(app, back, then, note2), "", then) });
     app.screen(`<div class="maphead"><h2>Konto</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div>
     <p>Angemeldet als <b id="accName">${esc(a.name)}</b>.</p>
     ${a.expired ? '<p class="note warn">Die Anmeldung ist abgelaufen. Bitte melde dich neu an \u2013 dein Spielstand hier bleibt erhalten.</p>' : `<p class="note ${a.err ? "warn" : "ok"}" id="accStatus">${a.err ? `Noch nicht gesichert: ${esc(a.err)} Das Spiel versucht es sp\xE4ter nochmal.` : a.dirty ? "Wird gleich gesichert \u2026" : `Online gesichert ${ago(a.at)}.`}</p>`}
@@ -3682,7 +3767,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <label class="fld">Benutzername<input id="aname" autocomplete="username" maxlength="20" value="${esc(sugg)}"><small>3 bis 20 Zeichen. Tipp: nicht dein ganzer Name, z. B. \u201ELea Klavier\u201C.</small></label>
     ${pwField("apw", "Passwort (mindestens 6 Zeichen)", "new-password")}
     <label class="fld">E-Mail <span class="muted">(freiwillig)</span><input id="amail" type="email" autocomplete="email" maxlength="200"><small>Dann kannst du dich auch mit der E-Mail anmelden.</small></label></div>
-    ${errBox()}<p class="muted">Merke dir Benutzername und Passwort gut. Wenn du das Passwort vergisst, kann deine Lehrkraft es zur\xFCcksetzen.</p>
+    ${errBox()}<p class="muted">Merke dir Benutzername und Passwort gut. ${forgot()}</p>
     <div class="row stick"><button class="btn go" data-act="ok">Konto anlegen</button></div>`, {
       back,
       show: showPw,
@@ -3706,10 +3791,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       if (i) i.focus();
     }, 50);
   }
-  function loginForm(app, back, preset = "") {
+  function loginForm(app, back, preset = "", then = null) {
     app.screen(`<div class="maphead"><h2>Mit Konto anmelden</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="aform">
     <label class="fld">Benutzername oder E-Mail<input id="alog" autocomplete="username" maxlength="200" value="${esc(preset)}"></label>${pwField("apw", "Passwort", "current-password")}</div>
-    ${errBox()}<p class="muted">Passwort vergessen? Deine Lehrkraft kann es zur\xFCcksetzen.</p><div class="row stick"><button class="btn go" data-act="ok">Anmelden</button></div>`, {
+    ${errBox()}<p class="muted">${forgot()}</p><div class="row stick"><button class="btn go" data-act="ok">Anmelden</button></div>`, {
       back,
       show: showPw,
       ok: async () => {
@@ -3724,7 +3809,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         track("konto/anmelden");
         once(app.profile, "konto-angemeldet");
         app.toast(`Angemeldet als <b>${esc(r.user.name)}</b>.`);
-        map(app);
+        then ? then() : map(app);
       }
     });
     setTimeout(() => {
@@ -3751,12 +3836,14 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       }
     });
   }
-  var val, pwField, showPw, errBox, setErr, busy2;
+  var forgot, val, pwField, showPw, errBox, setErr, busy2;
   var init_accountui = __esm({
     "src/accountui.js"() {
       init_account();
       init_screens();
       init_stats();
+      init_anbieter();
+      forgot = () => `Passwort vergessen? Schreib eine E-Mail an <b>${esc(ANBIETER.email)}</b> mit deinem Benutzernamen \u2013 wir setzen es zur\xFCck.`;
       val = (id) => (document.getElementById(id) || {}).value || "";
       pwField = (id, label2, auto) => `<label class="fld">${label2}<span class="pwrow"><input id="${id}" type="password" autocomplete="${auto}" maxlength="100"><button type="button" class="btn sm" data-act="show" data-for="${id}">Zeigen</button></span></label>`;
       showPw = (e) => {
@@ -3863,6 +3950,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     return `<button class="dailybar songbar" data-act="songs"><span class="inf" aria-hidden="true">\u266A</span><span class="dtxt"><b>Liederbuch</b><small>${own ? `${done ? `<b>${done}</b> von ${all.length} Liedern` : "Lieder"} \xB7 <b>${own}</b> ${own === 1 ? "eigenes St\xFCck" : "eigene St\xFCcke"}` : done ? `<b>${done}</b> von ${all.length} Liedern gespielt` : open ? `Echte Lieder vom Blatt spielen \u2013 ${open === 1 ? "1 Lied ist" : open + " Lieder sind"} offen` : "Echte Lieder vom Blatt \u2013 lerne noch ein paar Noten"}</small></span><i class="cta">${open ? "Los!" : "Ansehen"}</i></button>`;
   }
   function songBook(app) {
+    if (app.needFull && app.needFull("Das Liederbuch")) return;
     const p = app.profile;
     app.backdrop("abend");
     app.screen(
@@ -4405,29 +4493,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }
   });
 
-  // src/anbieter.mjs
-  var ANBIETER;
-  var init_anbieter = __esm({
-    "src/anbieter.mjs"() {
-      ANBIETER = {
-        name: "Dr. Michael Wegler",
-        // vollständiger Name (bei Einzelunternehmen: Vor- und Nachname)
-        strasse: "Sonnenrainweg 19",
-        // Straße und Hausnummer (ladungsfähige Anschrift, kein Postfach)
-        ort: "71088 Holzgerlingen",
-        // PLZ und Ort
-        email: "info.appcreation@gmail.com",
-        // E-Mail-Adresse für Kontakt, Widerruf und Kündigung
-        telefon: "",
-        // freiwillig
-        ust: "Kleinunternehmer gem\xE4\xDF \xA7 19 UStG: Es wird keine Umsatzsteuer ausgewiesen.",
-        // z. B. „Umsatzsteuer-Identifikationsnummer: DE…“ oder „Kleinunternehmer gemäß § 19 UStG, keine Umsatzsteuer ausgewiesen“
-        schlichtung: "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
-        // oder anpassen
-      };
-    }
-  });
-
   // src/feedback.js
   async function loadOptions() {
     if (options || !api2()) return options || { wishes: WISHES };
@@ -4547,6 +4612,63 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }
   });
 
+  // src/speak.js
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices().filter((v) => /^de(-|_|$)/i.test(v.lang));
+    return vs.find((v) => PREF.test(v.name) && v.localService) || vs.find((v) => PREF.test(v.name)) || vs.find((v) => /de-DE/i.test(v.lang)) || vs[0] || null;
+  }
+  function speakable(t) {
+    return String(t || "").replace(/[¹²³⁴]/g, (c) => SUP2[c]).replace(/♯/g, " Kreuz").replace(/♭/g, " b").replace(/\b([a-hA-H](?:is|es)?)([1-4])\b/g, (m, n, d) => n + " " + ["eins", "zwei", "drei", "vier"][d - 1]).replace(/[–—]/g, ", ").replace(/[„“”"«»]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function speak(text, onend) {
+    if (!canSpeak()) return false;
+    const t = speakable(text);
+    if (!t) return false;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "de-DE";
+    voice = voice || pickVoice();
+    if (voice) u.voice = voice;
+    u.rate = 0.92;
+    u.pitch = 1.05;
+    if (onend) {
+      u.onend = onend;
+      u.onerror = onend;
+    }
+    try {
+      speechSynthesis.speak(u);
+    } catch (e) {
+      return false;
+    }
+    return true;
+  }
+  function stopSpeak() {
+    if (canSpeak()) {
+      try {
+        speechSynthesis.cancel();
+      } catch (e) {
+      }
+    }
+  }
+  var voice, canSpeak, PREF, SUP2, speaking;
+  var init_speak = __esm({
+    "src/speak.js"() {
+      voice = null;
+      canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+      PREF = /Anna|Petra|Helena|Marlene|Katja|Vicki|Google Deutsch|Microsoft (Katja|Hedda|Amala)/i;
+      if (canSpeak()) {
+        try {
+          speechSynthesis.addEventListener("voiceschanged", () => {
+            voice = null;
+          });
+        } catch (e) {
+        }
+      }
+      SUP2 = { "\xB9": " eins", "\xB2": " zwei", "\xB3": " drei", "\u2074": " vier" };
+      speaking = () => canSpeak() && speechSynthesis.speaking;
+    }
+  });
+
   // src/daily.js
   function dailyState(profile) {
     const d = profile && profile.daily || {};
@@ -4580,7 +4702,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     return e ? { tier: s.egg, days: e.days, warm: Math.min(s.warm, e.days), left: Math.max(0, e.days - s.warm), pet: e.pet, name: e.name } : null;
   }
   function dailyPool(profile) {
-    const guitar2 = LEVEL_SET === "gitarre", all = pool(normalize({ range: guitar2 ? "gall" : "both", acc: !guitar2 }), profile), st = profile.notes || {};
+    const guitar2 = LEVEL_SET === "gitarre", all = pool(normalize({ range: guitar2 ? "gall" : "both", acc: true }), profile), st = profile.notes || {};
     const seenKey2 = (k) => !!st[k] && st[k].seen >= 1, bass = !guitar2 && Object.keys(st).some((k) => {
       try {
         return seenKey2(k) && N(k).step < 0;
@@ -4684,6 +4806,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     return `<button class="dailybar endbar" data-act="endless" ${open ? "" : "disabled"}><span class="inf" aria-hidden="true">\u221E</span><span class="dtxt"><b>Endlos-Modus</b><small>${!open ? `\xD6ffnet sich nach ${DAILY_MIN_LEVELS} Leveln` : top ? `Drei Leben, immer schneller. Dein Rekord: <b>${top}</b>` : "Drei Leben, immer schneller. Wie weit kommst du?"}</small></span>${open ? '<i class="cta">Los!</i>' : ""}</button>`;
   }
   function endlessCard(app) {
+    if (app.needFull && app.needFull("Der Endlos-Modus")) return;
     const p = app.profile, W = WHAT();
     app.screen(
       `<div class="maphead"><div><small class="kicker">Drei Leben \xB7 es wird immer schneller</small><h2>Endlos-Modus</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
@@ -6746,6 +6869,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     levelCheck: () => levelCheck,
     map: () => map,
     masterResult: () => masterResult,
+    movedNotice: () => movedNotice,
     notice: () => notice,
     pass: () => pass,
     pause: () => pause,
@@ -6881,7 +7005,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       app.save();
     };
     app.screen(`<div class="news"><small class="kicker">Neu in der Notenbr\xFCcke</small><h2>Jetzt gibt es Konten!</h2>
-    <ul class="plus"><li><b>Nichts geht verloren.</b> Dein Spielstand ist online gesichert.</li><li><b>\xDCberall weiterspielen.</b> Auf Handy, Tablet und Computer.</li><li><b>Deine Lehrkraft sieht, was du geschafft hast</b> \u2013 und kann dir gezielt helfen.</li></ul>
+    <ul class="plus"><li><b>Nichts geht verloren.</b> Dein Spielstand ist online gesichert.</li><li><b>\xDCberall weiterspielen.</b> Auf Handy, Tablet und Computer.</li><li><b>Vollversion auf jedem Ger\xE4t.</b> Abo oder Code gelten \xFCberall, wo du dich anmeldest.</li></ul>
     <p class="muted">Kostenlos. Du brauchst nur einen Benutzernamen und ein Passwort. Alles, was \u201E${esc(p.name)}\u201C bisher erreicht hat, kommt mit.</p>
     <div class="row"><button class="btn" data-act="later">Sp\xE4ter</button><button class="btn go" data-act="reg">Konto erstellen</button></div></div>`, {
       later: () => {
@@ -7112,7 +7236,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   function story(app, pages, then, theme) {
     app.backdrop(theme || app.scene && app.scene.theme || "himmel");
     let i = 0;
-    const render = () => app.screen(`<div class="story"><span data-hero="${app.profile ? app.profile.hero : 0}" data-hat="${app.profile ? hatOf(app.profile, totalStars(app.profile)) : 0}" data-size="90"></span><p>${esc(pages[i])}</p></div>
+    const render = () => app.screen(`<div class="story"><span data-hero="${app.profile ? app.profile.hero : 0}" data-hat="${app.profile ? hatOf(app.profile, totalStars(app.profile)) : 0}" data-size="90"></span><p data-read>${esc(pages[i])}</p></div>
     <div class="row"><button class="btn quiet" data-act="skip">Geschichte \xFCberspringen</button><button class="btn go" data-act="next">${i < pages.length - 1 ? "Weiter" : "Los!"}</button></div>`, {
       next: () => {
         app.audio.sfx("click");
@@ -7168,6 +7292,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       return story(app, WORLD_INTRO[world], () => map(app, world), W.theme);
     }
     const ls = levelsOf(world), mOpen = masterOpen(p, world), kr = crownCount(p), goal = p.goal || 5, today = Math.floor((p.days[dayKey()] || 0) / 60);
+    const first = !Object.keys(p.levels || {}).length, nextL = ls.find((l) => levelUnlocked(p, l) && !p.levels[l.id]);
     const mBlock = `<h3 class="mapq mq2 ${mOpen ? "first" : ""}">Meisterpr\xFCfungen <small>${mOpen ? "Alle Noten dieser Welt \u2013 schneller und ohne Hilfen. Hol dir die Gold-Kronen!" : "Sie \xF6ffnen sich, wenn du alle Level dieser Welt geschafft hast."}</small></h3>
     <div class="nodes masters">${masterLevels(world).map((l) => {
       const c = crownOf(p, l);
@@ -7175,8 +7300,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }).join("")}</div>`;
     app.screen(`<div class="maphead"><button class="chip" data-act="prof" aria-label="Profil wechseln"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}" data-size="36"></span><b>${esc(p.name)}</b></button>
     <div class="row tight"><span class="pill goal ${today >= goal ? "ok" : ""}" role="img" aria-label="Tagesziel: ${today} von ${goal} Minuten">Heute ge\xFCbt: ${Math.min(today, goal)} von ${goal} Minuten<i style="width:${Math.min(100, 100 * today / goal)}%"></i></span><span class="pill">${totalStars(p)} Sterne</span>${kr.any ? `<span class="pill kr">${kr.gold} von ${kr.total} Gold-Kronen</span>` : ""}</div></div>
-    ${feedbackBar(p)}<div class="bars">${dailyBar(p)}${endlessBar(p)}${songBar(p)}</div>
-    <h3 class="mapq">W\xE4hle eine Welt und dann ein Level:</h3>
+    ${first ? "" : `${feedbackBar(p)}<div class="bars">${dailyBar(p)}${endlessBar(p)}${songBar(p)}</div>`}
+    <h3 class="mapq">${first ? "Dein Abenteuer beginnt hier: Tippe auf das leuchtende Level!" : "W\xE4hle eine Welt und dann ein Level:"}</h3>
     <div class="tabs" role="tablist">${WORLDS.map((w, i) => {
       const open = worldUnlocked(p, i);
       return `<button role="tab" aria-selected="${i === world}" class="tab ${i === world ? "sel" : ""}" ${open ? "" : "disabled"} data-act="world" data-w="${i}">${open ? esc(w.name) + (worldMastered(p, i) ? " " + crown(3, "mini") : "") : `Noch im Nebel: ${WORLDS[i].need} Level in \u201E${WORLDS[prevWorld(i)].short}\u201C schaffen`}</button>`;
@@ -7184,14 +7309,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     ${mOpen ? mBlock + '<h3 class="mapq mq2">Alle Level dieser Welt</h3>' : ""}
     <div class="nodes">${ls.map((l, i) => {
       const open = levelUnlocked(p, l), rec = p.levels[l.id];
-      return `<button class="node t-${l.type} ${rec ? "done" : ""}" ${open ? "" : "disabled"} data-act="lvl" data-id="${l.id}"><span class="num">${i + 1}</span><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!open ? '<small class="lock">im Nebel</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`;
+      const nx = l === nextL && !app.locked(l);
+      return `<button class="node t-${l.type} ${rec ? "done" : ""} ${nx ? "next" : ""}" ${open ? "" : "disabled"} data-act="lvl" data-id="${l.id}">${nx ? `<span class="go-here">${first ? "Hier geht\u2019s los!" : "Weiter"}</span>` : ""}<span class="num">${i + 1}</span><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!open ? '<small class="lock">im Nebel</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`;
     }).join("")}</div>${mOpen ? "" : mBlock}
     <nav class="mapnav" aria-label="Bereiche"><button class="btn tr" data-act="train"><b>Freies Training</b><small>Tempo \xFCben, ohne Level</small></button><button class="btn" data-act="coll"><b>Sammlung</b><small>${p.creatures.length} von ${creatureTotal()} Wesen \xB7 H\xFCte</small></button><button class="btn" data-act="pass"><b>\xDCbungspass</b><small>Dein Fortschritt</small></button><button class="btn" data-act="book"><b>Geschichte</b><small>Nachlesen</small></button><button class="btn" data-act="board"><b>Bestenliste</b><small>Auf diesem Ger\xE4t</small></button><button class="btn" data-act="set"><b>Einstellungen</b><small>${accountsOn() ? p.acct ? "Konto, Ton, Mikro" : "Ton, Mikro, Konto" : "Ton, Mikro, Code"}</small></button></nav>`, {
       prof: () => profiles(app),
-      daily: () => dailyCard(app),
-      endless: () => endlessCard(app),
-      songs: () => songBook(app),
-      train: () => trainSetup(app),
+      daily: () => app.needFull("Die Tagesaufgabe") || dailyCard(app),
+      endless: () => app.needFull("Der Endlos-Modus") || endlessCard(app),
+      songs: () => app.needFull("Das Liederbuch") || songBook(app),
+      train: () => app.needFull("Das freie Training") || trainSetup(app),
       coll: () => collection(app),
       pass: () => pass(app),
       board: () => board(app),
@@ -7201,6 +7327,14 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       lvl: (e) => levelCard(app, findLevel(e.dataset.id)),
       ...feedbackHandlers(app, () => map(app, world))
     }, "wide");
+    {
+      const nx = document.querySelector("#screen .node.next");
+      if (nx && nx.scrollIntoView) nx.scrollIntoView({ block: "nearest" });
+    }
+    if (CONFIG.shop && !app.licensed) for (const b of document.querySelectorAll('#screen [data-act="daily"], #screen [data-act="endless"], #screen [data-act="songs"], #screen .mapnav [data-act="train"] b')) {
+      const t = b.querySelector ? b.querySelector("b") || b : b;
+      if (!t.querySelector(".lockfull")) t.insertAdjacentHTML("beforeend", ' <span class="lockfull">Vollversion</span>');
+    }
   }
   function levelCard(app, level) {
     if (app.locked(level)) return paywall(app, level);
@@ -7211,7 +7345,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     let micLine = "";
     if (needsPiano) micLine = keys ? `<p class="note">Du spielst mit: ${INSTR.pad}.</p>` : mic === "on" ? '<p class="note ok">Mikrofon ist an.</p>' : mic === "off" ? `<p class="note">${INSTR.place} Das Spiel fragt gleich nach dem Mikrofon.</p>` : `<p class="note warn">${mic === "denied" ? "Das Mikrofon wurde nicht erlaubt." : "Hier gibt es kein Mikrofon."} \xD6ffne den Link direkt in Safari oder Chrome und erlaube dort das Mikrofon. Bis dahin kannst du ohne Mikrofon spielen (${INSTR.pad}).</p>`;
     const blocked = needsPiano && !keys && (mic === "denied" || mic === "unsupported");
-    app.screen(`<small class="kicker">${level.endless ? "Endlos-Modus \xB7 " + TYPE_LABEL[level.type] : esc(WORLDS[level.world].name) + " \xB7 " + (level.master ? "Meisterpr\xFCfung" : TYPE_LABEL[level.type])}</small><h2>${esc(level.title)}</h2>${level.endless ? `<p class="lead">${eBest ? `Dein Rekord: <b>${eBest}</b> ${eBest === 1 ? "Note" : "Noten"}` : "Noch kein Rekord \u2013 leg einen vor!"}</p>` : level.master ? `<p class="lead">${crown(crownOf(p, level))} ${crownOf(p, level) ? `Deine Krone bisher: <b>${CROWN_NAME[crownOf(p, level)]}</b>` : "Noch keine Krone"}</p>` : `<p class="lead">${esc(LEVEL_STORY[level.id] || "")}</p>`}<p>${how}</p>${micLine}
+    app.screen(`<small class="kicker">${level.endless ? "Endlos-Modus \xB7 " + TYPE_LABEL[level.type] : esc(WORLDS[level.world].name) + " \xB7 " + (level.master ? "Meisterpr\xFCfung" : TYPE_LABEL[level.type])}</small><h2>${esc(level.title)}</h2>${level.endless ? `<p class="lead">${eBest ? `Dein Rekord: <b>${eBest}</b> ${eBest === 1 ? "Note" : "Noten"}` : "Noch kein Rekord \u2013 leg einen vor!"}</p>` : level.master ? `<p class="lead">${crown(crownOf(p, level))} ${crownOf(p, level) ? `Deine Krone bisher: <b>${CROWN_NAME[crownOf(p, level)]}</b>` : "Noch keine Krone"}</p>` : `<p class="lead" data-read>${esc(LEVEL_STORY[level.id] || "")}</p>`}<p data-read>${how}</p>${micLine}
     <div class="row"><button class="btn" data-act="back">Zur\xFCck</button>${level.master || level.endless ? "" : '<button class="btn" data-act="book">Was bisher geschah</button>'}${blocked ? `<button class="btn go" data-act="keys">Ohne Mikrofon: ${INSTR.pad}</button><button class="btn" data-act="go">Mikrofon nochmal versuchen</button>` : '<button class="btn go" data-act="go">Los!</button>'}</div>`, {
       back: () => level.endless ? endlessCard(app) : map(app),
       book: () => storyBook(app, level, () => levelCard(app, level)),
@@ -7494,13 +7628,13 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     const p = app.profile, mic = { on: "an", off: "noch nicht eingeschaltet", denied: "nicht erlaubt", unsupported: "hier nicht verf\xFCgbar" }[app.audio.micState];
     const tg = (act, on, label2, hint) => `<button class="toggle ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label2}</b><small>${hint}</small></span></button>`;
     app.screen(`<div class="maphead"><h2>Einstellungen</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="setgrid">
-    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
+    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, "Texte automatisch vorlesen", "Geschichte und Aufgaben werden vorgelesen (Stimme des Ger\xE4ts)") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
     <div class="card"><h3>Mikrofon</h3><p>Mikrofon: <b>${mic}</b></p><p>Kammerton: <b>${Math.round(p.a4 * 10) / 10} Hz</b></p><button class="btn sm" data-act="cal">Mikrofon testen und ${INSTR.name} einstimmen</button> <button class="btn sm" data-act="lvl">Nur Pegel anpassen</button><p class="muted">Pegel: ${(app.state.micGain || 1) > 1.2 ? `${String(app.state.micGain).replace(".", ",")}-fach verst\xE4rkt` : "normal"} (gilt f\xFCr dieses Ger\xE4t)</p><h3>Einstieg</h3><button class="btn sm" data-act="place">Einstufung machen</button> <button class="btn sm" data-act="info">Info und Datenschutz</button></div>
     ${accountsOn() ? `<div class="card"><h3>Konto</h3>${p.acct ? `<p>Angemeldet als <b>${esc(p.acct.name)}</b>.</p><p class="muted">${p.acct.expired ? "Bitte neu anmelden." : p.acct.err ? "Noch nicht gesichert \u2013 das Spiel versucht es sp\xE4ter nochmal." : `Online gesichert ${ago(p.acct.at)}.`}</p>` : "<p>Sichere deinen Spielstand online und spiele auf jedem Ger\xE4t weiter.</p>"}<button class="btn sm ${p.acct ? "" : "go"}" data-act="acc">${p.acct ? "Konto verwalten" : "Konto anlegen oder anmelden"}</button></div>` : ""}
     ${CONFIG.apiUrl ? `<div class="card"><h3>Feedback und W\xFCnsche</h3><p>Was gef\xE4llt dir, was fehlt dir? Deine W\xFCnsche entscheiden mit, was als N\xE4chstes gebaut wird.</p><button class="btn sm go" data-act="fb">Feedback geben</button> <button class="btn sm" data-act="fbprob">Problem melden</button></div>` : ""}
     <div class="card"><h3>Spielstand mitnehmen</h3><p>Dein Kurzcode zum Aufschreiben:</p><p class="shortcode" aria-label="Kurzcode">${exportShort(p, worldIds(), LEVEL_SET)}</p><p class="muted">Der Kurzcode merkt sich, wie weit du bist. Alles (Name, Sterne, \xDCbungspass) steckt im QR-Code.</p><button class="btn sm" data-act="exp">QR-Code und Link</button> <button class="btn sm" data-act="imp">Code eingeben</button></div>
     ${standalone() ? "" : `<div class="card" id="instCard"><h3>Als App aufs Ger\xE4t</h3>${window.__install ? '<p>Lege die Notenbr\xFCcke wie eine App auf deinen Startbildschirm \u2013 mit eigenem Symbol und im Vollbild.</p><button class="btn sm go" data-act="inst">Jetzt installieren</button>' : `<p>${isApple() ? "<b>iPad und iPhone:</b> In Safari auf <b>Teilen</b> tippen (K\xE4stchen mit Pfeil) und dann <b>\u201EZum Home-Bildschirm\u201C</b> w\xE4hlen." : "<b>Android und Computer:</b> Im Browser-Men\xFC <b>\u201EApp installieren\u201C</b> oder <b>\u201EZum Startbildschirm hinzuf\xFCgen\u201C</b> w\xE4hlen."}</p>`}<p class="muted">Auf iPad und iPhone beginnt die App mit leerem Spielstand. Nimm deinen Stand vorher mit dem Kurzcode oder dem QR-Code mit.</p></div>`}
-    <div class="card"><h3>F\xFCr Lehrkr\xE4fte</h3>${tg("unlock", p.unlockAll, "Alle Level freischalten", "Zum gezielten \xDCben einzelner Noten")}<button class="btn sm ${app._del ? "danger" : ""}" data-act="del">${app._del ? "Wirklich l\xF6schen? Nochmal tippen" : "Dieses Profil l\xF6schen"}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString("de-DE")}` : "Freigeschaltet" : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? "" : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}${CONFIG.payments ? `<p><a href="../kuendigen/" target="_blank" rel="noopener">Abo k\xFCndigen</a></p>` : ""}` : ""}</div></div><p class="note" role="status">${msg}</p>`, {
+    <div class="card"><h3>Profil und Vollversion</h3>${tg("unlock", p.unlockAll, "Alle Level freischalten", "Zum gezielten \xDCben einzelner Noten")}<button class="btn sm ${app._del ? "danger" : ""}" data-act="del">${app._del ? "Wirklich l\xF6schen? Nochmal tippen" : "Dieses Profil l\xF6schen"}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString("de-DE")}` : "Freigeschaltet" : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? "" : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}${CONFIG.payments ? `<p><a href="${CONFIG.root}kuendigen/" target="_blank" rel="noopener">Abo k\xFCndigen</a></p>` : ""}` : ""}</div></div><p class="note" role="status">${msg}</p>`, {
       inst: async () => {
         const ev = window.__install;
         if (!ev) return settings(app);
@@ -7514,6 +7648,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       },
       fb: () => feedbackScreen(app, { back: () => settings(app) }),
       fbprob: () => feedbackScreen(app, { mode: "problem", back: () => settings(app) }),
+      read: () => {
+        p.read = !p.read;
+        app.save();
+        settings(app);
+      },
       back: () => {
         app._del = false;
         map(app);
@@ -7615,6 +7754,16 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   function notice(app, head, text) {
     app.screen(`<h2>${esc(head)}</h2><p class="lead">${esc(text)}</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: () => app.profile ? map(app) : title(app) });
   }
+  function movedNotice(app, url) {
+    app.screen(
+      `<h2>Die Notenbr\xFCcke ist umgezogen</h2><p class="lead">Die neue Adresse ist <b>notenbruecke.de</b>. Diese App auf dem Home-Bildschirm l\xE4uft noch \xFCber die alte Adresse.</p>
+    <p>So ziehst du um: Tippe auf \u201ESpielstand mitnehmen\u201C. Die Notenbr\xFCcke \xF6ffnet sich im Browser \u2013 mit deinem Spielstand. Lege sie dort neu auf den Home-Bildschirm und l\xF6sche danach diese alte App.</p>
+    <p class="muted">Mit einem Konto ist dein Spielstand ohnehin auf jedem Ger\xE4t da.</p>
+    <div class="row"><a class="btn go" href="${esc(url)}" target="_blank" rel="noopener" data-act="go">Spielstand mitnehmen</a><button class="btn" data-act="ok">Sp\xE4ter</button></div>`,
+      { go: () => {
+      }, ok: () => app.profile ? map(app) : title(app) }
+    );
+  }
   function confirmImport(app, p) {
     const same = app.state.profiles.find((q3) => q3.id === p.id);
     app.screen(`<h2>Spielstand laden?</h2><p class="lead">Spielstand von <b>${esc(p.name)}</b>: ${totalStars(p)} Sterne, ${p.creatures.length} Notenwesen.</p>${same ? '<p class="note warn">Auf diesem Ger\xE4t gibt es dieses Profil schon. Es wird durch den geladenen Stand ersetzt.</p>' : ""}
@@ -7648,42 +7797,49 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     app.screen(`<div class="maphead"><h2>${upto ? "Was bisher geschah" : "Die Geschichte"}</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="book">${html}</div>`, { back }, "wide");
   }
   function legalLinks() {
-    const R = CONFIG.shop ? "../" : "", a = (p, t) => `<a href="${R}${p}/" target="_blank" rel="noopener">${t}</a>`;
+    const R = CONFIG.root, a = (p, t) => `<a href="${R}${p}/" target="_blank" rel="noopener">${t}</a>`;
     return `<p class="muted legal">${a("impressum", "Impressum")} \xB7 ${a("datenschutz", "Datenschutz")} \xB7 ${a("widerruf", "Widerruf")} \xB7 ${a("agb", "AGB")} \xB7 ${a("kuendigen", "Vertr\xE4ge hier k\xFCndigen")}</p>`;
   }
-  function paywall(app, level, msg = "") {
+  function paywall(app, level, msg = "", what = "", autoPlan = null) {
     track("kaufseite");
+    if (what) track("kaufseite/wegen/" + what.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-").replace(/[äöüß]/g, (c) => ({ \u00E4: "ae", \u00F6: "oe", \u00FC: "ue", \u00DF: "ss" })[c]));
     once(app.profile, "7-kaufseite-gesehen");
-    const p = app.profile, a = p && p.acct, buy = (on, label2, act) => on ? `<button class="btn go" data-act="${act}">${label2}</button>` : `<button class="btn" disabled>${label2}</button>`;
-    const open = CONFIG.payments, back = () => paywall(app, level);
+    const p = app.profile, a = p && p.acct, open = CONFIG.payments, again = () => paywall(app, level, "", what), n = LEVELS.length;
+    const buy = (label2, act) => open ? `<button class="btn go" data-act="${act}">${label2}</button>` : `<button class="btn" disabled>${label2}</button>`;
     const pay = async (plan) => {
       const err = (t) => {
         document.getElementById("kerr").textContent = t;
       };
       once(p, "8-kaufknopf-gedrueckt");
       track("kaufknopf/" + (a ? "mit-konto" : "ohne-konto"));
-      app.flush && app.save();
-      if (!a) return accountScreen(app, back);
+      app.save();
+      if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, "", what, plan), "F\xFCr das Abo brauchst du ein Konto. Danach geht es direkt weiter zur Bezahlung.");
       err("Einen Moment \u2026");
-      const r = await checkout(app, p, plan);
+      const r = await checkout(app, app.profile, plan);
       if (!r.ok || !r.url) return err(r.error || "Das hat nicht geklappt.");
       track("kaufklick-" + (plan === "year" ? "jahr" : "monat"));
-      once(p, "8b-zur-bezahlseite");
+      once(app.profile, "8b-zur-bezahlseite");
       app.save();
       flushStats();
       location.href = r.url;
     };
-    app.screen(`<small class="kicker">F\xFCr Eltern und Lehrkr\xE4fte</small><h2>Weiterspielen mit der Vollversion</h2><p class="lead">${CONFIG.freeCount} Level hast du gespielt, egal auf welcher Stufe du eingestiegen bist. Die Vollversion \xF6ffnet alle vier Welten mit ${LEVELS.length} Leveln, Bassschl\xFCssel, Vorzeichen, Training und die Tagesaufgabe.</p>
-    <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth}</p><p>Pro Monat, jederzeit k\xFCndbar.</p>${buy(open, "Abo starten", "month")}</div>
-    <div class="card"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear}</p><p>Pro Jahr, jederzeit k\xFCndbar. G\xFCnstiger als zw\xF6lf Einzelmonate.</p>${buy(open, "Abo starten", "year")}</div></div>
-    ${open ? `<p class="muted">${esc(CONFIG.vatNote)}. Das Abo verl\xE4ngert sich automatisch um einen Monat bzw. ein Jahr, bis du k\xFCndigst. K\xFCndigen geht jederzeit online, auch ohne Anmeldung (Link unten). Mit der Bestellung stimmst du den AGB zu.</p>` : `<p class="note">Der Kauf ist noch nicht freigeschaltet. Bis dahin sind die ${CONFIG.freeCount} freien Level spielbar.</p>`}
-    <label class="fld">Ich habe einen Code<input id="keyIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7QM-4XPD" aria-label="Gutschein-Code"></label><p class="err" id="kerr" role="alert">${esc(msg)}</p>
-    ${a ? "" : '<p class="muted">Abo und Codes geh\xF6ren zu einem Konto, damit sie auf jedem Ger\xE4t gelten.</p>'}
-    <div class="row"><button class="btn" data-act="back">Zur\xFCck</button>${a ? "" : '<button class="btn" data-act="acct">Konto anlegen oder anmelden</button>'}<button class="btn go" data-act="key">Einl\xF6sen</button></div>${open ? legalLinks() : ""}`, {
+    app.screen(`<div class="maphead"><div><small class="kicker">F\xFCr Eltern</small><h2>Weiterspielen mit der Vollversion</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
+    <p class="lead pwl">${what ? `<b>${esc(what)}</b> geh\xF6rt zur Vollversion.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft \u2013 super!`} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschl\xFCssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene St\xFCcke und freies Training.</p>
+    <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth.replace(" ", "&nbsp;")}</p><p class="small">pro Monat, monatlich k\xFCndbar</p>${buy("Abo starten", "month")}</div>
+    <div class="card best"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear.replace(" ", "&nbsp;")}</p><p class="small">pro Jahr \u2013 nur ${(parseFloat(CONFIG.priceYear.replace(",", ".")) / 12).toFixed(2).replace(".", ",")}&nbsp;\u20AC im Monat</p>${buy("Abo starten", "year")}</div></div>
+    <p class="muted small">${open ? `${esc(CONFIG.vatNote)}. Das Abo verl\xE4ngert sich automatisch um einen Monat bzw. ein Jahr, bis du k\xFCndigst \u2013 jederzeit online, auch ohne Anmeldung. Mit der Bestellung stimmst du den AGB zu. ` : `Der Kauf ist noch nicht freigeschaltet. `}${a ? `Angemeldet als <b>${esc(a.name)}</b>.` : "Zum Abo geh\xF6rt ein Konto, damit es auf jedem Ger\xE4t gilt."}</p>
+    <div class="coderow"><button class="tlink dark" data-act="code" aria-expanded="false">Ich habe einen Code</button><span id="codeBox" hidden><input id="keyIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7QM-4XPD" aria-label="Gutschein-Code"><button class="btn sm go" data-act="key">Einl\xF6sen</button></span></div>
+    <p class="err" id="kerr" role="alert">${esc(msg)}</p>
+    <div class="row stick pwfoot">${open ? legalLinks() : ""}</div>`, {
       back: () => map(app),
-      acct: () => accountScreen(app, back),
       month: () => pay("month"),
       year: () => pay("year"),
+      code: (e) => {
+        const b = document.getElementById("codeBox");
+        b.hidden = !b.hidden;
+        e.setAttribute("aria-expanded", String(!b.hidden));
+        if (!b.hidden) document.getElementById("keyIn").focus();
+      },
       key: async () => {
         const err = (t) => {
           document.getElementById("kerr").textContent = t;
@@ -7694,7 +7850,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
             await app.activate(v);
             return notice(app, "Vollversion freigeschaltet", "Alle Welten sind jetzt offen. Viel Spa\xDF!");
           }
-          if (!a) return err("F\xFCr einen Code brauchst du ein Konto. Lege es unten an oder melde dich an.");
+          if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, "", what), "Ein Code geh\xF6rt zu einem Konto. Lege es an oder melde dich an \u2013 danach gibst du den Code nochmal ein.");
           const r = await redeem(app, p, v);
           if (!r.ok) return err(r.error || "Das hat nicht geklappt.");
           track("freigeschaltet-code");
@@ -7705,6 +7861,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         }
       }
     }, "wide");
+    if (autoPlan && p && p.acct) pay(autoPlan);
   }
   async function shareSave(app) {
     const p = app.profile, link = location.origin + location.pathname + "#s=" + await exportPayload(p);
@@ -7731,10 +7888,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <h3>Datenschutz in K\xFCrze</h3><p><b>Mikrofon:</b> Das Spiel wertet den Ton direkt auf diesem Ger\xE4t aus, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder \xFCbertragen.</p>
     <p><b>Spielst\xE4nde ohne Konto:</b> Name, Fortschritt und \xDCbungszeiten liegen nur im Browser dieses Ger\xE4ts. Sie verlassen das Ger\xE4t nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
     <p><b>Eigene St\xFCcke:</b> Eine Noten-Datei, die du l\xE4dst, wird nur auf diesem Ger\xE4t gelesen und nirgendwohin geschickt. Die Noten des St\xFCcks geh\xF6ren danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des St\xFCcks.</p>
-    ${CONFIG.apiUrl ? `<p><b>Mit Konto (freiwillig):</b> Gespeichert werden Benutzername, Passwort (nur verschl\xFCsselt, als nicht umkehrbarer Hash), auf Wunsch eine E-Mail-Adresse sowie der Spielstand (Fortschritt, \xDCbungszeiten, Einstellungen). Die Daten liegen in einer Datenbank beim Dienst Cloudflare und sind nur f\xFCr die Lehrkraft einsehbar, die das Spiel betreibt. Sie werden nicht weitergegeben. Das Konto kann jederzeit \xFCber die Lehrkraft gel\xF6scht werden. Es werden keine Cookies verwendet.</p>
+    ${CONFIG.apiUrl ? `<p><b>Mit Konto (freiwillig):</b> Gespeichert werden Benutzername, Passwort (nur verschl\xFCsselt, als nicht umkehrbarer Hash), auf Wunsch eine E-Mail-Adresse sowie der Spielstand (Fortschritt, \xDCbungszeiten, Einstellungen). Die Daten liegen in einer Datenbank beim Dienst Cloudflare und sind nur f\xFCr den Anbieter der Notenbr\xFCcke einsehbar. Sie werden nicht weitergegeben. Auf Wunsch l\xF6schen wir das Konto jederzeit${ANBIETER.email ? ` \u2013 kurze E-Mail an ${esc(ANBIETER.email)} gen\xFCgt` : ""}. Es werden keine Cookies verwendet.</p>
     <p><b>Z\xE4hlung:</b> Anonym wird gez\xE4hlt, was wie oft und wie lange gespielt wird, wo es hakt (zum Beispiel oft falsche Noten oder Probleme mit dem Mikrofon) und mit welchem Ger\xE4tetyp und Browser \u2013 ohne Namen, ohne Cookies, ohne Ger\xE4te-Kennung. Auf dem Server landen nur Tagessummen. St\xFCrzt das Spiel ab, wird die technische Fehlermeldung mit Version und Ger\xE4tetyp gemeldet.</p><p><b>Feedback (freiwillig):</b> Sterne, W\xFCnsche und dein Text kommen ohne Name und Konto an, zusammen mit Version, Ger\xE4tetyp, Instrument und grob, wie weit du im Spiel bist.</p>` : "<p><b>Z\xE4hlung:</b> Derzeit wird nichts gez\xE4hlt und nichts an Dritte gesendet.</p>"}
     <p><b>Bereitstellung:</b> Die Seite wird \xFCber GitHub Pages ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse.</p>
-    <h3>Verantwortlich</h3><p>Die Angaben zum Anbieter werden vor der allgemeinen Ver\xF6ffentlichung erg\xE4nzt. Fragen bitte an die Lehrkraft, von der du den Link bekommen hast.</p>
+    <h3>Verantwortlich</h3><p>${esc(ANBIETER.name)}${ANBIETER.email ? ` \xB7 ${esc(ANBIETER.email)}` : ""}</p>${legalLinks()}
     <h3>Quellen</h3><p>Schriften: Atkinson Hyperlegible und Press Start 2P (SIL Open Font License). Notenschl\xFCssel aus Noto Music (SIL Open Font License). QR-Code: qrcode-generator (MIT-Lizenz). Musik und Grafik entstanden eigens f\xFCr dieses Spiel. Die Melodien in den Leveln sind \xFCberlieferte Lieder sowie Werke von Beethoven.</p></div>`, { back }, "wide");
   }
   var idsOf, worldIds, seenKey, esc, crown, CROWN_NAME, stars, safeN, standalone, isApple, VERSION;
@@ -7752,6 +7909,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       init_accountui();
       init_pieceui();
       init_feedback();
+      init_anbieter();
+      init_speak();
       init_account();
       init_training();
       init_instrument();
@@ -7787,7 +7946,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       };
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.19 \xB7 04.12.2026";
+      VERSION = "2.20 \xB7 04.12.2026";
     }
   });
 
@@ -7802,6 +7961,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     return `<button class="dailybar ${done ? "done" : ""} ${risk && !done ? "risk" : ""} ${cold && !done ? "cold" : ""}" data-act="daily" ${open ? "" : "disabled"}>${n ? egg(n, 44) : '<span data-pet="sternendrache" data-size="52"></span>'}<span class="dtxt"><b>Tagesaufgabe</b><small>${sub}</small></span>${n && open ? dots(n) : ""}${!open ? "" : done ? '<i class="cta ok">geschafft</i>' : '<i class="cta">Los!</i>'}</button>`;
   }
   function dailyCard(app, msg = "") {
+    if (app.needFull && app.needFull("Die Tagesaufgabe")) return;
     coolEgg(app.profile);
     const p = app.profile, n = nest(p), done = doneToday(p), st = dailyState(p), cold = coldDays(p), risk = eggAtRisk(p), mic = app.audio.micState, noMic = !app.keysOn && (mic === "denied" || mic === "unsupported");
     const start2 = (input) => {
@@ -8220,6 +8380,114 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 
   // src/main.js
   init_stats();
+  init_speak();
+
+  // src/umzug.js
+  var umzug_exports = {};
+  __export(umzug_exports, {
+    NEW_ORIGIN: () => NEW_ORIGIN,
+    OLD_BASE: () => OLD_BASE,
+    OLD_HOST: () => OLD_HOST,
+    isOld: () => isOld,
+    mergeMoved: () => mergeMoved,
+    moveIfReady: () => moveIfReady,
+    pack: () => pack,
+    reachable: () => reachable,
+    targetPath: () => targetPath,
+    unpack: () => unpack
+  });
+  init_merge();
+  var NEW_ORIGIN = "https://notenbruecke.de";
+  var OLD_HOST = "creation-app.github.io";
+  var OLD_BASE = "/notenbruecke";
+  var isOld = () => typeof location !== "undefined" && location.hostname === OLD_HOST;
+  var b64u = (bytes) => {
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  var unb64u = (t) => {
+    const s = atob(String(t).replace(/-/g, "+").replace(/_/g, "/"));
+    const a = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  };
+  var pipe2 = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+  async function pack(text) {
+    const raw = new TextEncoder().encode(String(text));
+    if (typeof CompressionStream !== "undefined") {
+      try {
+        return "z" + b64u(await pipe2(raw, new CompressionStream("deflate-raw")));
+      } catch (e) {
+      }
+    }
+    return "j" + b64u(raw);
+  }
+  async function unpack(s) {
+    s = String(s || "");
+    const kind = s[0], body = unb64u(s.slice(1));
+    const raw = kind === "z" ? await pipe2(body, new DecompressionStream("deflate-raw")) : kind === "j" ? body : null;
+    if (!raw) throw new Error("Unbekanntes Format.");
+    const st = JSON.parse(new TextDecoder().decode(raw));
+    if (!st || st.v !== 1 || !Array.isArray(st.profiles)) throw new Error("Kein Spielstand.");
+    return st;
+  }
+  function targetPath(pathname = location.pathname) {
+    let p = pathname.startsWith(OLD_BASE) ? pathname.slice(OLD_BASE.length) : pathname;
+    if (!p || p === "/" || /^\/(shop\/?|index\.html|shop\/index\.html)$/.test(p)) return "/";
+    return p;
+  }
+  function reachable(timeout = 5e3) {
+    return new Promise((res) => {
+      if (typeof Image === "undefined") return res(false);
+      const img = new Image(), t = setTimeout(() => {
+        img.onload = img.onerror = null;
+        res(false);
+      }, timeout);
+      img.onload = () => {
+        clearTimeout(t);
+        res(img.naturalWidth > 0);
+      };
+      img.onerror = () => {
+        clearTimeout(t);
+        res(false);
+      };
+      img.src = NEW_ORIGIN + "/icons/icon-192.png?umzug=" + Date.now();
+    });
+  }
+  async function moveIfReady(readRaw, canGo = () => true, go = (url) => location.replace(url)) {
+    if (!isOld() || !await reachable()) return false;
+    for (let i = 0; i < 40 && !canGo(); i++) await new Promise((r) => setTimeout(r, 1500));
+    let tail = "";
+    const raw = readRaw();
+    if (raw) {
+      try {
+        tail = "#umzug=" + await pack(raw);
+      } catch (e) {
+        tail = "";
+      }
+    }
+    go(NEW_ORIGIN + targetPath() + (location.search || "") + (tail || location.hash || ""));
+    return true;
+  }
+  function mergeMoved(local, moved) {
+    if (!moved || moved.v !== 1 || !Array.isArray(moved.profiles)) return local;
+    moved = { ...moved, profiles: moved.profiles.filter((p) => p && typeof p === "object" && p.id).map((p) => p.acct ? { ...p, acct: { ...p.acct, until: 0 } } : p) };
+    if (!local || !Array.isArray(local.profiles) || !local.profiles.length) return { ...moved };
+    const out = { ...moved, ...local, profiles: [...local.profiles] };
+    for (const mp of moved.profiles) {
+      if (!mp || !mp.id) continue;
+      const i = out.profiles.findIndex((p) => p.id === mp.id);
+      if (i < 0) out.profiles.push(mp);
+      else out.profiles[i] = { ...mergeProfiles(mp, out.profiles[i]), acct: out.profiles[i].acct || mp.acct };
+    }
+    out.freeUsed = [.../* @__PURE__ */ new Set([...Array.isArray(local.freeUsed) ? local.freeUsed : [], ...Array.isArray(moved.freeUsed) ? moved.freeUsed : []])];
+    if (!local.licenseKey && moved.licenseKey) out.licenseKey = moved.licenseKey;
+    if (!out.current) out.current = moved.current;
+    return out;
+  }
+
+  // src/main.js
   init_account();
   init_instrument();
   init_music();
@@ -8280,9 +8548,18 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }
     /** Griffbrett wie im Gitarrenheft: Sattel oben, Saiten von links (tiefe E-Saite) nach rechts (hohe e-Saite), darunter der 1. bis 3. Bund. */
     fretboard() {
+      const lv = this.app.scene && this.app.scene.level, ks = lv ? [...lv.notes || [], ...lv.melody || [], ...(lv.pool || []).map((e) => e.key), ...lv.song && lv.song.keys || []] : [];
+      const four = !!(lv && lv.cfg && lv.cfg.acc) || ks.some((k) => {
+        try {
+          const g = grip(midiOf(N(k)));
+          return !!g && g.fret > FRETS;
+        } catch (e) {
+          return false;
+        }
+      }), frets = four ? FRETS + 1 : FRETS;
       this.clear();
       const fb = document.createElement("div");
-      fb.className = "fb";
+      fb.className = "fb" + (four ? " f4" : "");
       fb.setAttribute("role", "group");
       fb.setAttribute("aria-label", "Griffbrett");
       const add = (cls, html) => {
@@ -8294,7 +8571,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       };
       add("fn", "");
       STRING_SHORT.forEach((s) => add("sn", s));
-      for (let f = 0; f <= FRETS; f++) {
+      for (let f = 0; f <= frets; f++) {
         add("fn", f ? f + "." : "leer");
         for (let s = 0; s < 6; s++) {
           const midi = OPEN[s] + f, k = document.createElement("button");
@@ -8307,7 +8584,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
             e.preventDefault();
             this.app.keyTap(midi);
           });
-          this.keys.set(midi, k);
+          const g = grip(midi);
+          if (!this.keys.has(midi) || g && g.string === s && g.fret === f) this.keys.set(midi, k);
           fb.appendChild(k);
         }
       }
@@ -9022,6 +9300,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   init_trainui();
   init_screens();
   init_music();
+  var STORY_IDS = new Set(ALL_LEVELS.map((l) => l.id));
+  var isStory = (l) => STORY_IDS.has(l.id) && !l.master && !l.endless && !l.daily;
   var Backdrop = class {
     constructor(app, theme) {
       this.app = app;
@@ -9241,6 +9521,28 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           this.license = null;
         }
       }
+      if (isOld()) moveIfReady(() => {
+        this.save();
+        flushStats();
+        try {
+          return this.store ? this.store.getItem("notenbruecke.v1") : JSON.stringify(this.state);
+        } catch (e) {
+          return null;
+        }
+      }, () => !(this.scene && this.scene.isLevel), (url) => {
+        if (!standalone()) {
+          track("umzug/weitergeleitet");
+          flushStats();
+          location.replace(url);
+          return;
+        }
+        const d = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+        if (this.state.umzugHint === d) return;
+        this.state.umzugHint = d;
+        this.save();
+        track("umzug/app-hinweis");
+        movedNotice(this, url);
+      });
       const h = decodeURIComponent(location.hash || "");
       const clear = () => {
         try {
@@ -9275,6 +9577,22 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         } catch (e) {
           notice(this, "Das hat nicht geklappt", e.message);
         }
+      } else if (h.startsWith("#umzug=")) {
+        clear();
+        try {
+          const moved = await unpack(h.slice(7));
+          this.state = mergeMoved(this.state, moved);
+          this.save();
+          this.applyProfile();
+          title(this);
+          if (this.profile) pull(this, this.profile);
+          track("umzug/angekommen");
+          const n = moved.profiles.length;
+          if (n) notice(this, "Willkommen auf notenbruecke.de!", `Die Notenbr\xFCcke hat eine neue Adresse. ${n === 1 ? "Dein Spielstand ist" : `Deine ${n} Spielst\xE4nde sind`} mit umgezogen \u2013 es geht genau da weiter, wo du warst.`);
+        } catch (e) {
+          track("umzug/fehler");
+          notice(this, "Umzug hat nicht geklappt", "Dein Spielstand konnte nicht \xFCbernommen werden. \xD6ffne bitte nochmal die alte Adresse \u2013 oder melde dich mit deinem Konto an.");
+        }
       } else if (h.startsWith("#s=")) {
         clear();
         try {
@@ -9297,19 +9615,35 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     /** Zugang bis (ms): das spätere Ende aus Schlüssel und Konto-Zugang (Code, Lehrer-Freischaltung, Abo). 0 = keiner. */
     get accessUntil() {
       const p = this.profile, k = this.license ? this.license.until ? this.license.until.getTime() + 864e5 : Infinity : 0;
-      return Math.max(k, p && p.acct && p.acct.until || 0);
+      return Math.max(k, p && p.acct && p.acct.token && !p.acct.expired && p.acct.until || 0);
     }
+    // Konto-Freischaltung nur mit gültiger Anmeldung; der Server bestätigt sie beim Start
     get licensed() {
       return this.accessUntil > Date.now();
     }
     /** In der Kauf-Variante sind fünf Level frei – die ersten fünf, die man tatsächlich spielt, egal auf welcher Stufe man einsteigt. Schon gespielte bleiben offen. */
+    /** Kauf-Fassung ohne Vollversion: Nur die ersten Level (gezählt für das ganze Gerät, über alle Profile) sind frei. Training, Tagesaufgabe, Endlos, Lieder,
+     *  eigene Stücke und Meisterprüfungen gehören zur Vollversion. */
     locked(level) {
-      const p = this.profile;
-      return CONFIG.shop && !this.licensed && !!p && !p.levels[level.id] && Object.keys(p.levels).length >= CONFIG.freeCount;
+      if (!CONFIG.shop || this.licensed) return false;
+      if (!level || !isStory(level)) return true;
+      return !this.freeIds().includes(level.id) && this.freeIds().length >= CONFIG.freeCount;
+    }
+    /** Story-Level, die auf diesem Gerät schon gespielt wurden (bleibt auch, wenn ein Profil gelöscht oder neu angelegt wird). */
+    freeIds() {
+      const s = this.state, own = this.profile ? Object.keys(this.profile.levels || {}).filter((k) => STORY_IDS.has(k)) : [];
+      s.freeUsed = Array.isArray(s.freeUsed) ? s.freeUsed : [];
+      for (const k of own) if (!s.freeUsed.includes(k)) s.freeUsed.push(k);
+      return s.freeUsed;
     }
     get freeLeft() {
-      const p = this.profile;
-      return p ? Math.max(0, CONFIG.freeCount - Object.keys(p.levels).length) : CONFIG.freeCount;
+      return Math.max(0, CONFIG.freeCount - this.freeIds().length);
+    }
+    /** Teile, die nur mit Vollversion gehen: zeigt die Kaufseite und gibt true zurück. */
+    needFull(what) {
+      if (!CONFIG.shop || this.licensed) return false;
+      paywall(this, null, "", what);
+      return true;
     }
     get profile() {
       return this.state.profiles.find((p) => p.id === this.state.current) || null;
@@ -9471,6 +9805,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       sc.hidden = false;
       sc.className = cls;
       sc.innerHTML = `<div class="sheet">${html}</div>`;
+      stopSpeak();
       {
         const sheet = sc.firstElementChild, foot = sheet.querySelector(":scope > .mapnav, :scope > .stick");
         if (foot) {
@@ -9482,6 +9817,30 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         }
       }
       fill(sc);
+      {
+        const parts = [...sc.querySelectorAll("[data-read]")];
+        if (parts.length && canSpeak()) {
+          const sheet = sc.firstElementChild, text = () => parts.map((x) => x.innerText).join(" ");
+          const btn = (c) => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">\u{1F50A}</span> Vorlesen</button>`, row = sheet.querySelector(".story") && sheet.querySelector(".row");
+          if (row) row.insertAdjacentHTML("afterbegin", btn("inrow"));
+          else sheet.insertAdjacentHTML("afterbegin", btn(""));
+          const rb = sheet.querySelector(".readbtn");
+          const go = () => {
+            if (speaking()) {
+              stopSpeak();
+              rb.classList.remove("on");
+              return;
+            }
+            rb.classList.add("on");
+            speak(text(), () => rb.classList.remove("on"));
+            track("vorlesen/" + (this.profile && this.profile.read ? "automatisch" : "knopf"));
+          };
+          handlers = { ...handlers, __read: go };
+          if (this.profile && this.profile.read) setTimeout(() => {
+            if (sc.contains(rb)) go();
+          }, 250);
+        }
+      }
       sc.onclick = (e) => {
         const b = e.target.closest("[data-act]");
         if (b && !b.disabled && handlers[b.dataset.act]) handlers[b.dataset.act](b);
@@ -9493,6 +9852,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       const sc = this.$("screen");
       sc.hidden = true;
       sc.innerHTML = "";
+      stopSpeak();
     }
     bubble(html, secs = 0) {
       const b = this.$("bubble");
@@ -9590,6 +9950,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         p.regenBest = Math.max(p.regenBest || 0, res.score);
       }
       p.levels[level.id] = rec;
+      if (CONFIG.shop && !this.licensed) this.freeIds();
+      this.save();
       this.$("sndBtn").hidden = false;
       this.scene.isLevel = false;
       track("level/" + level.id);
@@ -9721,7 +10083,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }
   };
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) window.addEventListener("load", () => {
-    navigator.serviceWorker.register((window.NB_SHOP ? "../" : "./") + "sw.js").catch(() => {
+    navigator.serviceWorker.register((CONFIG.root || "./") + "sw.js").catch(() => {
     });
   });
   window.addEventListener("beforeinstallprompt", (e) => {
@@ -9733,6 +10095,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   });
   var start = () => {
     window.__flush = flushStats;
+    window.__umzug = umzug_exports;
     window.__nb = new App();
     window.__levels = LEVELS;
     window.__lv = levels_exports;

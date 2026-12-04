@@ -14,13 +14,16 @@ import { load, persist, addPractice, dayKey, importPayload } from './save.js';
 import { CONFIG } from './config.js';
 import { verifyKey, isActive } from './license.js';
 import { track, flushStats, once, activeToday, deviceInfo, setContext, reportProblem } from './stats.js';
+import { speak, stopSpeak, canSpeak, speaking } from './speak.js';
+import * as UZ from './umzug.js';
 import * as ACC from './account.js';
 import { setInstr, INSTR, isGuitar } from './instrument.js';
 import { N as NN, staffPos as SP } from './music.js';
 import { GameAudio , GAIN_TARGET } from './audio.js';
 import { Panel } from './panel.js';
 import * as G from './gfx.js';
-import { starsFor, LEVELS, totalStars, masterCrown } from './levels.js';
+import { starsFor, LEVELS, totalStars, masterCrown, ALL_LEVELS } from './levels.js';
+const STORY_IDS = new Set(ALL_LEVELS.map(l => l.id)), isStory = l => STORY_IDS.has(l.id) && !l.master && !l.endless && !l.daily;
 import { JumpScene } from './jump.js';
 import { RegenScene } from './regen.js';
 import { BauScene } from './bau.js';
@@ -83,19 +86,30 @@ class App {
   /** Gespeicherten Schlüssel prüfen und Adress-Anhänge auswerten: #k=Schlüssel schaltet frei, #s=Spielstand lädt einen Spielstand. */
   async boot() {
     if (this.state.licenseKey) { try { this.license = await verifyKey(this.state.licenseKey); } catch (e) { this.license = null; } }
+    // Alte Adresse: sobald notenbruecke.de erreichbar ist, mit Spielstand dorthin umziehen (nicht mitten in einem Level).
+    if (UZ.isOld()) UZ.moveIfReady(() => { this.save(); flushStats(); try { return this.store ? this.store.getItem('notenbruecke.v1') : JSON.stringify(this.state); } catch (e) { return null; } }, () => !(this.scene && this.scene.isLevel), url => {
+      if (!S.standalone()) { track('umzug/weitergeleitet'); flushStats(); location.replace(url); return; }
+      const d = new Date().toISOString().slice(0, 10); if (this.state.umzugHint === d) return; this.state.umzugHint = d; this.save(); track('umzug/app-hinweis'); S.movedNotice(this, url); });
     const h = decodeURIComponent(location.hash || ''); const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } };
     if (h.startsWith('#k=')) { clear(); try { await this.activate(h.slice(3)); S.notice(this, 'Vollversion freigeschaltet', this.license.until ? `Dein Abo läuft bis zum ${this.license.until.toLocaleDateString('de-DE')}. Viel Spaß!` : 'Alle Welten sind jetzt offen. Viel Spaß!'); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
     else if (h === '#bezahlt') { clear(); once(this.profile, '9-abo-bezahlt'); S.notice(this, 'Danke!', 'Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.'); (async () => { for (let i = 0; i < 8 && !this.licensed; i++) { await new Promise(r => setTimeout(r, 2500)); await ACC.refreshAccess(this, this.profile); } if (this.licensed) this.toast('Vollversion freigeschaltet. Viel Spaß!'); })(); }
     else if (h.startsWith('#p=')) { clear(); try { this.pendingPiece = decodePiece(h.slice(3)); PU.pendingNotice(this); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
+    else if (h.startsWith('#umzug=')) { clear(); try { const moved = await UZ.unpack(h.slice(7)); this.state = UZ.mergeMoved(this.state, moved); this.save(); this.applyProfile(); S.title(this); if (this.profile) ACC.pull(this, this.profile); track('umzug/angekommen'); const n = moved.profiles.length; if (n) S.notice(this, 'Willkommen auf notenbruecke.de!', `Die Notenbrücke hat eine neue Adresse. ${n === 1 ? 'Dein Spielstand ist' : `Deine ${n} Spielstände sind`} mit umgezogen – es geht genau da weiter, wo du warst.`); } catch (e) { track('umzug/fehler'); S.notice(this, 'Umzug hat nicht geklappt', 'Dein Spielstand konnte nicht übernommen werden. Öffne bitte nochmal die alte Adresse – oder melde dich mit deinem Konto an.'); } }
     else if (h.startsWith('#s=')) { clear(); try { const p = await importPayload(h.slice(3)); S.confirmImport(this, p); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
   }
   async activate(key) { const lic = await verifyKey(key); if (!isActive(lic)) throw new Error('Dieser Schlüssel ist abgelaufen.'); this.license = lic; this.state.licenseKey = String(key).replace(/\s+/g, ''); this.save(); track('freigeschaltet-' + lic.type); return lic; }
   /** Zugang bis (ms): das spätere Ende aus Schlüssel und Konto-Zugang (Code, Lehrer-Freischaltung, Abo). 0 = keiner. */
-  get accessUntil() { const p = this.profile, k = this.license ? (this.license.until ? this.license.until.getTime() + 864e5 : Infinity) : 0; return Math.max(k, (p && p.acct && p.acct.until) || 0); }
+  get accessUntil() { const p = this.profile, k = this.license ? (this.license.until ? this.license.until.getTime() + 864e5 : Infinity) : 0; return Math.max(k, (p && p.acct && p.acct.token && !p.acct.expired && p.acct.until) || 0); } // Konto-Freischaltung nur mit gültiger Anmeldung; der Server bestätigt sie beim Start
   get licensed() { return this.accessUntil > Date.now(); }
   /** In der Kauf-Variante sind fünf Level frei – die ersten fünf, die man tatsächlich spielt, egal auf welcher Stufe man einsteigt. Schon gespielte bleiben offen. */
-  locked(level) { const p = this.profile; return CONFIG.shop && !this.licensed && !!p && !p.levels[level.id] && Object.keys(p.levels).length >= CONFIG.freeCount; }
-  get freeLeft() { const p = this.profile; return p ? Math.max(0, CONFIG.freeCount - Object.keys(p.levels).length) : CONFIG.freeCount; }
+  /** Kauf-Fassung ohne Vollversion: Nur die ersten Level (gezählt für das ganze Gerät, über alle Profile) sind frei. Training, Tagesaufgabe, Endlos, Lieder,
+   *  eigene Stücke und Meisterprüfungen gehören zur Vollversion. */
+  locked(level) { if (!CONFIG.shop || this.licensed) return false; if (!level || !isStory(level)) return true; return !this.freeIds().includes(level.id) && this.freeIds().length >= CONFIG.freeCount; }
+  /** Story-Level, die auf diesem Gerät schon gespielt wurden (bleibt auch, wenn ein Profil gelöscht oder neu angelegt wird). */
+  freeIds() { const s = this.state, own = this.profile ? Object.keys(this.profile.levels || {}).filter(k => STORY_IDS.has(k)) : []; s.freeUsed = Array.isArray(s.freeUsed) ? s.freeUsed : []; for (const k of own) if (!s.freeUsed.includes(k)) s.freeUsed.push(k); return s.freeUsed; }
+  get freeLeft() { return Math.max(0, CONFIG.freeCount - this.freeIds().length); }
+  /** Teile, die nur mit Vollversion gehen: zeigt die Kaufseite und gibt true zurück. */
+  needFull(what) { if (!CONFIG.shop || this.licensed) return false; S.paywall(this, null, '', what); return true; }
   get profile() { return this.state.profiles.find(p => p.id === this.state.current) || null; }
   get keysOn() { const p = this.profile; return this.keysSession || !!(p && p.keys); }
   get listening() { return this.audio.micState === 'on' && !this.keysOn; }
@@ -130,14 +144,20 @@ class App {
   hudCr() { const p = this.profile; this.$('hudCr').innerHTML = `Notenwesen <b>${p ? p.creatures.length : 0}</b>`; }
 
   screen(html, handlers = {}, cls = '') {
-    const sc = this.$('screen'); sc.hidden = false; sc.className = cls; sc.innerHTML = `<div class="sheet">${html}</div>`;
+    const sc = this.$('screen'); sc.hidden = false; sc.className = cls; sc.innerHTML = `<div class="sheet">${html}</div>`; stopSpeak();
     // Feste Fußleiste (Karten-Leiste, „Los!“-Knopf): Der Inhalt darüber scrollt in einem eigenen Bereich. Kein „sticky“ – das schwebt in Safari bei vergrößerten Menüs an der falschen Stelle.
     { const sheet = sc.firstElementChild, foot = sheet.querySelector(':scope > .mapnav, :scope > .stick'); if (foot) { const body = document.createElement('div'); body.className = 'sbody'; while (sheet.firstChild && sheet.firstChild !== foot) body.appendChild(sheet.firstChild); sheet.insertBefore(body, foot); sheet.classList.add('split'); } }
     S.fill(sc);
+    // Vorlesen: Bildschirme mit [data-read] bekommen einen Knopf; mit „automatisch vorlesen“ geht es gleich los.
+    { const parts = [...sc.querySelectorAll('[data-read]')]; if (parts.length && canSpeak()) { const sheet = sc.firstElementChild, text = () => parts.map(x => x.innerText).join(' ');
+        const btn = c => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">🔊</span> Vorlesen</button>`, row = sheet.querySelector('.story') && sheet.querySelector('.row');
+        if (row) row.insertAdjacentHTML('afterbegin', btn('inrow')); else sheet.insertAdjacentHTML('afterbegin', btn('')); const rb = sheet.querySelector('.readbtn');
+        const go = () => { if (speaking()) { stopSpeak(); rb.classList.remove('on'); return; } rb.classList.add('on'); speak(text(), () => rb.classList.remove('on')); track('vorlesen/' + (this.profile && this.profile.read ? 'automatisch' : 'knopf')); };
+        handlers = { ...handlers, __read: go }; if (this.profile && this.profile.read) setTimeout(() => { if (sc.contains(rb)) go(); }, 250); } }
     sc.onclick = e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && handlers[b.dataset.act]) handlers[b.dataset.act](b); };
     const f = sc.querySelector('.go,[data-act]'); if (f && document.activeElement && document.activeElement.tagName !== 'INPUT') f.focus({ preventScroll: true });
   }
-  closeScreen() { const sc = this.$('screen'); sc.hidden = true; sc.innerHTML = ''; }
+  closeScreen() { const sc = this.$('screen'); sc.hidden = true; sc.innerHTML = ''; stopSpeak(); }
   bubble(html, secs = 0) { const b = this.$('bubble'); clearTimeout(this._bt); if (!html) { b.hidden = true; return; } b.innerHTML = html; b.hidden = false; if (secs) this._bt = setTimeout(() => { b.hidden = true; }, secs * 1000); }
   toast(html, note) { const t = this.$('toast'); t.innerHTML = `<span>${html}</span>`; if (note) { const c = G.makeCreature(((note.step % 7) + 7) % 7, note.alt); c.className = 'pix'; t.prepend(c); } t.hidden = false; clearTimeout(this._tt); this._tt = setTimeout(() => { t.hidden = true; }, 2400); this.hudCr(); }
 
@@ -159,7 +179,7 @@ class App {
     const out = { ...res, stars, firstClear: !prev }; rec.stars = Math.max(rec.stars, stars);
     if (res.time != null) { const nb = !rec.time || res.time < rec.time; if (nb) rec.time = Math.round(res.time * 10) / 10; if (p.mode === 'profi') { out.newBest = nb; out.bestTime = rec.time; } }
     if (res.score != null) { out.newBest = !rec.score || res.score > rec.score; rec.score = Math.max(rec.score || 0, res.score); out.bestScore = rec.score; p.regenBest = Math.max(p.regenBest || 0, res.score); }
-    p.levels[level.id] = rec; this.$('sndBtn').hidden = false; this.scene.isLevel = false; track('level/' + level.id); this.levelStats(level, stars, res); this.flush(); this.bubble(null); this.$('hud').hidden = true; S.result(this, level, out);
+    p.levels[level.id] = rec; if (CONFIG.shop && !this.licensed) this.freeIds(); this.save(); this.$('sndBtn').hidden = false; this.scene.isLevel = false; track('level/' + level.id); this.levelStats(level, stars, res); this.flush(); this.bubble(null); this.$('hud').hidden = true; S.result(this, level, out);
   }
   /** Anonyme Level-Zahlen: Sterne, Trefferquote, Dauer; dazu die Meilensteine auf dem Weg bis zum Kauf. */
   levelStats(level, stars, res) {
@@ -205,8 +225,8 @@ class App {
   }
 }
 // Installierbar: Der Service Worker hält die zuletzt geladene Fassung für den Betrieb ohne Netz bereit (nur über https oder lokal).
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) window.addEventListener('load', () => { navigator.serviceWorker.register((window.NB_SHOP ? '../' : './') + 'sw.js').catch(() => {}); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) window.addEventListener('load', () => { navigator.serviceWorker.register((CONFIG.root || './') + 'sw.js').catch(() => {}); });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__install = e; });
 window.addEventListener('appinstalled', () => { window.__install = null; });
-const start = () => { window.__flush = flushStats; window.__nb = new App(); window.__levels = LEVELS; window.__lv = LV; window.__mu = MU; window.__gfx = G; window.__screens = S; window.__config = CONFIG; window.__train = TU; window.__acc = ACC; window.__setInstr = setInstr; window.__flushStats = flushStats; };
+const start = () => { window.__flush = flushStats; window.__umzug = UZ; window.__nb = new App(); window.__levels = LEVELS; window.__lv = LV; window.__mu = MU; window.__gfx = G; window.__screens = S; window.__config = CONFIG; window.__train = TU; window.__acc = ACC; window.__setInstr = setInstr; window.__flushStats = flushStats; };
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(start, start); else start();

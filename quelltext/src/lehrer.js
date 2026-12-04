@@ -1,6 +1,8 @@
 // Lehrer-Seite: Anmeldung mit dem Lehrer-Passwort, Übersicht über Konten und anonyme Nutzung, Passwort zurücksetzen, Konto löschen.
 import { ALL_LEVELS as LEVELS, SETS } from './levels.js';
 import { WISHES } from './feedback.js';
+import { isOld, reachable, NEW_ORIGIN } from './umzug.js';
+if (isOld()) reachable().then(ok => { if (ok) location.replace(NEW_ORIGIN + '/lehrer/'); });
 const API = (window.NB_API || '').replace(/\/+$/, ''), $ = id => document.getElementById(id), app = $('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SET_OF = l => (SETS.gitarre.levels.includes(l) ? SETS.gitarre : SETS.klavier);
@@ -13,7 +15,7 @@ async function call(path, opt = {}) {
   catch (e) { return { ok: false, status: 0, error: 'Keine Verbindung zum Server.' }; }
 }
 function loginView(msg = '') {
-  app.innerHTML = `<section class="card narrow"><h1>Notenbrücke · Lehrer-Übersicht</h1>${API ? '' : '<p class="warn">Es ist noch keine Server-Adresse eingetragen.</p>'}<form id="lf"><label>Lehrer-Passwort<input id="lpw" type="password" autocomplete="current-password" required></label><button>Anmelden</button></form><p class="warn" id="lerr">${esc(msg)}</p></section>`;
+  app.innerHTML = `<section class="card narrow"><h1>Notenbrücke · Auswertung</h1>${API ? '' : '<p class="warn">Es ist noch keine Server-Adresse eingetragen.</p>'}<form id="lf"><label>Passwort<input id="lpw" type="password" autocomplete="current-password" required></label><button>Anmelden</button></form><p class="warn" id="lerr">${esc(msg)}</p></section>`;
   $('lf').onsubmit = async e => { e.preventDefault(); const r = await call('/api/teacher/login', { body: { password: $('lpw').value } }); if (!r.ok) return ($('lerr').textContent = r.error || 'Das hat nicht geklappt.'); token = r.token; sessionStorage.setItem('nbLehrer', token); load(); }; $('lpw').focus();
 }
 async function load() {

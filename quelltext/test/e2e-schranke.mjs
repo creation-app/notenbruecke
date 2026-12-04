@@ -19,15 +19,19 @@ ok(await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h10'))) &&
 await page.evaluate(() => __screens.levelCard(__nb, __levels.find(l => l.id === 'h10'))); await wait(150);
 const txt = await page.textContent('#screen'); ok(!!(await page.$('.offers')) && txt.includes('Monat') && txt.includes('Jahr') && !txt.includes('Einmalkauf') && txt.includes('4,99'), 'Kaufseite: Monat und Jahr, kein Einmalkauf'); await page.screenshot({ path: 'shots/s1-kaufseite.png' });
 // Code ohne Konto
-await page.fill('#keyIn', 'ABCD-2345'); await act('key'); await wait(150); ok((await page.textContent('#kerr')).includes('Konto'), 'Code ohne Konto: Hinweis auf Konto'); ok(!!(await page.$('[data-act="acct"]')), 'Knopf „Konto anlegen oder anmelden“ vorhanden');
-await page.fill('#keyIn', ''); await act('key'); await wait(100); ok((await page.textContent('#kerr')).includes('Code'), 'Leere Eingabe wird abgefangen');
+await page.evaluate(() => { const b = document.getElementById('codeBox'); if (b) b.hidden = false; }); await page.fill('#keyIn', ''); await act('key'); await wait(100); ok((await page.textContent('#kerr')).includes('Code'), 'Leere Eingabe wird abgefangen');
+await page.fill('#keyIn', 'ABCD-2345'); await act('key'); await wait(200); ok((await page.textContent('#screen')).includes('Ein Code gehört zu einem Konto'), 'Code ohne Konto: führt zum Konto anlegen/anmelden');
 // Mit Konto: falscher und richtiger Code
 await page.evaluate(() => { __nb.profile.acct = { name: 'Lena', token: 'tok', rev: 1, dirty: false, at: Date.now() }; __nb.save(); __screens.paywall(__nb, null); }); await wait(150);
-await page.fill('#keyIn', 'ZZZZ-ZZZZ'); await act('key'); await wait(200); ok((await page.textContent('#kerr')).includes('gibt es nicht') && !(await st()).lic, 'Falscher Code abgelehnt, weiter gesperrt');
-await page.fill('#keyIn', ' abcd 2345 '); await act('key'); await wait(300); s = await st(); ok(s.lic, 'Richtiger Code (Schreibweise egal) schaltet frei'); ok((await page.textContent('#screen')).includes('Dein Zugang gilt bis'), 'Meldung nennt das Enddatum'); await page.screenshot({ path: 'shots/s2-freigeschaltet.png' });
+await page.evaluate(() => { const b = document.getElementById('codeBox'); if (b) b.hidden = false; }); await page.fill('#keyIn', 'ZZZZ-ZZZZ'); await act('key'); await wait(200); ok((await page.textContent('#kerr')).includes('gibt es nicht') && !(await st()).lic, 'Falscher Code abgelehnt, weiter gesperrt');
+await page.evaluate(() => { const b = document.getElementById('codeBox'); if (b) b.hidden = false; }); await page.fill('#keyIn', ' abcd 2345 '); await act('key'); await wait(300); s = await st(); ok(s.lic, 'Richtiger Code (Schreibweise egal) schaltet frei'); ok((await page.textContent('#screen')).includes('Dein Zugang gilt bis'), 'Meldung nennt das Enddatum'); await page.screenshot({ path: 'shots/s2-freigeschaltet.png' });
 ok(!(await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h10')))), 'Mit Zugang ist h10 offen');
 // Zugang bleibt nach Neuladen, läuft ab, wird beim Start vom Server aufgefrischt
 await page.reload(); await wait(700); ok(await page.evaluate(() => __nb.licensed), 'Zugang bleibt nach Neuladen');
 await page.evaluate(() => { __nb.profile.acct.until = Date.now() - 1000; __nb.save(); }); ok(!(await st()).lic && await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h10'))), 'Abgelaufener Zugang sperrt wieder');
 await page.evaluate(() => __screens.settings(__nb)); await wait(150); ok((await page.textContent('#screen')).includes('Noch nicht freigeschaltet'), 'Einstellungen zeigen den Stand');
+// Gratis-Level zählen fürs ganze Gerät: ein neues Profil bekommt keine neuen 5 Level.
+{ const r = await page.evaluate(() => { const st = __nb.state, old = st.current; st.profiles.push({ id: 'neu12345', name: 'Max', hero: 0, mode: 'abenteuer', levels: {}, notes: {}, conf: {}, creatures: [], days: {}, a4: 440, keys: false, unlockAll: false, regenBest: 0, seenIntro: true }); st.current = 'neu12345';
+    const res = { free: __nb.freeLeft, h1: __nb.locked(__levels.find(l => l.id === 'h1')), h5: __nb.locked(__levels.find(l => l.id === 'h5')) }; st.current = old; return res; });
+  ok(r.free === 0 && r.h1 && !r.h5, 'Neues Profil auf demselben Gerät: keine neuen freien Level (schon gespielte bleiben offen)'); }
 ok(errors.length === 0, 'keine Konsolenfehler ' + errors.join(' | ')); await browser.close(); console.log(fails ? fails + ' Fehler' : 'alles gut'); process.exit(fails ? 1 : 0);

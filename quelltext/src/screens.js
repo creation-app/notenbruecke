@@ -11,6 +11,8 @@ import { trainSetup, trainCard } from './trainui.js';
 import { accountScreen, loginForm, registerForm } from './accountui.js';
 import { takePending } from './pieceui.js';
 import { feedbackScreen, feedbackBar, feedbackHandlers } from './feedback.js';
+import { ANBIETER as ANB } from './anbieter.mjs';
+import { canSpeak } from './speak.js';
 import { accountsOn, ago, pull, redeem, checkout } from './account.js';
 import { weakNotes, WEAK_MIN, boardDisc } from './training.js';
 import { INSTR, INSTRUMENTS, isGuitar } from './instrument.js';
@@ -73,7 +75,7 @@ export function accountNewsDue(p) { return accountsOn() && !!p && !p.acct && !p.
 export function accountNews(app, then) {
   const p = app.profile, seen = () => { p.acctInfo = true; app.save(); };
   app.screen(`<div class="news"><small class="kicker">Neu in der Notenbrücke</small><h2>Jetzt gibt es Konten!</h2>
-    <ul class="plus"><li><b>Nichts geht verloren.</b> Dein Spielstand ist online gesichert.</li><li><b>Überall weiterspielen.</b> Auf Handy, Tablet und Computer.</li><li><b>Deine Lehrkraft sieht, was du geschafft hast</b> – und kann dir gezielt helfen.</li></ul>
+    <ul class="plus"><li><b>Nichts geht verloren.</b> Dein Spielstand ist online gesichert.</li><li><b>Überall weiterspielen.</b> Auf Handy, Tablet und Computer.</li><li><b>Vollversion auf jedem Gerät.</b> Abo oder Code gelten überall, wo du dich anmeldest.</li></ul>
     <p class="muted">Kostenlos. Du brauchst nur einen Benutzernamen und ein Passwort. Alles, was „${esc(p.name)}“ bisher erreicht hat, kommt mit.</p>
     <div class="row"><button class="btn" data-act="later">Später</button><button class="btn go" data-act="reg">Konto erstellen</button></div></div>`, {
     later: () => { seen(); app.toast('Du findest das Konto jederzeit in den <b>Einstellungen</b>.'); then(); }, reg: () => { seen(); registerForm(app, then, then); } });
@@ -139,7 +141,7 @@ export function placement(app, then) {
 /** Erzählbild: Text Seite für Seite. */
 export function story(app, pages, then, theme) {
   app.backdrop(theme || (app.scene && app.scene.theme) || 'himmel'); let i = 0;
-  const render = () => app.screen(`<div class="story"><span data-hero="${app.profile ? app.profile.hero : 0}" data-hat="${app.profile ? hatOf(app.profile, totalStars(app.profile)) : 0}" data-size="90"></span><p>${esc(pages[i])}</p></div>
+  const render = () => app.screen(`<div class="story"><span data-hero="${app.profile ? app.profile.hero : 0}" data-hat="${app.profile ? hatOf(app.profile, totalStars(app.profile)) : 0}" data-size="90"></span><p data-read>${esc(pages[i])}</p></div>
     <div class="row"><button class="btn quiet" data-act="skip">Geschichte überspringen</button><button class="btn go" data-act="next">${i < pages.length - 1 ? 'Weiter' : 'Los!'}</button></div>`, {
     next: () => { app.audio.sfx('click'); if (++i >= pages.length) then(); else render(); }, skip: () => then() }, 'low');
   render();
@@ -164,18 +166,21 @@ export function map(app, world) {
   { const due = duePets(p); if (due.length) { p.pets = [...(Array.isArray(p.pets) ? p.pets : []), ...due]; if (due.includes(PEGASUS)) p.buddy = PEGASUS; app.save(); app.refreshLook(); due.forEach(id => track('tier/' + id)); return petCard(app, due, () => map(app, world)); } }
   if (!p.seenWorld[seenKey(world)]) { p.seenWorld[seenKey(world)] = 1; app.save(); return story(app, WORLD_INTRO[world], () => map(app, world), W.theme); }
   const ls = levelsOf(world), mOpen = masterOpen(p, world), kr = crownCount(p), goal = p.goal || 5, today = Math.floor((p.days[dayKey()] || 0) / 60);
+  const first = !Object.keys(p.levels || {}).length, nextL = ls.find(l => levelUnlocked(p, l) && !p.levels[l.id]); // allererste Karte: nur das Nötigste, und klar zeigen, wo es losgeht
   const mBlock = `<h3 class="mapq mq2 ${mOpen ? 'first' : ''}">Meisterprüfungen <small>${mOpen ? 'Alle Noten dieser Welt – schneller und ohne Hilfen. Hol dir die Gold-Kronen!' : 'Sie öffnen sich, wenn du alle Level dieser Welt geschafft hast.'}</small></h3>
     <div class="nodes masters">${masterLevels(world).map(l => { const c = crownOf(p, l); return `<button class="node master t-${l.type} ${c ? 'done' : ''}" ${mOpen ? '' : 'disabled'} data-act="lvl" data-id="${l.id}"><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!mOpen ? '<small class="lock">noch zu</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : crown(c)}</button>`; }).join('')}</div>`;
   app.screen(`<div class="maphead"><button class="chip" data-act="prof" aria-label="Profil wechseln"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}" data-size="36"></span><b>${esc(p.name)}</b></button>
     <div class="row tight"><span class="pill goal ${today >= goal ? 'ok' : ''}" role="img" aria-label="Tagesziel: ${today} von ${goal} Minuten">Heute geübt: ${Math.min(today, goal)} von ${goal} Minuten<i style="width:${Math.min(100, 100 * today / goal)}%"></i></span><span class="pill">${totalStars(p)} Sterne</span>${kr.any ? `<span class="pill kr">${kr.gold} von ${kr.total} Gold-Kronen</span>` : ''}</div></div>
-    ${feedbackBar(p)}<div class="bars">${dailyBar(p)}${endlessBar(p)}${songBar(p)}</div>
-    <h3 class="mapq">Wähle eine Welt und dann ein Level:</h3>
+    ${first ? '' : `${feedbackBar(p)}<div class="bars">${dailyBar(p)}${endlessBar(p)}${songBar(p)}</div>`}
+    <h3 class="mapq">${first ? 'Dein Abenteuer beginnt hier: Tippe auf das leuchtende Level!' : 'Wähle eine Welt und dann ein Level:'}</h3>
     <div class="tabs" role="tablist">${WORLDS.map((w, i) => { const open = worldUnlocked(p, i); return `<button role="tab" aria-selected="${i === world}" class="tab ${i === world ? 'sel' : ''}" ${open ? '' : 'disabled'} data-act="world" data-w="${i}">${open ? esc(w.name) + (worldMastered(p, i) ? ' ' + crown(3, 'mini') : '') : `Noch im Nebel: ${WORLDS[i].need} Level in „${WORLDS[prevWorld(i)].short}“ schaffen`}</button>`; }).join('')}</div>
     ${mOpen ? mBlock + '<h3 class="mapq mq2">Alle Level dieser Welt</h3>' : ''}
-    <div class="nodes">${ls.map((l, i) => { const open = levelUnlocked(p, l), rec = p.levels[l.id]; return `<button class="node t-${l.type} ${rec ? 'done' : ''}" ${open ? '' : 'disabled'} data-act="lvl" data-id="${l.id}"><span class="num">${i + 1}</span><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!open ? '<small class="lock">im Nebel</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`; }).join('')}</div>${mOpen ? '' : mBlock}
+    <div class="nodes">${ls.map((l, i) => { const open = levelUnlocked(p, l), rec = p.levels[l.id]; const nx = l === nextL && !app.locked(l); return `<button class="node t-${l.type} ${rec ? 'done' : ''} ${nx ? 'next' : ''}" ${open ? '' : 'disabled'} data-act="lvl" data-id="${l.id}">${nx ? `<span class="go-here">${first ? 'Hier geht’s los!' : 'Weiter'}</span>` : ''}<span class="num">${i + 1}</span><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!open ? '<small class="lock">im Nebel</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`; }).join('')}</div>${mOpen ? '' : mBlock}
     <nav class="mapnav" aria-label="Bereiche"><button class="btn tr" data-act="train"><b>Freies Training</b><small>Tempo üben, ohne Level</small></button><button class="btn" data-act="coll"><b>Sammlung</b><small>${p.creatures.length} von ${creatureTotal()} Wesen · Hüte</small></button><button class="btn" data-act="pass"><b>Übungspass</b><small>Dein Fortschritt</small></button><button class="btn" data-act="book"><b>Geschichte</b><small>Nachlesen</small></button><button class="btn" data-act="board"><b>Bestenliste</b><small>Auf diesem Gerät</small></button><button class="btn" data-act="set"><b>Einstellungen</b><small>${accountsOn() ? (p.acct ? 'Konto, Ton, Mikro' : 'Ton, Mikro, Konto') : 'Ton, Mikro, Code'}</small></button></nav>`, {
-    prof: () => profiles(app), daily: () => dailyCard(app), endless: () => endlessCard(app), songs: () => songBook(app), train: () => trainSetup(app), coll: () => collection(app), pass: () => pass(app), board: () => board(app), set: () => settings(app), book: () => storyBook(app, null, () => map(app, world)),
+    prof: () => profiles(app), daily: () => app.needFull('Die Tagesaufgabe') || dailyCard(app), endless: () => app.needFull('Der Endlos-Modus') || endlessCard(app), songs: () => app.needFull('Das Liederbuch') || songBook(app), train: () => app.needFull('Das freie Training') || trainSetup(app), coll: () => collection(app), pass: () => pass(app), board: () => board(app), set: () => settings(app), book: () => storyBook(app, null, () => map(app, world)),
     world: e => map(app, +e.dataset.w), lvl: e => levelCard(app, findLevel(e.dataset.id)), ...feedbackHandlers(app, () => map(app, world)) }, 'wide');
+  { const nx = document.querySelector('#screen .node.next'); if (nx && nx.scrollIntoView) nx.scrollIntoView({ block: 'nearest' }); }
+  if (CONFIG.shop && !app.licensed) for (const b of document.querySelectorAll('#screen [data-act="daily"], #screen [data-act="endless"], #screen [data-act="songs"], #screen .mapnav [data-act="train"] b')) { const t = b.querySelector ? (b.querySelector('b') || b) : b; if (!t.querySelector('.lockfull')) t.insertAdjacentHTML('beforeend', ' <span class="lockfull">Vollversion</span>'); }
 }
 
 export function levelCard(app, level) {
@@ -187,7 +192,7 @@ export function levelCard(app, level) {
   let micLine = '';
   if (needsPiano) micLine = keys ? `<p class="note">Du spielst mit: ${INSTR.pad}.</p>` : mic === 'on' ? '<p class="note ok">Mikrofon ist an.</p>' : mic === 'off' ? `<p class="note">${INSTR.place} Das Spiel fragt gleich nach dem Mikrofon.</p>` : `<p class="note warn">${mic === 'denied' ? 'Das Mikrofon wurde nicht erlaubt.' : 'Hier gibt es kein Mikrofon.'} Öffne den Link direkt in Safari oder Chrome und erlaube dort das Mikrofon. Bis dahin kannst du ohne Mikrofon spielen (${INSTR.pad}).</p>`;
   const blocked = needsPiano && !keys && (mic === 'denied' || mic === 'unsupported');
-  app.screen(`<small class="kicker">${level.endless ? 'Endlos-Modus · ' + TYPE_LABEL[level.type] : esc(WORLDS[level.world].name) + ' · ' + (level.master ? 'Meisterprüfung' : TYPE_LABEL[level.type])}</small><h2>${esc(level.title)}</h2>${level.endless ? `<p class="lead">${eBest ? `Dein Rekord: <b>${eBest}</b> ${eBest === 1 ? 'Note' : 'Noten'}` : 'Noch kein Rekord – leg einen vor!'}</p>` : level.master ? `<p class="lead">${crown(crownOf(p, level))} ${crownOf(p, level) ? `Deine Krone bisher: <b>${CROWN_NAME[crownOf(p, level)]}</b>` : 'Noch keine Krone'}</p>` : `<p class="lead">${esc(LEVEL_STORY[level.id] || '')}</p>`}<p>${how}</p>${micLine}
+  app.screen(`<small class="kicker">${level.endless ? 'Endlos-Modus · ' + TYPE_LABEL[level.type] : esc(WORLDS[level.world].name) + ' · ' + (level.master ? 'Meisterprüfung' : TYPE_LABEL[level.type])}</small><h2>${esc(level.title)}</h2>${level.endless ? `<p class="lead">${eBest ? `Dein Rekord: <b>${eBest}</b> ${eBest === 1 ? 'Note' : 'Noten'}` : 'Noch kein Rekord – leg einen vor!'}</p>` : level.master ? `<p class="lead">${crown(crownOf(p, level))} ${crownOf(p, level) ? `Deine Krone bisher: <b>${CROWN_NAME[crownOf(p, level)]}</b>` : 'Noch keine Krone'}</p>` : `<p class="lead" data-read>${esc(LEVEL_STORY[level.id] || '')}</p>`}<p data-read>${how}</p>${micLine}
     <div class="row"><button class="btn" data-act="back">Zurück</button>${level.master || level.endless ? '' : '<button class="btn" data-act="book">Was bisher geschah</button>'}${blocked ? `<button class="btn go" data-act="keys">Ohne Mikrofon: ${INSTR.pad}</button><button class="btn" data-act="go">Mikrofon nochmal versuchen</button>` : '<button class="btn go" data-act="go">Los!</button>'}</div>`, {
     back: () => (level.endless ? endlessCard(app) : map(app)), book: () => storyBook(app, level, () => levelCard(app, level)), keys: () => { track('mikro/ohne-mikrofon-gestartet'); app.keysSession = true; app.runLevel(level); },
     go: async () => { app.audio.ensure(); if (needsPiano && !keys) { app.audio.micState = app.audio.micState === 'on' ? 'on' : 'off'; const r = await app.audio.startMic(); if (r !== 'on') return levelCard(app, level);
@@ -290,15 +295,16 @@ export function settings(app, msg = '') {
   const p = app.profile, mic = { on: 'an', off: 'noch nicht eingeschaltet', denied: 'nicht erlaubt', unsupported: 'hier nicht verfügbar' }[app.audio.micState];
   const tg = (act, on, label, hint) => `<button class="toggle ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label}</b><small>${hint}</small></span></button>`;
   app.screen(`<div class="maphead"><h2>Einstellungen</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="setgrid">
-    <div class="card"><h3>Spielen</h3>${tg('mode', p.mode === 'profi', 'Profi-Spielart', 'Stoppuhr, Serien und weniger Tipps')}${tg('keys', p.keys, INSTR.pad, INSTR.padDesc)}${tg('mute', !app.audio.muted, 'Ton', 'Alles an oder aus: Musik, Spielklänge, Erfolgsmelodie')}${tg('music', p.music !== false, 'Titelmusik', 'Läuft nur in den Menüs, nie im Level')}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (ändern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
+    <div class="card"><h3>Spielen</h3>${tg('mode', p.mode === 'profi', 'Profi-Spielart', 'Stoppuhr, Serien und weniger Tipps')}${tg('keys', p.keys, INSTR.pad, INSTR.padDesc)}${tg('mute', !app.audio.muted, 'Ton', 'Alles an oder aus: Musik, Spielklänge, Erfolgsmelodie')}${tg('music', p.music !== false, 'Titelmusik', 'Läuft nur in den Menüs, nie im Level')}${canSpeak() ? tg('read', !!p.read, 'Texte automatisch vorlesen', 'Geschichte und Aufgaben werden vorgelesen (Stimme des Geräts)') : ''}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (ändern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
     <div class="card"><h3>Mikrofon</h3><p>Mikrofon: <b>${mic}</b></p><p>Kammerton: <b>${Math.round(p.a4 * 10) / 10} Hz</b></p><button class="btn sm" data-act="cal">Mikrofon testen und ${INSTR.name} einstimmen</button> <button class="btn sm" data-act="lvl">Nur Pegel anpassen</button><p class="muted">Pegel: ${(app.state.micGain || 1) > 1.2 ? `${String(app.state.micGain).replace('.', ',')}-fach verstärkt` : 'normal'} (gilt für dieses Gerät)</p><h3>Einstieg</h3><button class="btn sm" data-act="place">Einstufung machen</button> <button class="btn sm" data-act="info">Info und Datenschutz</button></div>
     ${accountsOn() ? `<div class="card"><h3>Konto</h3>${p.acct ? `<p>Angemeldet als <b>${esc(p.acct.name)}</b>.</p><p class="muted">${p.acct.expired ? 'Bitte neu anmelden.' : p.acct.err ? 'Noch nicht gesichert – das Spiel versucht es später nochmal.' : `Online gesichert ${ago(p.acct.at)}.`}</p>` : '<p>Sichere deinen Spielstand online und spiele auf jedem Gerät weiter.</p>'}<button class="btn sm ${p.acct ? '' : 'go'}" data-act="acc">${p.acct ? 'Konto verwalten' : 'Konto anlegen oder anmelden'}</button></div>` : ''}
     ${CONFIG.apiUrl ? `<div class="card"><h3>Feedback und Wünsche</h3><p>Was gefällt dir, was fehlt dir? Deine Wünsche entscheiden mit, was als Nächstes gebaut wird.</p><button class="btn sm go" data-act="fb">Feedback geben</button> <button class="btn sm" data-act="fbprob">Problem melden</button></div>` : ''}
     <div class="card"><h3>Spielstand mitnehmen</h3><p>Dein Kurzcode zum Aufschreiben:</p><p class="shortcode" aria-label="Kurzcode">${exportShort(p, worldIds(), LEVEL_SET)}</p><p class="muted">Der Kurzcode merkt sich, wie weit du bist. Alles (Name, Sterne, Übungspass) steckt im QR-Code.</p><button class="btn sm" data-act="exp">QR-Code und Link</button> <button class="btn sm" data-act="imp">Code eingeben</button></div>
     ${standalone() ? '' : `<div class="card" id="instCard"><h3>Als App aufs Gerät</h3>${window.__install ? '<p>Lege die Notenbrücke wie eine App auf deinen Startbildschirm – mit eigenem Symbol und im Vollbild.</p><button class="btn sm go" data-act="inst">Jetzt installieren</button>' : `<p>${isApple() ? '<b>iPad und iPhone:</b> In Safari auf <b>Teilen</b> tippen (Kästchen mit Pfeil) und dann <b>„Zum Home-Bildschirm“</b> wählen.' : '<b>Android und Computer:</b> Im Browser-Menü <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.'}</p>`}<p class="muted">Auf iPad und iPhone beginnt die App mit leerem Spielstand. Nimm deinen Stand vorher mit dem Kurzcode oder dem QR-Code mit.</p></div>`}
-    <div class="card"><h3>Für Lehrkräfte</h3>${tg('unlock', p.unlockAll, 'Alle Level freischalten', 'Zum gezielten Üben einzelner Noten')}<button class="btn sm ${app._del ? 'danger' : ''}" data-act="del">${app._del ? 'Wirklich löschen? Nochmal tippen' : 'Dieses Profil löschen'}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? (isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString('de-DE')}` : 'Freigeschaltet') : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? '' : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}${CONFIG.payments ? `<p><a href="../kuendigen/" target="_blank" rel="noopener">Abo kündigen</a></p>` : ''}` : ''}</div></div><p class="note" role="status">${msg}</p>`, {
+    <div class="card"><h3>Profil und Vollversion</h3>${tg('unlock', p.unlockAll, 'Alle Level freischalten', 'Zum gezielten Üben einzelner Noten')}<button class="btn sm ${app._del ? 'danger' : ''}" data-act="del">${app._del ? 'Wirklich löschen? Nochmal tippen' : 'Dieses Profil löschen'}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? (isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString('de-DE')}` : 'Freigeschaltet') : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? '' : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}${CONFIG.payments ? `<p><a href="${CONFIG.root}kuendigen/" target="_blank" rel="noopener">Abo kündigen</a></p>` : ''}` : ''}</div></div><p class="note" role="status">${msg}</p>`, {
     inst: async () => { const ev = window.__install; if (!ev) return settings(app); window.__install = null; try { ev.prompt(); await ev.userChoice; } catch (e) { /* abgebrochen */ } settings(app); },
     fb: () => feedbackScreen(app, { back: () => settings(app) }), fbprob: () => feedbackScreen(app, { mode: 'problem', back: () => settings(app) }),
+    read: () => { p.read = !p.read; app.save(); settings(app); },
     back: () => { app._del = false; map(app); }, mode: () => { p.mode = p.mode === 'profi' ? 'abenteuer' : 'profi'; app.save(); settings(app); }, keys: () => { p.keys = !p.keys; app.save(); settings(app); },
     mute: () => { app.setMuted(!app.audio.muted); settings(app); },
     instr: () => { if (isGuitar()) delete p.instr; else p.instr = 'gitarre'; p.calibrated = false; p.lastWorld = 0; app.save(); app.applyProfile(); settings(app, `Instrument: ${INSTR.name}. Dein Fortschritt für jedes Instrument bleibt getrennt erhalten.`); },
@@ -321,6 +327,14 @@ function qrCanvas(text) {
 export function notice(app, head, text) {
   app.screen(`<h2>${esc(head)}</h2><p class="lead">${esc(text)}</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: () => (app.profile ? map(app) : title(app)) });
 }
+/** Installierte App auf der alten Adresse: nicht einfach wegspringen (der Spielstand der App würde dabei nicht sicher mitkommen), sondern erklären. */
+export function movedNotice(app, url) {
+  app.screen(`<h2>Die Notenbrücke ist umgezogen</h2><p class="lead">Die neue Adresse ist <b>notenbruecke.de</b>. Diese App auf dem Home-Bildschirm läuft noch über die alte Adresse.</p>
+    <p>So ziehst du um: Tippe auf „Spielstand mitnehmen“. Die Notenbrücke öffnet sich im Browser – mit deinem Spielstand. Lege sie dort neu auf den Home-Bildschirm und lösche danach diese alte App.</p>
+    <p class="muted">Mit einem Konto ist dein Spielstand ohnehin auf jedem Gerät da.</p>
+    <div class="row"><a class="btn go" href="${esc(url)}" target="_blank" rel="noopener" data-act="go">Spielstand mitnehmen</a><button class="btn" data-act="ok">Später</button></div>`,
+    { go: () => {}, ok: () => (app.profile ? map(app) : title(app)) });
+}
 export function confirmImport(app, p) {
   const same = app.state.profiles.find(q => q.id === p.id);
   app.screen(`<h2>Spielstand laden?</h2><p class="lead">Spielstand von <b>${esc(p.name)}</b>: ${totalStars(p)} Sterne, ${p.creatures.length} Notenwesen.</p>${same ? '<p class="note warn">Auf diesem Gerät gibt es dieses Profil schon. Es wird durch den geladenen Stand ersetzt.</p>' : ''}
@@ -338,29 +352,35 @@ export function storyBook(app, upto, back) {
 }
 /** Links zu den Pflichtseiten (liegen neben dem Spiel). „Verträge hier kündigen“ ist der Kündigungsbutton nach § 312k BGB: ohne Anmeldung erreichbar. */
 export function legalLinks() {
-  const R = CONFIG.shop ? '../' : '', a = (p, t) => `<a href="${R}${p}/" target="_blank" rel="noopener">${t}</a>`;
+  const R = CONFIG.root, a = (p, t) => `<a href="${R}${p}/" target="_blank" rel="noopener">${t}</a>`;
   return `<p class="muted legal">${a('impressum', 'Impressum')} · ${a('datenschutz', 'Datenschutz')} · ${a('widerruf', 'Widerruf')} · ${a('agb', 'AGB')} · ${a('kuendigen', 'Verträge hier kündigen')}</p>`;
 }
 /** Kauf-Variante: Hinweis auf die Vollversion (nur Abo, monatlich oder jährlich). Zugang auch per Gutschein-Code oder Schlüssel. Die Kauf-Adressen kommen aus der Konfiguration. */
-export function paywall(app, level, msg = '') {
-  track('kaufseite'); once(app.profile, '7-kaufseite-gesehen'); const p = app.profile, a = p && p.acct, buy = (on, label, act) => on ? `<button class="btn go" data-act="${act}">${label}</button>` : `<button class="btn" disabled>${label}</button>`;
-  const open = CONFIG.payments, back = () => paywall(app, level);
-  const pay = async plan => { const err = t => { document.getElementById('kerr').textContent = t; }; once(p, '8-kaufknopf-gedrueckt'); track('kaufknopf/' + (a ? 'mit-konto' : 'ohne-konto')); app.flush && app.save(); if (!a) return accountScreen(app, back); err('Einen Moment …'); const r = await checkout(app, p, plan); if (!r.ok || !r.url) return err(r.error || 'Das hat nicht geklappt.'); track('kaufklick-' + (plan === 'year' ? 'jahr' : 'monat')); once(p, '8b-zur-bezahlseite'); app.save(); flushStats(); location.href = r.url; };
-  app.screen(`<small class="kicker">Für Eltern und Lehrkräfte</small><h2>Weiterspielen mit der Vollversion</h2><p class="lead">${CONFIG.freeCount} Level hast du gespielt, egal auf welcher Stufe du eingestiegen bist. Die Vollversion öffnet alle vier Welten mit ${LEVELS.length} Leveln, Bassschlüssel, Vorzeichen, Training und die Tagesaufgabe.</p>
-    <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth}</p><p>Pro Monat, jederzeit kündbar.</p>${buy(open, 'Abo starten', 'month')}</div>
-    <div class="card"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear}</p><p>Pro Jahr, jederzeit kündbar. Günstiger als zwölf Einzelmonate.</p>${buy(open, 'Abo starten', 'year')}</div></div>
-    ${open ? `<p class="muted">${esc(CONFIG.vatNote)}. Das Abo verlängert sich automatisch um einen Monat bzw. ein Jahr, bis du kündigst. Kündigen geht jederzeit online, auch ohne Anmeldung (Link unten). Mit der Bestellung stimmst du den AGB zu.</p>` : `<p class="note">Der Kauf ist noch nicht freigeschaltet. Bis dahin sind die ${CONFIG.freeCount} freien Level spielbar.</p>`}
-    <label class="fld">Ich habe einen Code<input id="keyIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7QM-4XPD" aria-label="Gutschein-Code"></label><p class="err" id="kerr" role="alert">${esc(msg)}</p>
-    ${a ? '' : '<p class="muted">Abo und Codes gehören zu einem Konto, damit sie auf jedem Gerät gelten.</p>'}
-    <div class="row"><button class="btn" data-act="back">Zurück</button>${a ? '' : '<button class="btn" data-act="acct">Konto anlegen oder anmelden</button>'}<button class="btn go" data-act="key">Einlösen</button></div>${open ? legalLinks() : ''}`, {
-    back: () => map(app), acct: () => accountScreen(app, back), month: () => pay('month'), year: () => pay('year'),
+export function paywall(app, level, msg = '', what = '', autoPlan = null) {
+  track('kaufseite'); if (what) track('kaufseite/wegen/' + what.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-').replace(/[äöüß]/g, c => ({ ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[c]))); once(app.profile, '7-kaufseite-gesehen');
+  const p = app.profile, a = p && p.acct, open = CONFIG.payments, again = () => paywall(app, level, '', what), n = LEVELS.length;
+  const buy = (label, act) => open ? `<button class="btn go" data-act="${act}">${label}</button>` : `<button class="btn" disabled>${label}</button>`;
+  const pay = async plan => { const err = t => { document.getElementById('kerr').textContent = t; }; once(p, '8-kaufknopf-gedrueckt'); track('kaufknopf/' + (a ? 'mit-konto' : 'ohne-konto')); app.save();
+    if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, '', what, plan), 'Für das Abo brauchst du ein Konto. Danach geht es direkt weiter zur Bezahlung.');
+    err('Einen Moment …'); const r = await checkout(app, app.profile, plan); if (!r.ok || !r.url) return err(r.error || 'Das hat nicht geklappt.'); track('kaufklick-' + (plan === 'year' ? 'jahr' : 'monat')); once(app.profile, '8b-zur-bezahlseite'); app.save(); flushStats(); location.href = r.url; };
+  app.screen(`<div class="maphead"><div><small class="kicker">Für Eltern</small><h2>Weiterspielen mit der Vollversion</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
+    <p class="lead pwl">${what ? `<b>${esc(what)}</b> gehört zur Vollversion.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft – super!`} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschlüssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene Stücke und freies Training.</p>
+    <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth.replace(' ', '&nbsp;')}</p><p class="small">pro Monat, monatlich kündbar</p>${buy('Abo starten', 'month')}</div>
+    <div class="card best"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear.replace(' ', '&nbsp;')}</p><p class="small">pro Jahr – nur ${(parseFloat(CONFIG.priceYear.replace(',', '.')) / 12).toFixed(2).replace('.', ',')}&nbsp;€ im Monat</p>${buy('Abo starten', 'year')}</div></div>
+    <p class="muted small">${open ? `${esc(CONFIG.vatNote)}. Das Abo verlängert sich automatisch um einen Monat bzw. ein Jahr, bis du kündigst – jederzeit online, auch ohne Anmeldung. Mit der Bestellung stimmst du den AGB zu. ` : `Der Kauf ist noch nicht freigeschaltet. `}${a ? `Angemeldet als <b>${esc(a.name)}</b>.` : 'Zum Abo gehört ein Konto, damit es auf jedem Gerät gilt.'}</p>
+    <div class="coderow"><button class="tlink dark" data-act="code" aria-expanded="false">Ich habe einen Code</button><span id="codeBox" hidden><input id="keyIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7QM-4XPD" aria-label="Gutschein-Code"><button class="btn sm go" data-act="key">Einlösen</button></span></div>
+    <p class="err" id="kerr" role="alert">${esc(msg)}</p>
+    <div class="row stick pwfoot">${open ? legalLinks() : ''}</div>`, {
+    back: () => map(app), month: () => pay('month'), year: () => pay('year'),
+    code: e => { const b = document.getElementById('codeBox'); b.hidden = !b.hidden; e.setAttribute('aria-expanded', String(!b.hidden)); if (!b.hidden) document.getElementById('keyIn').focus(); },
     key: async () => { const err = t => { document.getElementById('kerr').textContent = t; }, v = document.getElementById('keyIn').value.trim(); if (!v) return err('Bitte gib deinen Code ein.');
       try {
         if (/NBK/i.test(v)) { await app.activate(v); return notice(app, 'Vollversion freigeschaltet', 'Alle Welten sind jetzt offen. Viel Spaß!'); }   // älterer Schlüssel, prüfbar ohne Server
-        if (!a) return err('Für einen Code brauchst du ein Konto. Lege es unten an oder melde dich an.');
+        if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, '', what), 'Ein Code gehört zu einem Konto. Lege es an oder melde dich an – danach gibst du den Code nochmal ein.');
         const r = await redeem(app, p, v); if (!r.ok) return err(r.error || 'Das hat nicht geklappt.'); track('freigeschaltet-code'); once(p, 'code-eingeloest');
         notice(app, 'Vollversion freigeschaltet', `Dein Zugang gilt bis zum ${new Date(r.until).toLocaleDateString('de-DE')}. Viel Spaß!`);
       } catch (e) { err(e.message); } } }, 'wide');
+  if (autoPlan && p && p.acct) pay(autoPlan);
 }
 
 /** Ganzen Spielstand mitnehmen: QR-Code zum Scannen mit der Kamera des anderen Geräts, oder Link zum Verschicken. */
@@ -372,7 +392,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.19 · 04.12.2026';
+export const VERSION = '2.20 · 04.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">
@@ -380,9 +400,9 @@ export function about(app, back) {
     <h3>Datenschutz in Kürze</h3><p><b>Mikrofon:</b> Das Spiel wertet den Ton direkt auf diesem Gerät aus, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder übertragen.</p>
     <p><b>Spielstände ohne Konto:</b> Name, Fortschritt und Übungszeiten liegen nur im Browser dieses Geräts. Sie verlassen das Gerät nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
     <p><b>Eigene Stücke:</b> Eine Noten-Datei, die du lädst, wird nur auf diesem Gerät gelesen und nirgendwohin geschickt. Die Noten des Stücks gehören danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des Stücks.</p>
-    ${CONFIG.apiUrl ? `<p><b>Mit Konto (freiwillig):</b> Gespeichert werden Benutzername, Passwort (nur verschlüsselt, als nicht umkehrbarer Hash), auf Wunsch eine E-Mail-Adresse sowie der Spielstand (Fortschritt, Übungszeiten, Einstellungen). Die Daten liegen in einer Datenbank beim Dienst Cloudflare und sind nur für die Lehrkraft einsehbar, die das Spiel betreibt. Sie werden nicht weitergegeben. Das Konto kann jederzeit über die Lehrkraft gelöscht werden. Es werden keine Cookies verwendet.</p>
+    ${CONFIG.apiUrl ? `<p><b>Mit Konto (freiwillig):</b> Gespeichert werden Benutzername, Passwort (nur verschlüsselt, als nicht umkehrbarer Hash), auf Wunsch eine E-Mail-Adresse sowie der Spielstand (Fortschritt, Übungszeiten, Einstellungen). Die Daten liegen in einer Datenbank beim Dienst Cloudflare und sind nur für den Anbieter der Notenbrücke einsehbar. Sie werden nicht weitergegeben. Auf Wunsch löschen wir das Konto jederzeit${ANB.email ? ` – kurze E-Mail an ${esc(ANB.email)} genügt` : ''}. Es werden keine Cookies verwendet.</p>
     <p><b>Zählung:</b> Anonym wird gezählt, was wie oft und wie lange gespielt wird, wo es hakt (zum Beispiel oft falsche Noten oder Probleme mit dem Mikrofon) und mit welchem Gerätetyp und Browser – ohne Namen, ohne Cookies, ohne Geräte-Kennung. Auf dem Server landen nur Tagessummen. Stürzt das Spiel ab, wird die technische Fehlermeldung mit Version und Gerätetyp gemeldet.</p><p><b>Feedback (freiwillig):</b> Sterne, Wünsche und dein Text kommen ohne Name und Konto an, zusammen mit Version, Gerätetyp, Instrument und grob, wie weit du im Spiel bist.</p>` : '<p><b>Zählung:</b> Derzeit wird nichts gezählt und nichts an Dritte gesendet.</p>'}
     <p><b>Bereitstellung:</b> Die Seite wird über GitHub Pages ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse.</p>
-    <h3>Verantwortlich</h3><p>Die Angaben zum Anbieter werden vor der allgemeinen Veröffentlichung ergänzt. Fragen bitte an die Lehrkraft, von der du den Link bekommen hast.</p>
+    <h3>Verantwortlich</h3><p>${esc(ANB.name)}${ANB.email ? ` · ${esc(ANB.email)}` : ''}</p>${legalLinks()}
     <h3>Quellen</h3><p>Schriften: Atkinson Hyperlegible und Press Start 2P (SIL Open Font License). Notenschlüssel aus Noto Music (SIL Open Font License). QR-Code: qrcode-generator (MIT-Lizenz). Musik und Grafik entstanden eigens für dieses Spiel. Die Melodien in den Leveln sind überlieferte Lieder sowie Werke von Beethoven.</p></div>`, { back }, 'wide');
 }

@@ -10,6 +10,7 @@ export function trainLevel(cfg) { return { id: 'training', type: 'train', title:
 
 /** Auswahl vor der Runde: drei Fragen, die letzte Auswahl ist vorbelegt. */
 export function trainSetup(app, preset, back) {
+  if (app.needFull && app.needFull('Das freie Training')) return;
   back = back || (() => map(app)); app.backdrop('himmel');
   const p = app.profile, full = !(CONFIG.shop && !app.licensed), weakN = T.weakNotes(p).length; let cfg = T.normalize({ ...(p.trainCfg || {}), ...(preset || {}) });
   const R0 = T.RANGES[INSTR.id][0], fix = () => { if (!full) { cfg.range = R0; cfg.acc = false; cfg.weak = false; } if (cfg.weak && weakN < T.WEAK_MIN) cfg.weak = false; cfg = T.normalize(cfg); }; fix();

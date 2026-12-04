@@ -16,6 +16,7 @@ const bauRight = async (page, n) => { for (let i = 0; i < n; i++) { await page.w
 const bauWrong = page => page.evaluate(() => { const s = __nb.scene, t = s.tasks[s.ti].notes[0], pos = __mu.staffPos(t, s.clef); s.pos = pos + (pos < s.maxPos ? 1 : -1); s.setAcc(0); s.place(); });
 
 { const { page, act } = await start({ width: 1280, height: 800 }, false, null);
+  ok(await page.evaluate(() => !document.querySelector('#screen .endbar')), 'allererste Karte: noch keine Leisten'); await page.evaluate(() => { __nb.profile.levels._t = { stars: 0 }; __screens.map(__nb, 0); });
   ok(await page.evaluate(() => { const e = document.querySelector('#screen .endbar'); return e && e.disabled && e.textContent.includes('Öffnet sich nach 3 Leveln'); }), 'anfangs geschlossen'); await page.context().close(); }
 { const { page, act } = await start({ width: 1280, height: 800 }, false);
   // 1. Leiste und Auswahl

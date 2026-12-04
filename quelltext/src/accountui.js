@@ -2,6 +2,8 @@
 import * as ACC from './account.js';
 import { map, settings, esc } from './screens.js';
 import { track, once } from './stats.js';
+import { ANBIETER as ANB } from './anbieter.mjs';
+const forgot = () => `Passwort vergessen? Schreib eine E-Mail an <b>${esc(ANB.email)}</b> mit deinem Benutzernamen – wir setzen es zurück.`;
 
 const val = id => (document.getElementById(id) || {}).value || '';
 const pwField = (id, label, auto) => `<label class="fld">${label}<span class="pwrow"><input id="${id}" type="password" autocomplete="${auto}" maxlength="100"><button type="button" class="btn sm" data-act="show" data-for="${id}">Zeigen</button></span></label>`;
@@ -11,12 +13,12 @@ const setErr = msg => { const e = document.getElementById('aerr'); e.textContent
 const busy = (on, label) => { const b = document.querySelector('#screen [data-act="ok"]'); if (b) { b.disabled = on; b.textContent = on ? 'Einen Moment …' : label; } };
 
 /** Übersicht in den Einstellungen: angemeldet oder nicht. */
-export function accountScreen(app, back = () => settings(app)) {
+export function accountScreen(app, back = () => settings(app), then = null, note = '') {
   const p = app.profile, a = p.acct;
   if (!a) return app.screen(`<div class="maphead"><h2>Konto</h2><button class="btn sm" data-act="back">Zurück</button></div>
-    <p>Mit einem Konto ist dein Spielstand <b>online gesichert</b>. Du kannst auf jedem Gerät weiterspielen – du meldest dich einfach mit Benutzername und Passwort an.</p>
+    ${note ? `<p class="note">${esc(note)}</p>` : ''}<p>Mit einem Konto ist dein Spielstand <b>online gesichert</b>. Du kannst auf jedem Gerät weiterspielen – du meldest dich einfach mit Benutzername und Passwort an.</p>
     <div class="col"><button class="btn go" data-act="reg">Konto für „${esc(p.name)}“ anlegen</button><button class="btn" data-act="login">Ich habe schon ein Konto</button></div>
-    <p class="muted">Dein bisheriger Spielstand wird beim Anlegen mitgenommen. Ohne Konto bleibt alles wie bisher nur auf diesem Gerät.</p>`, { back, reg: () => registerForm(app, () => accountScreen(app, back)), login: () => loginForm(app, () => accountScreen(app, back)) });
+    <p class="muted">Dein bisheriger Spielstand wird beim Anlegen mitgenommen. Ohne Konto bleibt alles wie bisher nur auf diesem Gerät.</p>`, { back, reg: () => registerForm(app, () => accountScreen(app, back, then, note), then || undefined), login: () => loginForm(app, () => accountScreen(app, back, then, note), '', then) });
   app.screen(`<div class="maphead"><h2>Konto</h2><button class="btn sm" data-act="back">Zurück</button></div>
     <p>Angemeldet als <b id="accName">${esc(a.name)}</b>.</p>
     ${a.expired ? '<p class="note warn">Die Anmeldung ist abgelaufen. Bitte melde dich neu an – dein Spielstand hier bleibt erhalten.</p>' : `<p class="note ${a.err ? 'warn' : 'ok'}" id="accStatus">${a.err ? `Noch nicht gesichert: ${esc(a.err)} Das Spiel versucht es später nochmal.` : a.dirty ? 'Wird gleich gesichert …' : `Online gesichert ${ACC.ago(a.at)}.`}</p>`}
@@ -38,7 +40,7 @@ export function registerForm(app, back, done = () => map(app)) {
     <label class="fld">Benutzername<input id="aname" autocomplete="username" maxlength="20" value="${esc(sugg)}"><small>3 bis 20 Zeichen. Tipp: nicht dein ganzer Name, z. B. „Lea Klavier“.</small></label>
     ${pwField('apw', 'Passwort (mindestens 6 Zeichen)', 'new-password')}
     <label class="fld">E-Mail <span class="muted">(freiwillig)</span><input id="amail" type="email" autocomplete="email" maxlength="200"><small>Dann kannst du dich auch mit der E-Mail anmelden.</small></label></div>
-    ${errBox()}<p class="muted">Merke dir Benutzername und Passwort gut. Wenn du das Passwort vergisst, kann deine Lehrkraft es zurücksetzen.</p>
+    ${errBox()}<p class="muted">Merke dir Benutzername und Passwort gut. ${forgot()}</p>
     <div class="row stick"><button class="btn go" data-act="ok">Konto anlegen</button></div>`, {
     back, show: showPw,
     ok: async () => { const name = val('aname').trim(), pw = val('apw'), mail = val('amail').trim(); if (name.length < 3) return setErr('Bitte wähle einen Benutzernamen (mindestens 3 Zeichen).'); if (pw.length < 6) return setErr('Das Passwort braucht mindestens 6 Zeichen.');
@@ -46,13 +48,13 @@ export function registerForm(app, back, done = () => map(app)) {
       track('konto/neu'); once(p, 'konto-angelegt'); app.screen(`<h2>Geschafft!</h2><p>Dein Spielstand ist jetzt online gesichert.</p><p class="shortcode">${esc(r.user.name)}</p><p>Auf einem anderen Gerät: <b>Mit Konto anmelden</b> wählen und diesen Benutzernamen mit deinem Passwort eingeben.</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: done }); } });
   setTimeout(() => { const i = document.getElementById(sugg ? 'apw' : 'aname'); if (i) i.focus(); }, 50);
 }
-export function loginForm(app, back, preset = '') {
+export function loginForm(app, back, preset = '', then = null) {
   app.screen(`<div class="maphead"><h2>Mit Konto anmelden</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="aform">
     <label class="fld">Benutzername oder E-Mail<input id="alog" autocomplete="username" maxlength="200" value="${esc(preset)}"></label>${pwField('apw', 'Passwort', 'current-password')}</div>
-    ${errBox()}<p class="muted">Passwort vergessen? Deine Lehrkraft kann es zurücksetzen.</p><div class="row stick"><button class="btn go" data-act="ok">Anmelden</button></div>`, {
+    ${errBox()}<p class="muted">${forgot()}</p><div class="row stick"><button class="btn go" data-act="ok">Anmelden</button></div>`, {
     back, show: showPw,
     ok: async () => { const l = val('alog').trim(), pw = val('apw'); if (!l || !pw) return setErr('Bitte gib Benutzername und Passwort ein.'); busy(true, 'Anmelden'); const r = await ACC.login(app, l, pw);
-      if (!r.ok) { busy(false, 'Anmelden'); return setErr(r.error || 'Das hat nicht geklappt.'); } track('konto/anmelden'); once(app.profile, 'konto-angemeldet'); app.toast(`Angemeldet als <b>${esc(r.user.name)}</b>.`); map(app); } });
+      if (!r.ok) { busy(false, 'Anmelden'); return setErr(r.error || 'Das hat nicht geklappt.'); } track('konto/anmelden'); once(app.profile, 'konto-angemeldet'); app.toast(`Angemeldet als <b>${esc(r.user.name)}</b>.`); then ? then() : map(app); } });
   setTimeout(() => { const i = document.getElementById(preset ? 'apw' : 'alog'); if (i) i.focus(); }, 50);
 }
 function pwForm(app, back) {

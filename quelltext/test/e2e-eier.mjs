@@ -2,7 +2,7 @@
 import { chromium } from 'playwright'; import path from 'node:path'; import fs from 'node:fs'; const errors = []; const ok = (c, m) => { if (!c) { errors.push(m); console.log('FEHLER', m); } };
 fs.mkdirSync('out', { recursive: true }); const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const start = async (vp, guitar) => { const page = await (await b.newContext({ viewport: vp, deviceScaleFactor: vp.width < 900 ? 2 : 1, isMobile: vp.width < 900, hasTouch: vp.width < 900 })).newPage(); page.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  await page.goto('file://' + path.resolve('dist/notenbruecke.html')); await page.waitForTimeout(300); const act = a => page.click(`#screen [data-act="${a}"]`); await act('go'); await page.fill('#pname', 'Ei'); if (guitar) await page.click('#screen [data-act="instr"][data-v="gitarre"]'); await act('ok'); await act('skip'); await act('new'); await act('skip'); await page.waitForTimeout(200); return { page, act }; };
+  await page.goto('file://' + path.resolve('dist/notenbruecke.html')); await page.waitForTimeout(300); const act = a => page.click(`#screen [data-act="${a}"]`); await act('go'); await page.fill('#pname', 'Ei'); if (guitar) await page.click('#screen [data-act="instr"][data-v="gitarre"]'); await act('ok'); await act('skip'); await act('new'); await act('skip'); await page.waitForTimeout(200); await page.evaluate(() => { __nb.profile.levels._t = { stars: 0 }; }); return { page, act }; };
 const yesterday = page => page.evaluate(() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 1); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (__nb.profile.daily) __nb.profile.daily.last = k; __nb.save(); });
 const fits = page => page.evaluate(() => { const sh = document.querySelector('#screen .sheet').getBoundingClientRect(); return sh.left >= -1 && sh.right <= innerWidth + 1 && sh.top >= -1 && sh.bottom <= innerHeight + 1 && [...document.querySelectorAll('#screen .dailybar, #screen .dailybar *, #screen .nest *, #screen .petcard *, #screen .row .btn')].every(n => { const q = n.getBoundingClientRect(); return !q.width || (q.left >= sh.left - 1 && q.right <= sh.right + 1); }) && [...document.querySelectorAll('#screen .dailybar small, #screen .dailybar b, #screen .petcard p, #screen .petcard h2, #screen .nest p')].every(n => n.scrollWidth <= n.clientWidth + 1); });
 // Eine Runde im Modus "Namen antippen" spielen: 20 Noten per echtem Klick
@@ -11,6 +11,7 @@ const dailyNames = async (page, act, wrong) => { await page.evaluate(() => __scr
 
 { const { page, act } = await start({ width: 1280, height: 800 }, false);
   // 1. Am Anfang zu
+  await page.evaluate(() => __screens.map(__nb, 0));
   ok(await page.evaluate(() => { const d = document.querySelector('#screen .dailybar'); return d && d.disabled && d.textContent.includes('Öffnet sich nach 3 Leveln'); }), 'anfangs geschlossen mit Hinweis');
   await page.evaluate(() => { ['h1', 'h2', 'h3'].forEach(id => { __nb.profile.levels[id] = { stars: 2 }; }); ['c1', 'e1', 'g1', 'd1', 'f1'].forEach((k, i) => { __nb.profile.notes[k] = { box: i % 2, seen: 4, ok: 2 }; }); __nb.save(); __screens.map(__nb, 0); });
   // 2. Offen: Ei, Punkte, "Los!"

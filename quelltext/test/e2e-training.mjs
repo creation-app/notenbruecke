@@ -89,8 +89,8 @@ page = await mk('dist/notenbruecke.html', { width: 1280, height: 800 }); await a
 ok(!(await page.$('#screen [data-act="train"]')), 'Einstufung Stufe 1: kein Trainings-Knopf'); await page.context().close();
 
 // ---------- 9. Kauf-Fassung: nur Violinschlüssel frei ----------
-page = await mk('dist/shop/index.html'); await newProfile('Kauf'); await act('train'); await wait(100); ok((await page.textContent('[data-v="bass"]')).includes('Vollversion') && (await page.textContent('[data-act="acc"]')).includes('Vollversion'), 'Kauf-Fassung: Bass und Vorzeichen gesperrt'); await page.screenshot({ path: 'shots/t14-kauf.png' });
-await seg('range', 'bass'); await wait(100); ok((await page.textContent('#screen h2')) === 'Weiterspielen mit der Vollversion', 'Bass führt zur Kaufseite'); await act('back'); await act('train'); await seg('in', 'name'); await act('go'); await live(); ok(await page.evaluate(() => __nb.scene.pool.every(e => e.clef === 'treble')), 'Violinschlüssel ist frei spielbar'); await page.context().close();
+page = await mk('dist/shop/index.html'); await newProfile('Kauf'); await page.evaluate(() => { __nb.profile.levels._t = { stars: 0 }; __screens.map(__nb, 0); }); await act('train'); await wait(150); ok((await page.textContent('#screen h2')) === 'Weiterspielen mit der Vollversion' && !!(await page.$('#screen .offers')), 'Kauf-Fassung: Training gehört zur Vollversion → Kaufseite'); await page.screenshot({ path: 'shots/t14-kauf.png' });
+await page.context().close();
 
 // ---------- 10. Handy quer: alles tippbar, Runde spielbar ----------
 page = await mk('dist/notenbruecke.html', { width: 667, height: 375 }, true); const tapAct = a => page.tap(`#screen [data-act="${a}"]`); await tapAct('go'); await page.fill('#pname', 'Handy'); await tapAct('ok'); for (let i = 0; i < 4; i++) await tapAct('next'); await tapAct('new'); await tapAct('next'); await tapAct('next'); await wait(100);

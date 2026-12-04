@@ -6,7 +6,7 @@ import { setLevelSet } from './levels.js';
 import { setStorySet } from './story.js';
 
 /** Leere Saiten, notiert (klingend eine Oktave tiefer): E A d g h e. */
-export const OPEN = [52, 57, 62, 67, 71, 76], FRETS = 3;
+export const OPEN = [52, 57, 62, 67, 71, 76], FRETS = 3; // Bildschirm-Griffbrett: 3 Bünde, mit Vorzeichen (fis¹ im 4. Bund) 4
 export const STRING_NAME = ['tiefe E-Saite', 'A-Saite', 'd-Saite', 'g-Saite', 'h-Saite', 'hohe e-Saite'], STRING_SHORT = ['E', 'A', 'd', 'g', 'h', 'e'];
 const FINGER = ['', 'Zeigefinger', 'Mittelfinger', 'Ringfinger', 'kleiner Finger'];
 /** Griff in der ersten Lage für eine notierte Tonhöhe: { string: 0 (tiefe E-Saite) … 5, fret: 0 … 4 }. */

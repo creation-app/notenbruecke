@@ -62,7 +62,7 @@ export async function logout(app, p, removeHere) {
 /** Zugang des Kontos (Gutschein-Code, Lehrer-Freischaltung, Abo) vom Server holen und im Profil merken. */
 export async function refreshAccess(app, p) {
   if (!accountsOn() || !p || !p.acct || !p.acct.token || p.acct.expired) return;
-  const r = await api('/api/access', { token: p.acct.token }); if (!r.ok) return; const u = r.until || 0; if (u !== (p.acct.until || 0)) { p.acct.until = u; quietSave(app); }
+  const r = await api('/api/access', { token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; p.acct.until = 0; p.acct.err = 'Bitte melde dich neu an.'; quietSave(app); return; } if (!r.ok) return; const u = r.until || 0; if (u !== (p.acct.until || 0)) { p.acct.until = u; quietSave(app); }
 }
 /** Gutschein-Code einlösen. Gibt bei Erfolg { until, days } zurück. */
 export async function redeem(app, p, code) {

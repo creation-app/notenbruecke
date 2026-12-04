@@ -13,6 +13,7 @@ const GUITAR_WORLDS = [
   { id: 'g-mitte', name: 'Die mittleren Saiten', short: 'Mittlere Saiten', clef: 'treble', theme: 'zauber', need: 7 },
   { id: 'g-tief', name: 'Die tiefen Saiten', short: 'Tiefe Saiten', clef: 'treble', theme: 'tiefe', need: 6 },
   { id: 'g-alle', name: 'Die Sechs-Saiten-Brücke', short: 'Alle Saiten', clef: 'treble', theme: 'abend', need: 6, mix: true },
+  { id: 'g-zauber', name: 'Land der Zauberzeichen', short: 'Zauberzeichen', clef: 'treble', theme: 'zauber', need: 3 },
 ];
 export let WORLDS = PIANO_WORLDS;
 export function prevWorld(world) { return WORLDS[world].after != null ? WORLDS[world].after : world - 1; }
@@ -28,6 +29,9 @@ const JAKOB = 'c d e c c d e c e f g e f g'.split(' ');
 const TIEFSEE = 'C E G c G E C F A c A F G H d G C'.split(' ');
 const JAKOB2 = 'c d e c c1 d1 e1 c1 e f g e1 f1 g1 g a g f e c g1 a1 g1 f1 e1 c1 c g c c1 g1 c1'.split(' ');
 const ELISE = 'e2 dis2 e2 dis2 e2 h1 d2 c2 a1 c1 e1 a1 h1 e1 gis1 h1 c2'.split(' ');
+// Vorzeichen im Bassschlüssel (dieselben Zeichen eine Oktave tiefer) und „Alle meine Entchen“ in F-Dur mit dem tiefen b
+const BZ1 = ['f', 'fis', 'g', 'a', 'b', 'h'], BZ2 = ['c', 'cis', 'd', 'es', 'e', 'fis', 'b'];
+const ENTCHEN_F = 'F G A B c c d d d d c d d d d c B B B B A A G G G G F'.split(' ');
 
 const PIANO_LEVELS = [
   L('h1', 0, 'jump', 'Die ersten Töne', ['c1', 'g1'], ['c1', 'g1'], { len: 8 }),
@@ -67,6 +71,11 @@ const PIANO_LEVELS = [
   L('z5', 2, 'jump', 'Zwei Namen, eine Taste', ['gis1', 'as1', 'cis2', 'des2', 'fis1', 'b1', 'es2'], ['gis1', 'as1', 'des2']),
   L('z6', 2, 'regen', 'Funkensturm', ['fis1', 'b1', 'cis2', 'es2', 'gis1', 'as1', 'des2', 'g1', 'a1']),
   L('z7', 2, 'boss', 'Für Elise', [...new Set(ELISE)], ['dis2'], { melody: ELISE }),
+  L('z8', 2, 'jump', 'Zauberzeichen in der Tiefe', BZ1, ['fis', 'b'], { clef: 'bass', len: 8 }),
+  L('z9', 2, 'regen', 'Blubbernde Zeichen', BZ1, [], { clef: 'bass' }),
+  L('z10', 2, 'jump', 'Geheimgänge am Meeresgrund', BZ2, ['cis', 'es'], { clef: 'bass' }),
+  L('z11', 2, 'bau', 'Zeichen unter Wasser', ['fis', 'b', 'cis', 'es', 'f', 'h', 'd'], [], { clef: 'bass', accidentals: true }),
+  L('z12', 2, 'boss', 'Alle meine Entchen in F-Dur', [...new Set(ENTCHEN_F)], ['B'], { clef: 'bass', melody: ENTCHEN_F }),
 
   L('b1', 3, 'jump', 'Zwei Hände, eine Brücke', ['c', 'e', 'g', 'c1', 'e1', 'g1']),
   L('b2', 3, 'regen', 'Links und rechts', ['c', 'd', 'e', 'f', 'g', 'c1', 'd1', 'e1', 'f1', 'g1']),
@@ -82,6 +91,8 @@ const G_JAKOB = 'g1 a1 h1 g1 g1 a1 h1 g1 h1 c2 d2 h1 c2 d2 d2 e2 d2 c2 h1 g1 d2 
 const G_ENTCHEN = ENTCHEN, G_TIEF = 'e g a a c1 h a g e f g a h c1 a e'.split(' ');
 const G_JAKOB_TIEF = 'c1 d1 e1 c1 c1 d1 e1 c1 e1 f1 g1 e1 f1 g1 g1 a1 g1 f1 e1 c1 g1 a1 g1 f1 e1 c1 c1 g c1 c1 g c1'.split(' ');
 const G_LEITER = 'e f g a h c1 d1 e1 f1 g1 a1 h1 c2 d2 e2 f2 g2 f2 e2 d2 c2 h1 a1 g1 f1 e1 d1 c1 h a g f e'.split(' ');
+// Gitarre mit Vorzeichen: die Töne, die in der ersten Lage am häufigsten vorkommen (fis, cis, gis, b), und „Hänschen klein“ in D-Dur
+const G_HAENSCHEN_D = 'a1 fis1 fis1 g1 e1 e1 d1 e1 fis1 g1 a1 a1 a1 a1 fis1 fis1 g1 e1 e1 d1 fis1 a1 a1 d1'.split(' ');
 const GUITAR_LEVELS = [
   L('ga1', 0, 'jump', 'Die hohe e-Saite', ['e2', 'f2'], ['e2', 'f2'], { len: 8 }),
   L('ga2', 0, 'jump', 'Das hohe g', GS1, ['g2']),
@@ -119,6 +130,15 @@ const GUITAR_LEVELS = [
   L('gd3', 3, 'bau', 'Schreiben von tief bis hoch', GALL, [], { words: ['HEFE', 'DACH', 'CHEF'] }),
   L('gd4', 3, 'boss', 'Bruder Jakob auf den tiefen Saiten', [...new Set(G_JAKOB_TIEF)], [], { melody: G_JAKOB_TIEF }),
   L('gd5', 3, 'boss', 'Die große Tonleiter', [...new Set(G_LEITER)], [], { melody: G_LEITER }),
+
+  L('ge1', 4, 'jump', 'Das fis auf der e-Saite', ['e2', 'f2', 'fis2', 'g2'], ['fis2'], { len: 8 }),
+  L('ge2', 4, 'jump', 'Das fis auf der d-Saite', ['d1', 'e1', 'f1', 'fis1', 'g1'], ['fis1']),
+  L('ge3', 4, 'regen', 'Kreuzregen', ['fis1', 'fis2', 'f1', 'f2', 'g1', 'g2', 'e2']),
+  L('ge4', 4, 'jump', 'Cis und gis', ['h1', 'c2', 'cis2', 'd2', 'g1', 'gis1', 'a1'], ['cis2', 'gis1']),
+  L('ge5', 4, 'jump', 'Das b auf der g-Saite', ['g1', 'a1', 'b1', 'h1', 'c2'], ['b1']),
+  L('ge6', 4, 'bau', 'Zeichen setzen', ['fis1', 'fis2', 'cis2', 'gis1', 'b1', 'f1', 'c2'], [], { accidentals: true }),
+  L('ge7', 4, 'regen', 'Zauberregen der Saiten', ['fis1', 'fis2', 'cis2', 'gis1', 'b1', 'g1', 'a1', 'h1', 'd2', 'e2']),
+  L('ge8', 4, 'boss', 'Hänschen klein in D-Dur', [...new Set(G_HAENSCHEN_D)], [], { melody: G_HAENSCHEN_D }),
 ];
 const PIANO_PLACEMENT = [
   { name: 'Violinschlüssel: c¹ bis g¹', clef: 'treble', notes: T1, skip: [6, 0, 0, 0] },
@@ -127,15 +147,17 @@ const PIANO_PLACEMENT = [
   { name: 'Bassschlüssel: kleines c bis c¹', clef: 'bass', notes: B3, skip: [15, 9, 0, 0] },
   { name: 'Bassschlüssel: bis zum großen C', clef: 'bass', notes: ['G', 'A', 'H', 'C', 'D', 'E', 'F'], skip: [15, 13, 1, 1] },
   { name: 'Vorzeichen', clef: 'treble', notes: ['fis1', 'b1', 'cis2', 'es2', 'gis1', 'as1', 'des2'], skip: [15, 13, 7, 1], acc: true },
+  { name: 'Vorzeichen im Bassschlüssel', clef: 'bass', notes: ['fis', 'b', 'cis', 'es', 'B'], skip: [15, 13, 12, 1], acc: true },
 ];
 const GUITAR_PLACEMENT = [
   { name: 'Hohe e-Saite: e, f und g', clef: 'treble', notes: GS1, skip: [4, 0, 0, 0] },
   { name: 'Hohe Saiten: e-Saite und h-Saite', clef: 'treble', notes: GH, skip: [10, 1, 0, 0] },
   { name: 'Mittlere Saiten: g-Saite und d-Saite', clef: 'treble', notes: GM, skip: [10, 9, 1, 0] },
   { name: 'Tiefe Saiten: A-Saite und E-Saite', clef: 'treble', notes: GT, skip: [10, 9, 9, 1] },
+  { name: 'Vorzeichen: fis, cis, gis und b', clef: 'treble', notes: ['fis1', 'fis2', 'cis2', 'gis1', 'b1'], skip: [10, 9, 9, 5, 8], acc: true },
 ];
 function prepare(worlds, levels, dedupe = false) {
-  levels.forEach(l => { l.clef = worlds[l.world].clef; l.theme = worlds[l.world].theme; [...l.notes, ...(l.melody || [])].forEach(N); });
+  levels.forEach(l => { l.clef = l.clef || worlds[l.world].clef; l.theme = worlds[l.world].theme; [...l.notes, ...(l.melody || [])].forEach(N); });
   const earlier = new Set();
   const all = worlds.map((w, wi) => { const seen = []; levels.filter(l => l.world === wi).forEach(l => l.notes.forEach(k => { if (!seen.includes(k) && !((w.mix || dedupe) && earlier.has(k))) seen.push(k); })); seen.forEach(k => earlier.add(k)); return seen; });
   return { worlds, levels, all };
@@ -169,8 +191,8 @@ export const MASTER_RULES = {
   regen: { 3: { correct: 34, errors: 3 }, 2: { correct: 24, errors: 8 } },
   bau: { 3: { ratio: 11 / 12, perNote: 6 }, 2: { ratio: 0.75, perNote: 10 } } };
 export function masterLevels(world) {
-  const W = WORLDS[world]; if (!W) return []; const notes = [...new Set(levelsOf(world).flatMap(l => l.notes))];
-  return MASTER_TYPES.map(type => ({ id: `m-${W.id}-${type}`, world, type, master: true, title: MASTER_TITLE[type], notes, fresh: [], len: MASTER_LEN[type] || 10, clef: W.clef, theme: W.theme, accidentals: notes.some(k => N(k).alt !== 0) }));
+  const W = WORLDS[world]; if (!W) return []; const ls = levelsOf(world), notes = [...new Set(ls.flatMap(l => l.notes))], clef = new Set(ls.map(l => l.clef)).size > 1 ? 'grand' : W.clef; // Welt mit beiden Schlüsseln: Prüfung im großen System
+  return MASTER_TYPES.map(type => ({ id: `m-${W.id}-${type}`, world, type, master: true, title: MASTER_TITLE[type], notes, fresh: [], len: MASTER_LEN[type] || 10, clef, theme: W.theme, accidentals: notes.some(k => N(k).alt !== 0) }));
 }
 /** Die Prüfungen öffnen sich, sobald die Welt geschafft ist. */
 export function masterOpen(profile, world) { return !!profile.unlockAll || worldCleared(profile, world); }

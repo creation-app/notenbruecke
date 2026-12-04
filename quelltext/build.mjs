@@ -4,8 +4,9 @@ const font = (pkg, file, fam, w) => `@font-face{font-family:"${fam}";font-weight
 const fonts = [font('atkinson-hyperlegible', 'atkinson-hyperlegible-latin-400-normal.woff2', 'Atkinson Hyperlegible', 400), font('atkinson-hyperlegible', 'atkinson-hyperlegible-latin-700-normal.woff2', 'Atkinson Hyperlegible', 700), font('press-start-2p', 'press-start-2p-latin-400-normal.woff2', 'Press Start 2P', 400)].join('\n');
 const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 // Zwei Adressen, ein Spiel: die Test-Fassung (alles frei) und die Kauf-Fassung (Schranke nach den ersten Leveln).
-const page = shop => fs.readFileSync('src/index.template.html', 'utf8').replace(/__ROOT__/g, shop ? '../' : '').replace('/*FONTS*/', () => fonts).replace('/*BUNDLE*/', () => (shop ? 'window.NB_SHOP=true;\n' : '') + js);
-fs.mkdirSync('dist/shop', { recursive: true }); fs.writeFileSync('dist/notenbruecke.html', page(false)); fs.writeFileSync('dist/index.html', page(false)); fs.writeFileSync('dist/shop/index.html', page(true));
+// Ausgeliefert wird nur die Kauf-Fassung (Hauptadresse und /shop/ für alte Links). notenbruecke.html ist die freie Fassung für die Tests und wird nicht veröffentlicht.
+const page = (shop, root = shop ? '../' : '') => fs.readFileSync('src/index.template.html', 'utf8').replace(/__ROOT__/g, root).replace('/*FONTS*/', () => fonts).replace('/*BUNDLE*/', () => (shop ? 'window.NB_SHOP=true;\n' : '') + `window.NB_ROOT=${JSON.stringify(root)};\n` + js);
+fs.mkdirSync('dist/shop', { recursive: true }); fs.writeFileSync('dist/notenbruecke.html', page(false)); fs.writeFileSync('dist/index.html', page(true, '')); fs.writeFileSync('dist/shop/index.html', page(true));
 // Installierbar: Manifest, Symbole und Service Worker liegen neben der Seite.
 fs.mkdirSync('dist/icons', { recursive: true }); for (const f of fs.readdirSync('static/icons')) fs.copyFileSync('static/icons/' + f, 'dist/icons/' + f);
 fs.copyFileSync('static/sw.js', 'dist/sw.js'); fs.copyFileSync('static/manifest.webmanifest', 'dist/manifest.webmanifest'); fs.copyFileSync('static/manifest.shop.webmanifest', 'dist/shop/manifest.webmanifest');
@@ -17,4 +18,4 @@ fs.mkdirSync('dist/lehrer', { recursive: true }); fs.writeFileSync('dist/lehrer/
 import { pages, missing } from './src/recht.mjs'; import { GEPRUEFT } from './src/anbieter.mjs';
 for (const [dir, html] of Object.entries(pages(api))) { fs.mkdirSync('dist/' + dir, { recursive: true }); fs.writeFileSync(`dist/${dir}/index.html`, html); }
 if (missing().length || !GEPRUEFT) console.log('HINWEIS Pflichtseiten sind noch Entwürfe: ' + (missing().length ? 'es fehlen Angaben in src/anbieter.mjs (' + missing().join(', ') + '); ' : '') + (GEPRUEFT ? '' : 'rechtliche Prüfung steht aus.'));
-console.log('gebaut:', (page(false).length / 1024).toFixed(0), 'KB (Test- und Kauf-Fassung)');
+console.log('gebaut:', (page(false).length / 1024).toFixed(0), 'KB (Kauf-Fassung unter / und /shop/, Test-Datei notenbruecke.html)');

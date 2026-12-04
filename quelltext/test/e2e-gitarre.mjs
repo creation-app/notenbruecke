@@ -66,7 +66,7 @@ await page.evaluate(() => { __nb.profile.keys = true; }); await page.click('[dat
 
 // ---------- 8. Einstufung Gitarre (Lesen) ----------
 page = await mk(); await page.evaluate(() => { __nb.audio.startMic = async () => 'denied'; }); await act('go'); await page.fill('#pname', 'Test'); await page.click('[data-act="instr"][data-v="gitarre"]'); await act('ok'); await act('skip'); await wait(100); await act('test'); await wait(600);
-ok((await txt()).includes('Hohe e-Saite') && (await txt()).includes('Stufe 1 von 4'), 'Einstufung mit Gitarren-Stufen: ' + (await txt()).slice(0, 80));
+ok((await txt()).includes('Hohe e-Saite') && (await txt()).includes('Stufe 1 von 5'), 'Einstufung mit Gitarren-Stufen: ' + (await txt()).slice(0, 80));
 const answer = async right => { const label = await page.$eval('#plStaff canvas', c => c.getAttribute('aria-label')); const m = /(\d)\. (Linie|Zwischenraum)|(\d)\. Hilfslinie (unter|über)|direkt (unter|über)|(unter|über) der (\d)\. Hilfslinie/.exec(label);
   let pos; if (m[1]) pos = m[2] === 'Linie' ? (m[1] - 1) * 2 : m[1] * 2 - 1; else if (m[3]) pos = m[4] === 'unter' ? -2 * m[3] : 8 + 2 * m[3]; else if (m[5]) pos = m[5] === 'unter' ? -1 : 9; else pos = m[6] === 'unter' ? -(2 * m[7] + 1) : 8 + 2 * m[7] + 1;
   const L = 'cdefgah'[(((pos + 2) % 7) + 7) % 7]; const btns = await page.$$eval('.ans', b => b.map(x => x.textContent)); await page.click(`.ans:text-is("${right ? btns.find(b => b[0] === L) : btns.find(b => b[0] !== L)}")`); await page.waitForTimeout(60); };

@@ -156,7 +156,8 @@ export default {
         const b = await body(req) || {}, price = b.plan === 'year' ? env.STRIPE_PRICE_YEAR : b.plan === 'month' ? env.STRIPE_PRICE_MONTH : ''; if (!price) return fail(400, 'Unbekannter Tarif.');
         const u = await DB.prepare('SELECT name, email FROM users WHERE id = ?').bind(id).first(); if (!u) return fail(401, 'Konto nicht gefunden.', { relogin: true });
         const cur = await DB.prepare('SELECT status, cancel FROM subs WHERE user_id = ?').bind(id).first(); if (cur && ['active', 'trialing', 'past_due'].includes(cur.status) && !cur.cancel) return fail(409, 'Du hast schon ein laufendes Abo.');
-        const site = (env.SITE_URL || '').replace(/\/+$/, '');
+        // Rückkehr zur Seite, von der der Kauf kam (alte Adresse oder notenbruecke.de); sonst SITE_URL.
+        const org = req.headers.get('Origin') || '', site = /^https:\/\/(www\.)?notenbruecke\.de$/.test(org) ? org : org === 'https://creation-app.github.io' ? org + '/notenbruecke' : (env.SITE_URL || '').replace(/\/+$/, '');
         const r = await stripe(env, '/v1/checkout/sessions', { mode: 'subscription', 'line_items': { 0: { price, quantity: 1 } }, client_reference_id: String(id), customer_email: u.email || undefined, locale: 'de', billing_address_collection: 'auto',
           success_url: site + '/shop/#bezahlt', cancel_url: site + '/shop/', subscription_data: { metadata: { user_id: String(id) } },
           custom_text: { submit: { message: 'Mit Klick auf „Abonnieren“ bestellst du zahlungspflichtig. Das Abo verlängert sich automatisch, bis du es kündigst. Kündigen kannst du jederzeit online unter ' + site + '/kuendigen/ . Widerruf: ' + site + '/widerruf/' } } });

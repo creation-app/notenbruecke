@@ -27,7 +27,7 @@ export function doneToday(profile, day = dayKey()) { return dailyState(profile).
 export function nest(profile) { const s = dailyState(profile), e = EGGS[s.egg]; return e ? { tier: s.egg, days: e.days, warm: Math.min(s.warm, e.days), left: Math.max(0, e.days - s.warm), pet: e.pet, name: e.name } : null; }
 /** Die Noten der Tagesaufgabe: alles, was schon vorkam – im passenden Schlüssel. Wer noch fast nichts kennt, bekommt die Noten der ersten Welt. */
 export function dailyPool(profile) {
-  const guitar = LEVEL_SET === 'gitarre', all = trainPool(normalize({ range: guitar ? 'gall' : 'both', acc: !guitar }), profile), st = profile.notes || {};
+  const guitar = LEVEL_SET === 'gitarre', all = trainPool(normalize({ range: guitar ? 'gall' : 'both', acc: true }), profile), st = profile.notes || {};
   const seenKey = k => !!st[k] && st[k].seen >= 1, bass = !guitar && Object.keys(st).some(k => { try { return seenKey(k) && N(k).step < 0; } catch (e) { return false; } }), treble = guitar || Object.keys(st).some(k => { try { return seenKey(k) && N(k).step >= 0; } catch (e) { return false; } });
   const seen = all.filter(e => seenKey(e.key) && (e.clef === 'bass' ? bass : treble || !bass));
   if (new Set(seen.map(e => e.key)).size >= 5) return seen;

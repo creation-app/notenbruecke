@@ -24,12 +24,14 @@ const G_WORLD_INTRO = [
   ['Hinter dem Schloss liegt das Tal der mittleren Töne. Hier hat der Nebel die Lieder versteckt, die jeder kennt.', 'Die g-Saite und die d-Saite holen sie zurück. Ihre Noten sitzen unten im System.'],
   ['Unter dem Tal beginnt die Tiefe. Hier brummen die dunklen Töne der beiden dicken Saiten.', 'Ihre Noten wohnen unter dem System, auf kleinen Hilfslinien. Zähle sie in Ruhe ab.'],
   ['Von ganz unten bis ganz oben spannt sich die größte aller Brücken: sechs Saiten, ein Weg.', 'Jetzt kommen alle Töne durcheinander. Schau genau hin: hoch, mittel oder tief?'],
+  ['Hinter der großen Brücke liegt das Land der Zauberzeichen. Hier trägt mancher Ton ein Zeichen: Das Kreuz hebt ihn einen Bund höher, das b senkt ihn einen Bund tiefer.', 'In diesen Zeichen hat sich der Nebel versteckt. Finde ihn!'],
 ];
 const G_WORLD_OUTRO = [
   ['Das Schloss der Klänge leuchtet wieder! Aus allen Fenstern klingt es – und die Notenwesen des Himmels tanzen auf den Linien.', 'Doch im Tal dahinter hängt noch grauer Dunst. Dort warten die mittleren Saiten.'],
   ['Das Tal singt wieder – mit Liedern, die jeder mitsummen kann.', 'Der Graue Nebel flieht nach unten, in die Tiefe der dicken Saiten.'],
   ['Mit dem letzten tiefen Ton zerreißt der Graue Nebel wie ein alter Vorhang. Dahinter: Farben, Stimmen, Musik.', 'Das Klangreich ist frei. Und du kannst jetzt etwas, das dir niemand mehr nimmt: Du kannst Noten lesen – auf allen sechs Saiten.', 'Die Notenwesen bleiben bei dir. Besuche sie in deiner Sammlung – und komm wieder, damit kein Ton je wieder verstummt.'],
   ['Sechs Saiten, alle Töne, eine Melodie: Die große Brücke trägt. Wer hier hinüberkommt, liest Gitarrennoten so, wie sie wirklich im Heft stehen.'],
+  ['Kreuz und b, hoch und tief: Kein Zauberzeichen kann dich mehr täuschen. Jetzt liest du auch die Lieder, die in anderen Tonarten stehen.']
 ];
 export let INTRO = P_INTRO, WORLD_INTRO = P_WORLD_INTRO, WORLD_OUTRO = P_WORLD_OUTRO;
 export function setStorySet(id) { const g = id === 'gitarre'; INTRO = g ? G_INTRO : P_INTRO; WORLD_INTRO = g ? G_WORLD_INTRO : P_WORLD_INTRO; WORLD_OUTRO = g ? G_WORLD_OUTRO : P_WORLD_OUTRO; }
@@ -68,7 +70,12 @@ export const LEVEL_STORY = {
   z4: 'Setz die Zeichen selbst: erst die Note, dann Kreuz oder b.',
   z5: 'Ein Rätsel: Zwei verschiedene Namen, aber dieselbe Taste. gis und as sind Zwillinge.',
   z6: 'Der Nebel sprüht Funken. Sein letzter Trick!',
-  z7: 'Im Herzen des Nebels wartet der letzte Wächter. Nur eine berühmte Melodie kann ihn lösen.',
+  z7: 'Im Herzen des Nebels wartet ein Wächter. Nur eine berühmte Melodie kann ihn lösen.',
+  z8: 'Der Nebel ist in die Tiefe geflohen. Auch hier unten tragen die Töne Zauberzeichen: fis und b, eine Oktave tiefer.',
+  z9: 'Aus dem Meeresgrund steigen Blasen mit Zauberzeichen. Achte auf das Zeichen vor der Note!',
+  z10: 'Zwischen den Felsen liegen Geheimgänge: cis und es. Der Nebel hofft, dass du sie übersiehst.',
+  z11: 'Unter Wasser wird gebaut. Erst die Note, dann das Zeichen – Kreuz oder b.',
+  z12: 'Der letzte Wächter singt ganz tief – aber in F-Dur. Hör auf das b: Ohne es klingt das Lied schief.',
   b1: 'Unten die linke Hand, oben die rechte. Die Brücke wächst nur, wenn beide mitbauen.',
   b2: 'Noten aus beiden Systemen wirbeln durcheinander. Schau genau hin: oben oder unten?',
   b3: 'Rund um das mittlere c liegen die Töne dicht beieinander – mal im oberen, mal im unteren System.',
@@ -107,4 +114,12 @@ export const LEVEL_STORY = {
   gd3: 'Jetzt schreibst du selbst – von der tiefsten Hilfslinie bis über die oberste Linie.',
   gd4: 'Bruder Jakob einmal ganz tief: Der Wächter staunt, wie warm die dicken Saiten klingen.',
   gd5: 'Die letzte Probe: alle Töne der Reihe nach, hinauf und wieder hinunter. Dann trägt die Brücke.',
+  ge1: 'Ein Zauberzeichen auf der dünnsten Saite: Das Kreuz macht aus f ein fis. Ein Bund weiter, und schon klingt es heller.',
+  ge2: 'Auch die d-Saite kennt das fis – im 4. Bund, mit dem kleinen Finger.',
+  ge3: 'Es regnet Kreuze! Schau genau hin, bevor du tippst.',
+  ge4: 'Zwei neue Zeichen: cis auf der h-Saite und gis auf der g-Saite. Beide liegen einen Bund höher als c und g.',
+  ge5: 'Das b ist ein Zauberzeichen nach unten: Es macht aus h ein b – auf der g-Saite im 3. Bund.',
+  ge6: 'Jetzt setzt du die Zeichen selbst: erst die Note, dann Kreuz oder b.',
+  ge7: 'Der Nebel sprüht Zauberzeichen über alle Saiten. Sein letzter Trick!',
+  ge8: 'Der letzte Wächter hört nur auf ein Lied in D-Dur. Ohne das fis klingt es falsch – mit ihm leuchtet die Brücke.',
 };

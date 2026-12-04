@@ -10,31 +10,31 @@ export const STAR_AT = { play: [15, 25, 40], name: [25, 40, 55] };
 /** Richtig, aber langsamer als das: zählt als "noch nicht flüssig". */
 export const SLOW_MS = { play: 7000, name: 5000 };
 const safe = k => { try { return N(k); } catch (e) { return null; } };
-const PA = SETS.klavier.all, TREBLE = PA[0].filter(k => N(k).alt === 0), BASS = PA[1].filter(k => N(k).alt === 0), ACC = PA[2].filter(k => N(k).alt !== 0);
+const PA = SETS.klavier.all, TREBLE = PA[0].filter(k => N(k).alt === 0), BASS = PA[1].filter(k => N(k).alt === 0), ACC = PA[2].filter(k => N(k).alt !== 0 && midiOf(N(k)) >= 60);
 // Vorzeichen im Bassschlüssel: dieselben Töne wie oben, eine bzw. zwei Oktaven tiefer – dazu vier in der großen Oktave.
 const BASS_ACC = ['fis', 'b', 'cis', 'es', 'gis', 'as', 'des', 'dis', 'B', 'As', 'Fis', 'Es'], KNOWN = new Set(PA.flat());
 /** Gibt es zu dieser Note ein Notenwesen in der Sammlung? (Die Vorzeichen im Bass haben noch keins.) */
 export function hasCreature(key) { return guitar() || KNOWN.has(key); }
 // Gitarre: Bereiche nach Saiten (alles im Violinschlüssel notiert)
-const GA = SETS.gitarre.all, GRANGE = { g0: GA[0], g1: GA[1], g2: GA[2], gall: GA.flat() };
+const GA = SETS.gitarre.all, GRANGE = { g0: GA[0], g1: GA[1], g2: GA[2], gall: GA.slice(0, 4).flat().filter(k => N(k).alt === 0) }, GACC = (GA[4] || []).filter(k => N(k).alt !== 0);
 export const RANGES = { klavier: ['treble', 'bass', 'both'], gitarre: ['g0', 'g1', 'g2', 'gall'] };
 const RANGE_LABEL = { treble: 'Violinschlüssel', bass: 'Bassschlüssel', both: 'Beide Schlüssel', g0: 'Hohe Saiten', g1: 'Mittlere Saiten', g2: 'Tiefe Saiten', gall: 'Alle Saiten' };
 const guitar = () => LEVEL_SET === 'gitarre';
 
 export function normalize(c = {}) {
   const cfg = { input: c.input === 'name' ? 'name' : 'play', range: RANGES[LEVEL_SET].includes(c.range) ? c.range : RANGES[LEVEL_SET][0], acc: !!c.acc, len: c.len === 'count' ? 'count' : 'time', weak: !!c.weak };
-  if (cfg.weak || guitar()) cfg.acc = false; return cfg;
+  if (cfg.weak) cfg.acc = false; return cfg;
 }
 /** Noten, die schon vorkamen, aber noch nicht sicher sitzen – mit dem Schlüssel, in dem sie gezeigt werden. */
 export function weakNotes(profile) {
-  if (guitar()) return GRANGE.gall.filter(k => profile.notes && profile.notes[k] && profile.notes[k].seen >= 2 && !isMastered(profile.notes[k])).map(k => ({ key: k, clef: 'treble' }));
+  if (guitar()) return [...GRANGE.gall, ...GACC].filter(k => profile.notes && profile.notes[k] && profile.notes[k].seen >= 2 && !isMastered(profile.notes[k])).map(k => ({ key: k, clef: 'treble' }));
   return Object.keys(profile.notes || {}).filter(k => safe(k) && profile.notes[k].seen >= 2 && !isMastered(profile.notes[k]))
-    .map(k => ({ key: k, clef: TREBLE.includes(k) || ACC.includes(k) ? 'treble' : BASS.includes(k) ? 'bass' : N(k).step < 0 ? 'bass' : 'treble' }));
+    .map(k => ({ key: k, clef: TREBLE.includes(k) || ACC.includes(k) ? 'treble' : BASS.includes(k) || BASS_ACC.includes(k) ? 'bass' : N(k).step < 0 ? 'bass' : 'treble' }));
 }
 /** Die Noten einer Runde: [{ key, clef }]. Bei "beide" steht das mittlere c in beiden Schlüsseln. */
 export function pool(cfg, profile) {
   if (cfg.weak) return weakNotes(profile);
-  if (GRANGE[cfg.range]) return GRANGE[cfg.range].map(k => ({ key: k, clef: 'treble' }));
+  if (GRANGE[cfg.range]) return [...GRANGE[cfg.range], ...(cfg.acc ? GACC : [])].map(k => ({ key: k, clef: 'treble' }));
   const out = [];
   if (cfg.range !== 'bass') { TREBLE.forEach(k => out.push({ key: k, clef: 'treble' })); if (cfg.acc) ACC.forEach(k => out.push({ key: k, clef: 'treble' })); }
   if (cfg.range !== 'treble') { BASS.forEach(k => out.push({ key: k, clef: 'bass' })); if (cfg.acc) BASS_ACC.forEach(k => out.push({ key: k, clef: 'bass' })); }

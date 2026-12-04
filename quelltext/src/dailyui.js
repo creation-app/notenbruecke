@@ -20,6 +20,7 @@ export function dailyBar(p) {
 
 /** Karte vor dem Start: das Nest, worum es geht, und die Wahl zwischen Spielen und Namen antippen. */
 export function dailyCard(app, msg = '') {
+  if (app.needFull && app.needFull('Die Tagesaufgabe')) return;
   coolEgg(app.profile); const p = app.profile, n = nest(p), done = doneToday(p), st = dailyState(p), cold = coldDays(p), risk = eggAtRisk(p), mic = app.audio.micState, noMic = !app.keysOn && (mic === 'denied' || mic === 'unsupported');
   const start = input => { app.runLevel(dailyLevel(p, input)); };
   const play = async keys => { app.audio.ensure(); if (keys) app.keysSession = true; if (!app.keysOn) { app.audio.micState = app.audio.micState === 'on' ? 'on' : 'off'; const r = await app.audio.startMic(); if (r !== 'on') return dailyCard(app, 'Das Mikrofon ist gerade nicht verfügbar.'); if (!p.calibrated) return calibrate(app, () => start('play')); } start('play'); };

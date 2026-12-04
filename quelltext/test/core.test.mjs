@@ -153,10 +153,10 @@ test('Wiederholung: langsam richtig reicht nicht für "sicher"', () => {
 });
 
 test('Training: Notenvorrat, Disziplin und Voreinstellungen', async () => {
-  const T = await import('../src/training.js'); const { N } = await import('../src/music.js');
+  const T = await import('../src/training.js'); const { N } = await import('../src/music.js'); const L = await import('../src/levels.js');
   const d = T.normalize({}); assert.deepEqual(d, { input: 'play', range: 'treble', acc: false, len: 'time', weak: false });
   assert.equal(T.normalize({ range: 'bass', acc: true }).acc, true, 'Vorzeichen gibt es auch im Bass'); assert.equal(T.normalize({ weak: true, acc: true }).acc, false);
-  { const bv = T.pool(T.normalize({ range: 'bass', acc: true }), {}), av = T.pool(T.normalize({ range: 'both', acc: true }), {}), flat = bv.filter(e => N(e.key).alt !== 0); assert.ok(flat.length >= 8 && bv.every(e => e.clef === 'bass')); for (const e of flat) { const pos = M.staffPos(N(e.key), 'bass'); assert.ok(pos >= -2 && pos <= 10, e.key + ' liegt im Bass-System: ' + pos); assert.ok(M.midiOf(N(e.key)) >= 36 && M.midiOf(N(e.key)) < 60, e.key); assert.equal(T.hasCreature(e.key), false); } assert.ok(av.some(e => e.clef === 'treble' && N(e.key).alt) && av.some(e => e.clef === 'bass' && N(e.key).alt)); assert.equal(T.disc(T.normalize({ range: 'bass', acc: true })), 'play-bass+v-time'); assert.equal(T.hasCreature('fis1'), true); } assert.equal(T.normalize({ range: 'quatsch', input: 'x', len: 'y' }).range, 'treble');
+  { const bv = T.pool(T.normalize({ range: 'bass', acc: true }), {}), av = T.pool(T.normalize({ range: 'both', acc: true }), {}), flat = bv.filter(e => N(e.key).alt !== 0); assert.ok(flat.length >= 8 && bv.every(e => e.clef === 'bass')); for (const e of flat) { const pos = M.staffPos(N(e.key), 'bass'); assert.ok(pos >= -2 && pos <= 10, e.key + ' liegt im Bass-System: ' + pos); assert.ok(M.midiOf(N(e.key)) >= 36 && M.midiOf(N(e.key)) < 60, e.key); assert.equal(T.hasCreature(e.key), L.SETS.klavier.all.flat().includes(e.key), 'Notenwesen nur für Töne aus den Leveln: ' + e.key); } assert.ok(av.some(e => e.clef === 'treble' && N(e.key).alt) && av.some(e => e.clef === 'bass' && N(e.key).alt)); assert.equal(T.disc(T.normalize({ range: 'bass', acc: true })), 'play-bass+v-time'); assert.equal(T.hasCreature('fis1'), true); } assert.equal(T.normalize({ range: 'quatsch', input: 'x', len: 'y' }).range, 'treble');
   const tr = T.pool(T.normalize({}), {}), ba = T.pool(T.normalize({ range: 'bass' }), {}), both = T.pool(T.normalize({ range: 'both' }), {}), acc = T.pool(T.normalize({ acc: true }), {});
   assert.ok(tr.length >= 10 && tr.every(e => e.clef === 'treble' && N(e.key).alt === 0)); assert.ok(ba.length >= 10 && ba.every(e => e.clef === 'bass' && N(e.key).alt === 0));
   assert.equal(both.length, tr.length + ba.length); assert.ok(acc.length > tr.length && acc.some(e => N(e.key).alt !== 0));
@@ -247,25 +247,26 @@ test('Gitarre: Level-Satz, Namen wie im Heft, Griffe, Reihenfolge der Töne', as
   assert.equal(L.LEVELS[0].id, 'h1'); assert.equal(M.nameStr(M.N('f2')), 'f²');
   I.setInstr('gitarre');
   try {
-    assert.equal(L.LEVELS[0].id, 'ga1'); assert.equal(L.WORLDS.length, 4); assert.equal(L.SKIP_KEY, 'skipG'); assert.equal(I.INSTR.shift, 12);
+    assert.equal(L.LEVELS[0].id, 'ga1'); assert.equal(L.WORLDS.length, 5); assert.equal(L.SKIP_KEY, 'skipG'); assert.equal(I.INSTR.shift, 12);
     // Reihenfolge wie im Inhaltsverzeichnis von „Garantiert Gitarre lernen für Kinder 1“: e f g | h c d | g a | d e f | a h c | e f g
     const order = []; for (const l of L.LEVELS) for (const k of l.fresh) if (!order.includes(k)) order.push(k);
-    assert.deepEqual(order, ['e2', 'f2', 'g2', 'h1', 'c2', 'd2', 'g1', 'a1', 'd1', 'e1', 'f1', 'a', 'h', 'c1', 'e', 'f', 'g']);
-    assert.deepEqual(L.ALL_NOTES.map(a => a.length), [6, 5, 6, 0]); assert.equal(L.creatureTotal(), 17);
+    assert.deepEqual(order, ['e2', 'f2', 'g2', 'h1', 'c2', 'd2', 'g1', 'a1', 'd1', 'e1', 'f1', 'a', 'h', 'c1', 'e', 'f', 'g', 'fis2', 'fis1', 'cis2', 'gis1', 'b1']);
+    assert.deepEqual(L.ALL_NOTES.map(a => a.length), [6, 5, 6, 0, 5]); assert.equal(L.creatureTotal(), 22);
     const names = { e2: 'hohes e', f2: 'hohes f', g2: 'hohes g', h1: 'mittleres h', c2: 'mittleres c', d2: 'hohes d', g1: 'mittleres g', a1: 'mittleres a', d1: 'mittleres d', e1: 'mittleres e', f1: 'mittleres f', a: 'tiefes a', h: 'tiefes h', c1: 'tiefes c', e: 'tiefes e', f: 'tiefes f', g: 'tiefes g' };
     for (const [k, v] of Object.entries(names)) { assert.equal(M.nameStr(M.N(k)), v); assert.equal(M.nameHtml(M.N(k)), v); assert.equal(M.N(k).key, k, 'Kennung bleibt'); }
     assert.deepEqual(M.shownParts(M.N('g2')), { base: 'g', sup: 'hoch', word: true });
     // Griffe: Saite und Bund wie im Heft; jede Level-Note ist in der ersten Lage bis zum 3. Bund greifbar
     const g = k => I.grip(M.midiOf(M.N(k))); assert.deepEqual(g('e2'), { string: 5, fret: 0 }); assert.deepEqual(g('f2'), { string: 5, fret: 1 }); assert.deepEqual(g('g2'), { string: 5, fret: 3 }); assert.deepEqual(g('h1'), { string: 4, fret: 0 }); assert.deepEqual(g('d2'), { string: 4, fret: 3 });
     assert.deepEqual(g('a1'), { string: 3, fret: 2 }); assert.deepEqual(g('f1'), { string: 2, fret: 3 }); assert.deepEqual(g('h'), { string: 1, fret: 2 }); assert.deepEqual(g('c1'), { string: 1, fret: 3 }); assert.deepEqual(g('e'), { string: 0, fret: 0 }); assert.deepEqual(g('g'), { string: 0, fret: 3 });
-    for (const l of L.LEVELS) for (const k of [...l.notes, ...(l.melody || [])]) { const x = g(k); assert.ok(x && x.fret <= 3, l.id + ' ' + k); assert.equal(M.N(k).alt, 0); }
+    for (const l of L.LEVELS) for (const k of [...l.notes, ...(l.melody || [])]) { const x = g(k); if (l.world < 4) { assert.ok(x && x.fret <= 3, l.id + ' ' + k); assert.equal(M.N(k).alt, 0); } else assert.ok(x && x.fret <= 4, l.id + ' ' + k); } // Welt 5: Vorzeichen in der ersten Lage (fis¹ im 4. Bund)
+    assert.ok(L.levelsOf(4).some(l => l.notes.some(k => M.N(k).alt > 0)) && L.levelsOf(4).some(l => l.notes.some(k => M.N(k).alt < 0)), 'Gitarre: Kreuz und b');
     assert.equal(I.gripText(M.midiOf(M.N('h'))), 'A-Saite, 2. Bund (Mittelfinger)'); assert.equal(I.gripText(M.midiOf(M.N('e2'))), 'hohe e-Saite, leer (ohne Finger)');
     // Melodien nur mit Tönen, die bis dahin gelernt sind
     const known = new Set(); for (const l of L.LEVELS) { l.fresh.forEach(k => known.add(k)); l.notes.forEach(k => assert.ok(known.has(k), `${l.id}: ${k} noch nicht eingeführt`)); (l.melody || []).forEach(k => assert.ok(known.has(k), `${l.id}: Melodieton ${k} noch nicht eingeführt`)); }
-    for (const st of L.PLACEMENT) { assert.equal(st.skip.length, 4); st.skip.forEach((v, w) => assert.ok(v <= L.levelsOf(w).length)); }
+    for (const st of L.PLACEMENT) { assert.ok(st.skip.length === 4 || st.skip.length === L.WORLDS.length); st.skip.forEach((v, w) => assert.ok(v <= L.levelsOf(w).length)); }
     const p = { levels: {}, skipG: [10, 1, 0, 0], skip: [0, 0, 0, 0] }; assert.ok(L.worldUnlocked(p, 1) && !L.worldUnlocked(p, 2)); assert.ok(L.levelUnlocked(p, L.LEVELS[9]));
   } finally { I.setInstr('klavier'); }
-  assert.equal(L.LEVELS[0].id, 'h1'); assert.equal(M.nameStr(M.N('f2')), 'f²'); assert.equal(L.ALL_LEVELS.length, 73);
+  assert.equal(L.LEVELS[0].id, 'h1'); assert.equal(M.nameStr(M.N('f2')), 'f²'); assert.equal(L.ALL_LEVELS.length, 86); // 45 Klavier + 41 Gitarre
   const known = new Set(); for (const l of L.SETS.klavier.levels) { l.fresh.forEach(k => known.add(k)); } assert.ok(known.size > 20);
 });
 
@@ -284,9 +285,9 @@ test('Meisterprüfungen: Kronen-Regeln, Level-Liste, Zusammenführen', async () 
   assert.equal(L.masterCrown('regen', { correct: 34, errors: 3 }), 3); assert.equal(L.masterCrown('regen', { correct: 34, errors: 4 }), 2); assert.equal(L.masterCrown('regen', { correct: 33, errors: 0 }), 2); assert.equal(L.masterCrown('regen', { correct: 24, errors: 8 }), 2); assert.equal(L.masterCrown('regen', { correct: 23, errors: 0 }), 1); assert.equal(L.masterCrown('regen', { correct: 40, errors: 9 }), 1);
   assert.equal(L.masterCrown('bau', { ratio: 11 / 12, time: 72, n: 12 }), 3); assert.equal(L.masterCrown('bau', { ratio: 10 / 12, time: 40, n: 12 }), 2); assert.equal(L.masterCrown('bau', { ratio: 1, time: 73, n: 12 }), 2); assert.equal(L.masterCrown('bau', { ratio: 8 / 12, time: 40, n: 12 }), 1);
   for (const set of ['klavier', 'gitarre']) { L.setLevelSet(set); const ids = new Set(); for (let w = 0; w < L.WORLDS.length; w++) { const ms = L.masterLevels(w), all = new Set(L.levelsOf(w).flatMap(l => l.notes)); assert.deepEqual(ms.map(m => m.type), ['jump', 'regen', 'bau']);
-      for (const m of ms) { assert.ok(!ids.has(m.id) && /^m-[a-z-]+-(jump|regen|bau)$/.test(m.id), m.id); ids.add(m.id); assert.deepEqual(new Set(m.notes), all, 'alle Noten der Welt'); assert.ok(m.notes.length >= 6 && m.master && m.clef === L.WORLDS[w].clef); assert.equal(L.findLevel(m.id).id, m.id); assert.ok(!L.LEVELS.some(l => l.id === m.id)); } }
+      for (const m of ms) { assert.ok(!ids.has(m.id) && /^m-[a-z-]+-(jump|regen|bau)$/.test(m.id), m.id); ids.add(m.id); assert.deepEqual(new Set(m.notes), all, 'alle Noten der Welt'); assert.ok(m.notes.length >= 6 && m.master && (m.clef === L.WORLDS[w].clef || (m.clef === 'grand' && new Set(L.levelsOf(w).map(l => l.clef)).size > 1))); assert.equal(L.findLevel(m.id).id, m.id); assert.ok(!L.LEVELS.some(l => l.id === m.id)); } }
     const p = V.newProfile('M'); assert.equal(L.masterOpen(p, 0), false); L.levelsOf(0).forEach(l => { p.levels[l.id] = { stars: 1 }; }); assert.equal(L.masterOpen(p, 0), true); assert.equal(L.masterOpen(p, 1), false);
-    assert.deepEqual(L.crownCount(p), { gold: 0, any: 0, total: 12 }); const [a, b, c] = L.masterLevels(0); p.master = { [a.id]: { crown: 3 }, [b.id]: { crown: 3 }, [c.id]: { crown: 2 } }; assert.deepEqual(L.crownCount(p), { gold: 2, any: 3, total: 12 }); assert.equal(L.worldMastered(p, 0), false); p.master[c.id].crown = 3; assert.equal(L.worldMastered(p, 0), true); assert.equal(L.totalStars(p), L.levelsOf(0).length, 'Kronen zählen nicht als Sterne'); }
+    assert.deepEqual(L.crownCount(p), { gold: 0, any: 0, total: L.WORLDS.length * 3 }); const [a, b, c] = L.masterLevels(0); p.master = { [a.id]: { crown: 3 }, [b.id]: { crown: 3 }, [c.id]: { crown: 2 } }; assert.deepEqual(L.crownCount(p), { gold: 2, any: 3, total: L.WORLDS.length * 3 }); assert.equal(L.worldMastered(p, 0), false); p.master[c.id].crown = 3; assert.equal(L.worldMastered(p, 0), true); assert.equal(L.totalStars(p), L.levelsOf(0).length, 'Kronen zählen nicht als Sterne'); }
   L.setLevelSet('klavier');
   const m = mergeProfiles({ master: { x: { crown: 3, runs: 2 }, y: { crown: 1, runs: 1 } } }, { master: { x: { crown: 2, runs: 5 }, z: { crown: 2, runs: 1 } } }); assert.deepEqual(m.master, { x: { crown: 3, runs: 5 }, y: { crown: 1, runs: 1 }, z: { crown: 2, runs: 1 } }); assert.equal(mergeProfiles({}, {}).master, undefined);
 });

@@ -14,6 +14,7 @@ export function songBar(p) {
   return `<button class="dailybar songbar" data-act="songs"><span class="inf" aria-hidden="true">♪</span><span class="dtxt"><b>Liederbuch</b><small>${own ? `${done ? `<b>${done}</b> von ${all.length} Liedern` : 'Lieder'} · <b>${own}</b> ${own === 1 ? 'eigenes Stück' : 'eigene Stücke'}` : done ? `<b>${done}</b> von ${all.length} Liedern gespielt` : open ? `Echte Lieder vom Blatt spielen – ${open === 1 ? '1 Lied ist' : open + ' Lieder sind'} offen` : 'Echte Lieder vom Blatt – lerne noch ein paar Noten'}</small></span><i class="cta">${open ? 'Los!' : 'Ansehen'}</i></button>`;
 }
 export function songBook(app) {
+  if (app.needFull && app.needFull('Das Liederbuch')) return;
   const p = app.profile; app.backdrop('abend');
   app.screen(`<div class="maphead"><div><small class="kicker">Echte Lieder vom Blatt · ${songStarTotal(p)} von ${songs().length * 6} Sternen</small><h2>Liederbuch</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
     ${pieceShelf(p)}<h3 class="shelfh">Lieder</h3>
