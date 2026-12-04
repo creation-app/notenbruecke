@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="only light"><title>Notenbrücke · Lehrer-Übersicht</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="only light"><title>Notenbrücke · Auswertung</title>
 <style>
 :root{--k:#26364B;--ye:#FFCB3D;--cr:#FFF1D6;--bl:#2998E8;--red:#C0392B}
 :root{color-scheme:only light}input,select,button{color:var(--k);color-scheme:only light}input,select{background:#fff}
@@ -16,6 +16,10 @@ form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}.war
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #D7DFE8;vertical-align:top}th{background:#F4F7FA}tr.low td{background:#FDECEA}
 .urow{cursor:pointer}.urow:hover td{background:#FFF8E1}.detail td{background:#FFFBEF}.det{display:grid;grid-template-columns:2fr 1fr;gap:20px}.wl{margin:4px 0;font-size:14px}.lv{display:inline-block;min-width:34px;text-align:center;margin:1px;padding:1px 3px;border-radius:4px;background:#E4EBF2;font-size:12px;color:#B8860B}.lv.s0{color:#9AA8B8}
 #find{width:100%;max-width:300px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;border-bottom:2px solid var(--k);padding-bottom:8px}.tabs button{background:#fff;font-weight:600}.tabs button.on{background:var(--ye)}.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.tiles{grid-template-columns:repeat(4,1fr)}.scroll{overflow-x:auto}.bt.mini{display:inline-block;width:120px;height:10px;vertical-align:middle}
+.fb{border:2px solid #D7DFE8;border-radius:8px;padding:10px 12px;margin:10px 0}.fb.done{opacity:.55}.fbh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.fbh b{color:#B8860B;font-size:18px}.fbh .off{color:#D7DFE8}.fbt{white-space:pre-wrap;font-size:16px;background:#FFFBEF;padding:8px 10px;border-radius:6px}
+.tag{display:inline-block;background:#E4F0FB;border-radius:12px;padding:1px 10px;margin:2px 2px 2px 0;font-size:13px}.tag.red{background:#FDECEA}button.sm{padding:4px 10px;font-size:13px}textarea{font:inherit;width:100%;padding:8px 10px;border:2px solid var(--k);border-radius:6px}code{font-size:13px;word-break:break-word}
 @media (max-width:760px){table{font-size:13px}th,td{padding:6px 4px}.lvt th:first-child,.lvt td:first-child{display:none}.tiles{grid-template-columns:1fr 1fr}.two,.det{grid-template-columns:1fr}.users th:nth-child(n+4),.users td:nth-child(n+4){display:none}}
 </style></head><body><main id="app"></main><script>window.NB_API=window.NB_API||/*API*/'';
 /*BUNDLE*/</script></body></html>

@@ -1,3 +1,4 @@
+import { track } from './stats.js';
 // Mikrofon (Web Audio) und kurze, synthetische Spielklänge. Während ein Klang läuft, hört das Spiel nicht zu.
 import { detectPitch, NoteTracker } from './pitch.js';
 import { freqOfMidi } from './music.js';
@@ -51,6 +52,9 @@ export class GameAudio {
   /** Muss aus einem Klick heraus aufgerufen werden. @returns {'on'|'denied'|'unsupported'} */
   async startMic() {
     if (this.micState === 'on') return 'on';
+    const r = await this._startMic(); if (!this._micTracked || this._micTracked !== r) { this._micTracked = r; track('mikro/' + { on: 'erlaubt', denied: 'abgelehnt-oder-fehler', unsupported: 'nicht-verfuegbar' }[r]); } return r;
+  }
+  async _startMic() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !this.ensure()) return (this.micState = 'unsupported');
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });

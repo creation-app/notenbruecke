@@ -27,7 +27,7 @@ export class RegenScene {
   answer(l, btn) {
     const a = this.active, { app } = this, p = app.profile; if (!a || this.freeze > 0 || this.left <= 0) return; this.started = true;
     if (letterName(a.n) === l) {
-      p.notes[a.n.key] = srsUpdate(p.notes[a.n.key] || newStat(), !a.tried); this.correct++; this.combo = a.tried ? 0 : this.combo + 1; this.score += 10 + Math.min(10, this.combo);
+      p.notes[a.n.key] = srsUpdate(p.notes[a.n.key] || newStat(), !a.tried, false, a.n.key); this.correct++; this.combo = a.tried ? 0 : this.combo + 1; this.score += 10 + Math.min(10, this.combo);
       // Tempo passt sich dem Kind an: Wer in Serie richtig liegt UND früh antwortet (die Note ist noch weit vom Tor), wird deutlich schneller schneller.
       const room = Math.max(0, Math.min(1, (a.x - GATE) / (G.VIEW_W - GATE))), inc = a.tried ? 0.8 : this.combo >= 5 && room >= 0.7 ? 7 : this.combo >= 3 && room >= 0.5 ? 4 : 1.6;
       this.speed = Math.min(this.maxSpeed + (this.combo >= 8 ? 20 : 0), this.speed + inc); this.parts.burst(a.x, G.yOfPos(a.pos), [G.C.YE, G.C.W, G.C.OR], 14); app.audio.sfx('ok');
@@ -51,7 +51,7 @@ export class RegenScene {
     const a = this.active, ahead = a && a.x > G.VIEW_W + 4; // Kind ist schneller als der Notenregen: Die nächsten Noten rücken sofort auf, statt Wartezeit zu erzeugen
     for (const n of this.notes) n.x -= (ahead ? Math.max(260, this.speed * 4) : this.speed * this.narrow()) * dt;
     if (a && a.x <= GATE) { a.x = GATE; a.missed = true; this.freeze = 1.3; this.combo = 0; this.missed++; if (this.endless) this.lives--; this.speed = Math.max(16, this.speed * 0.82);
-      app.profile.notes[a.n.key] = srsUpdate(app.profile.notes[a.n.key] || newStat(), false); app.audio.sfx('miss'); app.bubble(`Das war <b>${nameHtml(a.n)}</b>.`, 1.3); this.hudUpdate(); this.checkOver(); }
+      app.profile.notes[a.n.key] = srsUpdate(app.profile.notes[a.n.key] || newStat(), false, false, a.n.key); app.audio.sfx('miss'); app.bubble(`Das war <b>${nameHtml(a.n)}</b>.`, 1.3); this.hudUpdate(); this.checkOver(); }
   }
   draw(ctx, tx) {
     const line = this.line; G.drawBackground(ctx, this.bg, this.t * 6, this.t); G.drawStaff(ctx, line, 4, G.VIEW_W - 4, this.clef);

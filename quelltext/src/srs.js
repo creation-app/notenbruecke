@@ -5,7 +5,10 @@ export function newStat() { return { box: 0, seen: 0, ok: 0 }; }
 /** Ab wann eine richtige Antwort als "noch nicht flüssig" gilt (Millisekunden): am Klavier spielen bzw. ins System schreiben. */
 export const SLOW_PLAY_MS = 7000, SLOW_WRITE_MS = 12000;
 /** slow: richtig, aber langsam. Das zählt als gekonnt, führt aber nicht über Kasten 2 hinaus – "sicher" ist eine Note erst, wenn sie auch zügig kommt. */
-export function update(stat, firstTry, slow = false) {
+/** Hier kann sich die anonyme Zählung einhängen (stats.js): Note, beim ersten Versuch richtig? */
+export const hooks = { note: null };
+export function update(stat, firstTry, slow = false, key = null) {
+  if (key && hooks.note) { try { hooks.note(key, firstTry); } catch (e) { /* Zählung darf nie stören */ } }
   stat.seen++; if (firstTry) { stat.ok++; if (!slow) stat.box = Math.min(4, stat.box + 1); else { stat.slow = (stat.slow || 0) + 1; if (stat.box < MASTERED_BOX - 1) stat.box++; } } else stat.box = Math.max(0, stat.box - 2);
   return stat;
 }

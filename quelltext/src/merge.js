@@ -24,6 +24,9 @@ export function mergeProfiles(a, b) {
   if (Array.isArray(a.skip) || Array.isArray(b.skip)) { const sa = a.skip || [], sb = b.skip || []; out.skip = Array.from({ length: Math.max(sa.length, sb.length) }, (_, i) => Math.max(num(sa[i]), num(sb[i]))); }
   if (Array.isArray(a.skipG) || Array.isArray(b.skipG)) { const sa = a.skipG || [], sb = b.skipG || []; out.skipG = Array.from({ length: Math.max(sa.length, sb.length) }, (_, i) => Math.max(num(sa[i]), num(sb[i]))); }
   if (Array.isArray(a.pets) || Array.isArray(b.pets)) out.pets = [...new Set([...(Array.isArray(a.pets) ? a.pets : []), ...(Array.isArray(b.pets) ? b.pets : [])])];
+  { const ea = obj(a.ev), eb = obj(b.ev); if (Object.keys(ea).length || Object.keys(eb).length) { out.ev = { ...ea }; for (const k of Object.keys(eb)) out.ev[k] = Math.min(num(ea[k]) || Infinity, num(eb[k]) || Infinity); } }
+  if (num(a.created) || num(b.created)) out.created = Math.min(num(a.created) || Infinity, num(b.created) || Infinity);
+  { const fa = obj(a.fb), fb = obj(b.fb); if (Object.keys(fa).length || Object.keys(fb).length) out.fb = { asked: Math.max(num(fa.asked), num(fb.asked)), given: Math.max(num(fa.given), num(fb.given)) }; }
   out.seenIntro = !!(a.seenIntro || b.seenIntro); out.calibrated = !!(a.calibrated || b.calibrated);
   if (Array.isArray(a.storyRead) || Array.isArray(b.storyRead)) out.storyRead = [...new Set([...(a.storyRead || []), ...(b.storyRead || [])])];
   return out;

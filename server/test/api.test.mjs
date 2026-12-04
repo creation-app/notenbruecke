@@ -38,7 +38,7 @@ test('Nutzungszahlen und Lehrer-Übersicht', async () => {
   const { token } = await call('/api/teacher/login', { body: { password: 'lehrer-test-123' } }); assert.match(token, /^t\.\d+\./);
   r = await call('/api/teacher/overview', {}, token); assert.equal(r.status, 200); const lea = r.users.find(u => u.name === 'Lea ' + T); assert.ok(lea);
   assert.equal(lea.summary.stars, 4); assert.equal(lea.summary.levels, 2); assert.equal(lea.summary.minutesWeek, 7); assert.equal(lea.summary.trainBest, 22); assert.equal(lea.summary.sure, 1); assert.deepEqual(lea.summary.levelStars, { h1: 2, h2: 1 }); assert.ok(!('state' in lea) && !('pw' in lea), 'keine Passwörter in der Übersicht');
-  const ev = r.stats.filter(s => s.ev === 'test/level/h1'); assert.ok(ev.length && ev[ev.length - 1].n >= 2);
+  const ev = r.totals.find(s => s.ev === 'test/level/h1'); assert.ok(ev && ev.n >= 2); assert.ok(r.daily.some(s => s.ev === 'test/zeit/jump'), 'Spielzeit auch pro Tag'); assert.ok(!r.daily.some(s => s.ev === 'test/level/h1'), 'Level-Zähler nur als Summe');
   assert.equal((await call(`/api/teacher/user/${lea.id}/password`, { body: { password: 'neu-von-lehrer' } }, token)).status, 200); assert.equal((await call('/api/login', { body: { login: 'Lea ' + T, password: 'neu-von-lehrer' } })).status, 200);
   const one = await call(`/api/teacher/user/${lea.id}`, {}, token); assert.equal(one.state.levels.h1.stars, 2);
   const forged = 't.' + (Date.now() + 99999) + '.abc'; assert.equal((await call('/api/teacher/overview', {}, forged)).status, 401, 'gefälschtes Lehrer-Token');
@@ -110,4 +110,23 @@ test('Abo: Checkout, Webhook mit Unterschrift, Zugang, Kündigung ohne Anmeldung
   assert.equal((await hook('customer.subscription.updated', sb({ cancel_at_period_end: false, items: { data: [{ current_period_end: end + 365 * 86400, price: { recurring: { interval: 'year' } } }] } }))).status, 200); assert.equal((await call('/api/access', {}, reg.token)).until, (end + 365 * 86400) * 1000, 'Verlängerung');
   assert.equal((await hook('customer.subscription.deleted', sb())).status, 200); assert.equal((await call('/api/billing', {}, reg.token)).sub.status, 'canceled'); assert.ok((await call('/api/access', {}, reg.token)).until >= end * 1000, 'Ende entzieht nichts Bezahltes');
   assert.equal((await call('/api/cancel', { body: { login: name } })).status, 404, 'nach Ende kein laufendes Abo mehr');
+});
+
+test('Feedback, Wunschliste und Abstürze', async () => {
+  let r = await call('/api/feedback/options'); assert.equal(r.status, 200);
+  assert.equal((await call('/api/feedback', { body: { kind: 'feedback' } })).status, 400, 'leeres Feedback');
+  r = await call('/api/feedback', { body: { kind: 'feedback', stars: 9, wishes: ['Mehr Lieder', 'x'.repeat(200), ...Array(20).fill('W')], issues: ['Zu schwer'], text: ' Super Spiel! ' + T + ' ' + 'y'.repeat(900), meta: { version: '2.19', geraet: 'ipad', boese: 'weg', installiert: true } } }); assert.equal(r.status, 200);
+  r = await call('/api/feedback', { body: { kind: 'problem', issues: ['Spiel hängt oder stürzt ab'], text: 'Hängt bei Level 3 ' + T, meta: { wo: 'jump/h3' } } }); assert.equal(r.status, 200);
+  for (let i = 0; i < 3; i++) assert.equal((await call('/api/problem', { body: { kind: 'absturz', msg: 'TypeError: x is undefined ' + T, where: 'jump/h3', ver: '2.19', dev: 'ipad/safari', shop: true } })).status, 200);
+  assert.equal((await call('/api/problem', { body: { kind: 'absturz' } })).status, 400);
+  const { token } = await call('/api/teacher/login', { body: { password: 'lehrer-test-123' } });
+  r = await call('/api/teacher/overview?days=7', {}, token); const fb = r.feedback.find(f => f.text.includes('Super Spiel! ' + T)); assert.ok(fb);
+  assert.equal(fb.stars, 5); assert.equal(fb.wishes.length, 12); assert.equal(fb.wishes[1].length, 60); assert.equal(fb.text.length, 600); assert.deepEqual(fb.meta, { version: '2.19', geraet: 'ipad', installiert: true }, 'nur erlaubte Angaben');
+  const pr = r.feedback.find(f => f.kind === 'problem' && f.text.includes(T)); assert.equal(pr.meta.wo, 'jump/h3');
+  const crash = r.problems.find(p => p.msg.includes(T)); assert.equal(crash.n, 3); assert.equal(crash.ver, '2.19'); assert.match(crash.info, /ipad\/safari · jump\/h3 · kauf/);
+  assert.equal((await call('/api/teacher/wishes', { body: { wishes: ['Rhythmus', '  ', 'Duett-Modus'] } }, token)).status, 200); assert.deepEqual((await call('/api/feedback/options')).wishes, ['Rhythmus', 'Duett-Modus']);
+  assert.equal((await call('/api/teacher/wishes', { body: { wishes: [] } }, token)).status, 200); assert.equal((await call('/api/feedback/options')).wishes, null, 'leere Liste: wieder die Standard-Wünsche');
+  assert.equal((await call(`/api/teacher/feedback/${fb.id}`, { body: { done: true } }, token)).status, 200); r = await call('/api/teacher/overview?days=7', {}, token); assert.equal(r.feedback.find(f => f.id === fb.id).done, 1);
+  assert.equal((await call(`/api/teacher/feedback/${fb.id}`, { method: 'DELETE' })).status, 401, 'Löschen nur als Lehrer'); assert.equal((await call(`/api/teacher/feedback/${fb.id}`, { method: 'DELETE' }, token)).status, 200);
+  r = await call('/api/teacher/overview?days=7', {}, token); assert.ok(!r.feedback.some(f => f.id === fb.id));
 });

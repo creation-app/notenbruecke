@@ -202,6 +202,28 @@ export default {
         for (const e of list) { const ev = String((e && e.e) || ''), n = Math.max(1, Math.min(600, Math.round(+e.n || 1))); if (EV_RE.test(ev)) stmts.push(DB.prepare('INSERT INTO stats (day, ev, n) VALUES (?, ?, ?) ON CONFLICT(day, ev) DO UPDATE SET n = n + excluded.n').bind(d, ev, n)); }
         if (stmts.length) await DB.batch(stmts); return json({ ok: true, n: stmts.length });
       }
+      // ---------- Feedback und Wünsche (anonym) ----------
+      if (path === '/api/feedback/options' && req.method === 'GET') { const w = await DB.prepare("SELECT v FROM kv WHERE k = 'fb_wishes'").first(); return json({ wishes: w ? JSON.parse(w.v) : null }); }
+      if (path === '/api/feedback' && req.method === 'POST') {
+        const b = await body(req) || {}, kind = b.kind === 'problem' ? 'problem' : 'feedback', stars = Math.max(0, Math.min(5, Math.round(+b.stars || 0)));
+        const list = (x, max) => (Array.isArray(x) ? x : []).map(v => String(v).replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).slice(0, max);
+        const wishes = list(b.wishes, 12), issues = list(b.issues, 10), text = String(b.text || '').replace(/\r/g, '').trim().slice(0, 600), m = b.meta && typeof b.meta === 'object' ? b.meta : {}, meta = {};
+        for (const k of ['version', 'fassung', 'geraet', 'browser', 'installiert', 'instrument', 'level', 'tage', 'konto', 'vollversion', 'eingabe', 'wo']) if (m[k] != null) meta[k] = typeof m[k] === 'boolean' ? m[k] : String(m[k]).slice(0, 40);
+        if (!stars && !wishes.length && !issues.length && !text) return fail(400, 'Das Feedback ist leer.');
+        const key = 'fb_day_' + today(now), c = await DB.prepare('SELECT v FROM kv WHERE k = ?').bind(key).first(), cnt = c ? +c.v : 0; if (cnt >= 3000) return fail(429, 'Heute kamen sehr viele Rückmeldungen. Bitte versuch es morgen nochmal.');
+        await DB.batch([DB.prepare('INSERT INTO feedback (at, kind, stars, wishes, issues, text, meta) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(now, kind, stars, JSON.stringify(wishes), JSON.stringify(issues), text, JSON.stringify(meta)),
+          DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(key, String(cnt + 1))]);
+        return json({ ok: true });
+      }
+      // ---------- Probleme: Abstürze im Spiel (Meldungstext, Version, Gerätetyp) ----------
+      if (path === '/api/problem' && req.method === 'POST') {
+        const b = await body(req) || {}, kind = String(b.kind || 'fehler').replace(/[^a-z-]/g, '').slice(0, 20) || 'fehler', msg = String(b.msg || '').replace(/\s+/g, ' ').slice(0, 300), ver = String(b.ver || '').slice(0, 20), info = [String(b.dev || '').slice(0, 40), String(b.where || '').slice(0, 60), b.shop ? 'kauf' : 'test'].join(' · ');
+        if (!msg) return fail(400, 'Leer.'); const sig = (await sha256(kind + '|' + msg + '|' + ver)).slice(0, 22), d = today(now);
+        const c = await DB.prepare("SELECT v FROM kv WHERE k = ?").bind('pr_day_' + d).first(), cnt = c ? +c.v : 0; if (cnt >= 20000) return json({ ok: true, skipped: true });
+        await DB.batch([DB.prepare('INSERT INTO problems (day, sig, kind, msg, ver, info, n) VALUES (?, ?, ?, ?, ?, ?, 1) ON CONFLICT(day, sig) DO UPDATE SET n = n + 1, info = excluded.info').bind(d, sig, kind, msg, ver, info),
+          DB.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('pr_day_' + d, String(cnt + 1))]);
+        return json({ ok: true });
+      }
 
       // ---------- Lehrer ----------
       if (path === '/api/teacher/login' && req.method === 'POST') {
@@ -217,8 +239,13 @@ export default {
         if (path === '/api/teacher/overview' && req.method === 'GET') {
           const days = Math.max(7, Math.min(365, +url.searchParams.get('days') || 60)), from = today(now - days * DAY);
           const users = (await DB.prepare('SELECT u.id, u.name, u.email, u.created, u.seen, u.summary, COALESCE(a.until, 0) AS access FROM users u LEFT JOIN access a ON a.user_id = u.id ORDER BY u.seen DESC').all()).results.map(u => ({ ...u, summary: JSON.parse(u.summary || '{}') }));
-          const stats = (await DB.prepare('SELECT day, ev, n FROM stats WHERE day >= ? ORDER BY day').bind(from).all()).results;
-          return json({ users, stats, from, now });
+          { const old = today(now - 730 * DAY); await DB.batch([DB.prepare('DELETE FROM stats WHERE day < ?').bind(old), DB.prepare('DELETE FROM problems WHERE day < ?').bind(old), DB.prepare('DELETE FROM feedback WHERE at < ?').bind(now - 730 * DAY)]); } // nach zwei Jahren löschen (Datenschutz)
+          const totals = (await DB.prepare('SELECT ev, SUM(n) AS n FROM stats WHERE day >= ? GROUP BY ev').bind(from).all()).results;
+          const daily = (await DB.prepare("SELECT day, ev, n FROM stats WHERE day >= ? AND (ev LIKE '%/start' OR ev LIKE '%/zeit/%' OR ev LIKE '%/tag/aktiv' OR ev LIKE '%/weg/1-profil-angelegt' OR ev LIKE '%/weg/9-abo-bezahlt' OR ev LIKE '%/problem/%') ORDER BY day").bind(from).all()).results;
+          const problems = (await DB.prepare('SELECT sig, kind, msg, ver, MAX(info) AS info, SUM(n) AS n, MIN(day) AS first, MAX(day) AS last FROM problems WHERE day >= ? GROUP BY sig ORDER BY n DESC LIMIT 100').bind(from).all()).results;
+          const feedback = (await DB.prepare('SELECT id, at, kind, stars, wishes, issues, text, meta, done FROM feedback WHERE at >= ? ORDER BY at DESC LIMIT 1000').bind(now - days * DAY).all()).results.map(f => ({ ...f, wishes: JSON.parse(f.wishes || '[]'), issues: JSON.parse(f.issues || '[]'), meta: JSON.parse(f.meta || '{}') }));
+          const w = await DB.prepare("SELECT v FROM kv WHERE k = 'fb_wishes'").first();
+          return json({ users, totals, daily, problems, feedback, wishes: w ? JSON.parse(w.v) : null, from, now });
         }
         if (path === '/api/teacher/codes' && req.method === 'POST') {
           const b = await body(req) || {}, days = Math.round(+b.days), uses = Math.round(+b.uses || 1), count = Math.round(+b.count || 1), valid = Math.round(+b.validDays || 0), note = String(b.note || '').slice(0, 80);
@@ -226,6 +253,11 @@ export default {
           const out = []; for (let i = 0; i < count; i++) { const code = normCode(newCode()); await DB.prepare('INSERT INTO codes (code, days, max_uses, uses, valid_until, note, created) VALUES (?, ?, ?, 0, ?, ?, ?)').bind(code, days, uses, valid ? now + valid * DAY : 0, note, now).run(); out.push(pretty(code)); }
           return json({ codes: out, days, uses });
         }
+        const mf = /^\/api\/teacher\/feedback\/(\d+)$/.exec(path);
+        if (mf && req.method === 'DELETE') { await DB.prepare('DELETE FROM feedback WHERE id = ?').bind(+mf[1]).run(); return json({ ok: true }); }
+        if (mf && req.method === 'POST') { const b = await body(req) || {}; await DB.prepare('UPDATE feedback SET done = ? WHERE id = ?').bind(b.done ? 1 : 0, +mf[1]).run(); return json({ ok: true }); }
+        if (path === '/api/teacher/wishes' && req.method === 'POST') { const b = await body(req) || {}, list = (Array.isArray(b.wishes) ? b.wishes : []).map(v => String(v).replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).slice(0, 12);
+          if (list.length) await DB.prepare("INSERT INTO kv (k, v) VALUES ('fb_wishes', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(list)).run(); else await DB.prepare("DELETE FROM kv WHERE k = 'fb_wishes'").run(); return json({ ok: true, wishes: list.length ? list : null }); }
         if (path === '/api/teacher/codes' && req.method === 'GET') return json({ codes: (await DB.prepare('SELECT * FROM codes ORDER BY created DESC LIMIT 300').all()).results.map(c => ({ ...c, code: pretty(c.code) })), now });
         const mc = /^\/api\/teacher\/codes\/([A-Za-z0-9-]+)$/.exec(path); if (mc && req.method === 'DELETE') { await DB.prepare('DELETE FROM codes WHERE code = ?').bind(normCode(mc[1])).run(); return json({ ok: true }); }
         const ma = /^\/api\/teacher\/user\/(\d+)\/access$/.exec(path);

@@ -13,9 +13,9 @@ import * as MU from './music.js';
 import { load, persist, addPractice, dayKey, importPayload } from './save.js';
 import { CONFIG } from './config.js';
 import { verifyKey, isActive } from './license.js';
-import { track, flushStats } from './stats.js';
+import { track, flushStats, once, activeToday, deviceInfo, setContext, reportProblem } from './stats.js';
 import * as ACC from './account.js';
-import { setInstr, INSTR } from './instrument.js';
+import { setInstr, INSTR, isGuitar } from './instrument.js';
 import { N as NN, staffPos as SP } from './music.js';
 import { GameAudio , GAIN_TARGET } from './audio.js';
 import { Panel } from './panel.js';
@@ -65,7 +65,9 @@ class App {
       if (e.key === 'Escape') S.pause(this); else if (sc.move && e.key === 'ArrowUp') { sc.move(1); e.preventDefault(); } else if (sc.move && e.key === 'ArrowDown') { sc.move(-1); e.preventDefault(); } else if (sc.place && e.key === 'Enter') sc.place(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.quiet(); if (this.sec >= 1) this.flush(); flushStats(); const p = this.profile; if (p && p.acct && p.acct.dirty) ACC.sync(this, p, true); } else { this.audio.ensure(); if (this.scene && this.scene.isLevel) this.audio.keepAwake(true); else if (this.musicReady && this.scene instanceof Backdrop && !this.calib) this.audio.startMusic(); }
       if (document.hidden && this.scene && this.scene.isLevel && !this.paused && $('screen').hidden) S.pause(this); });
-    window.addEventListener('error', () => { if (!this._err) { this._err = true; this.toast('Etwas ist schiefgegangen. Bitte lade die Seite neu – dein Spielstand bleibt erhalten.'); } });
+    const where = () => (this.scene && this.scene.level ? this.scene.level.type + '/' + this.scene.level.id : $('screen').hidden ? 'szene' : 'menue');
+    window.addEventListener('error', e => { reportProblem('absturz', (e && e.message) || 'Fehler', where(), S.VERSION.split(' ')[0]); if (!this._err) { this._err = true; this.toast('Etwas ist schiefgegangen. Bitte lade die Seite neu – dein Spielstand bleibt erhalten.'); } });
+    window.addEventListener('unhandledrejection', e => { const r = e && e.reason; reportProblem('versprechen', (r && (r.message || String(r))) || 'abgelehnt', where(), S.VERSION.split(' ')[0]); });
     // Hochkant (z. B. Handy mit Drehsperre): Das Spiel wird um 90° gedreht und füllt den Bildschirm, statt den Weg zu versperren.
     // Bühne passt sich dem Seitenverhältnis an: breite Bildschirme bekommen mehr Welt, hohe (iPad) ein höheres Bedienfeld – der Bildschirm ist immer ganz gefüllt.
     // Bühne passt sich dem Bildschirm an. Quer: breite Bildschirme bekommen mehr Welt, hohe (iPad) ein höheres Bedienfeld.
@@ -76,14 +78,14 @@ class App {
       if (W !== this.W || H !== this.H || top !== this.top) this.resizeStage(W, H, top, port);
       const s = Math.min(w / W, h / H); this.rot = false; this.port = port; st.classList.toggle('phone', s < 0.62); st.style.transform = `translate(-50%,-50%) scale(${s})`; };
     window.addEventListener('orientationchange', () => setTimeout(fit, 250)); window.addEventListener('resize', fit); fit();
-    this.applyProfile(); this.hud.hide(); S.title(this); this.last = performance.now(); requestAnimationFrame(t => this.loop(t)); track('start'); track('geraet/' + (/iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'tablet' : /Mobi|Android|iPhone/.test(navigator.userAgent) ? (Math.min(screen.width, screen.height) >= 600 ? 'tablet' : 'handy') : 'computer')); if (this.profile) ACC.pull(this, this.profile); this.ready = this.boot();
+    this.applyProfile(); this.hud.hide(); S.title(this); this.last = performance.now(); this.version = S.VERSION; requestAnimationFrame(t => this.loop(t)); track('start'); { const d = deviceInfo(); track('technik/geraet/' + d.dev); track('technik/browser/' + d.browser); track('technik/installiert/' + (d.inst ? 'ja' : 'nein')); track('technik/version/' + S.VERSION.split(' ')[0]); track('technik/hochkant/' + (window.innerWidth < window.innerHeight ? 'ja' : 'nein')); } track('geraet/' + (/iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'tablet' : /Mobi|Android|iPhone/.test(navigator.userAgent) ? (Math.min(screen.width, screen.height) >= 600 ? 'tablet' : 'handy') : 'computer')); if (this.profile) ACC.pull(this, this.profile); this.ready = this.boot();
   }
   /** Gespeicherten Schlüssel prüfen und Adress-Anhänge auswerten: #k=Schlüssel schaltet frei, #s=Spielstand lädt einen Spielstand. */
   async boot() {
     if (this.state.licenseKey) { try { this.license = await verifyKey(this.state.licenseKey); } catch (e) { this.license = null; } }
     const h = decodeURIComponent(location.hash || ''); const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } };
     if (h.startsWith('#k=')) { clear(); try { await this.activate(h.slice(3)); S.notice(this, 'Vollversion freigeschaltet', this.license.until ? `Dein Abo läuft bis zum ${this.license.until.toLocaleDateString('de-DE')}. Viel Spaß!` : 'Alle Welten sind jetzt offen. Viel Spaß!'); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
-    else if (h === '#bezahlt') { clear(); S.notice(this, 'Danke!', 'Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.'); (async () => { for (let i = 0; i < 8 && !this.licensed; i++) { await new Promise(r => setTimeout(r, 2500)); await ACC.refreshAccess(this, this.profile); } if (this.licensed) this.toast('Vollversion freigeschaltet. Viel Spaß!'); })(); }
+    else if (h === '#bezahlt') { clear(); once(this.profile, '9-abo-bezahlt'); S.notice(this, 'Danke!', 'Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.'); (async () => { for (let i = 0; i < 8 && !this.licensed; i++) { await new Promise(r => setTimeout(r, 2500)); await ACC.refreshAccess(this, this.profile); } if (this.licensed) this.toast('Vollversion freigeschaltet. Viel Spaß!'); })(); }
     else if (h.startsWith('#p=')) { clear(); try { this.pendingPiece = decodePiece(h.slice(3)); PU.pendingNotice(this); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
     else if (h.startsWith('#s=')) { clear(); try { const p = await importPayload(h.slice(3)); S.confirmImport(this, p); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
   }
@@ -145,7 +147,9 @@ class App {
     this.closeScreen(); this.paused = false; this.calib = null; this.bubble(null); this.hud.extra('');
     this.bubbleSide((level.notes || []).some(k => SP(NN(k), level.clef === 'grand' ? 'treble' : level.clef) <= -5));
     this.audio.keepAwake(true); this.audio.stopMusic();
-    track('levelstart/' + level.id);
+    track('levelstart/' + level.id); this.lvT0 = performance.now(); this.lvHeard = this.lvT0; this.lvSilent = false; this.lvMic = ['jump', 'boss', 'song'].includes(level.type) || (level.type === 'train' && level.cfg && level.cfg.input === 'play');
+    { const p = this.profile; if (p) { activeToday(p); if (!this._ctxDone) { this._ctxDone = true; track('kontext/instrument/' + (isGuitar() ? 'gitarre' : 'klavier')); track('kontext/konto/' + (p.acct ? 'ja' : 'nein')); track('kontext/spielart/' + (p.mode === 'profi' ? 'profi' : 'abenteuer')); if (CONFIG.shop) track('kontext/vollversion/' + (this.licensed ? 'ja' : 'nein')); }
+      if (this.lvMic) track('eingabe/' + (this.listening ? 'mikrofon' : 'tasten')); once(p, '3-erstes-level-gestartet'); this.save(); } }
     const Cls = { jump: JumpScene, boss: JumpScene, regen: RegenScene, bau: BauScene, train: TrainScene, song: SongScene }[level.type]; this.scene = new Cls(this, level); this.scene.enter();
   }
   finishLevel(level, res) {
@@ -155,7 +159,13 @@ class App {
     const out = { ...res, stars, firstClear: !prev }; rec.stars = Math.max(rec.stars, stars);
     if (res.time != null) { const nb = !rec.time || res.time < rec.time; if (nb) rec.time = Math.round(res.time * 10) / 10; if (p.mode === 'profi') { out.newBest = nb; out.bestTime = rec.time; } }
     if (res.score != null) { out.newBest = !rec.score || res.score > rec.score; rec.score = Math.max(rec.score || 0, res.score); out.bestScore = rec.score; p.regenBest = Math.max(p.regenBest || 0, res.score); }
-    p.levels[level.id] = rec; this.$('sndBtn').hidden = false; this.scene.isLevel = false; track('level/' + level.id); this.flush(); this.bubble(null); this.$('hud').hidden = true; S.result(this, level, out);
+    p.levels[level.id] = rec; this.$('sndBtn').hidden = false; this.scene.isLevel = false; track('level/' + level.id); this.levelStats(level, stars, res); this.flush(); this.bubble(null); this.$('hud').hidden = true; S.result(this, level, out);
+  }
+  /** Anonyme Level-Zahlen: Sterne, Trefferquote, Dauer; dazu die Meilensteine auf dem Weg bis zum Kauf. */
+  levelStats(level, stars, res) {
+    const id = level.id, sec = Math.min(600, Math.round((performance.now() - (this.lvT0 || performance.now())) / 1000)), p = this.profile; track('sterne/' + id + '/' + stars); if (sec > 0) track('dauer/' + id, sec);
+    if (res && typeof res.ratio === 'number') { track('quote/' + id, Math.round(100 * Math.max(0, Math.min(1, res.ratio)))); track('quote-anzahl/' + id); }
+    const done = Object.values(p.levels || {}).filter(r => r && r.stars > 0).length; once(p, '4-erstes-level-geschafft'); if (done >= 3) once(p, '5-drei-level-geschafft'); if (done >= 5) once(p, '6-fuenf-level-geschafft'); if (done >= 10) once(p, 'a-zehn-level-geschafft'); if (done >= 20) once(p, 'b-zwanzig-level-geschafft');
   }
   /** Ende eines Lieds: beim Anhören zurück zur Lied-Karte, sonst Sterne eintragen und Ergebnis zeigen. */
   finishSong(level, res) {
@@ -185,7 +195,8 @@ class App {
       if (ev && sink && sink.onNote && (this.calib || this.listening)) sink.onNote(ev.midi + INSTR.shift, ev); // Gitarre klingt eine Oktave tiefer als notiert
       if (this.calib) this.calib.level(this.audio.level);
       else if (sc && sc.isLevel && sc.onNote) { const h = this.listening ? this.audio.heard : null; this.panel.setLevel(this.listening ? this.audio.level : 0); this.panel.setHeard(h ? h.midi + INSTR.shift : null); }
-      if (ev) this.lastAct = ts; if (sc && !this.paused) { sc.update(dt); if (sc.isLevel && ts - (this.lastAct || 0) < IDLE_MS) { this.sec += dt; if (this.sec > 20) this.flush(); } } // Übungszeit zählt nur, solange gespielt wird – nicht, wenn das Gerät offen herumliegt
+      if (ev) { this.lastAct = ts; this.lvHeard = ts; }
+      if (sc && sc.isLevel && this.lvMic && this.listening && !this.paused && !this.lvSilent && ts - Math.max(this.lvHeard || 0, this.lvT0 || 0) > 30000) { this.lvSilent = true; track('mikro/30s-nichts-gehoert/' + (sc.level ? sc.level.type : '')); } if (sc && !this.paused) { sc.update(dt); if (sc.isLevel && ts - (this.lastAct || 0) < IDLE_MS) { this.sec += dt; if (this.sec > 20) this.flush(); } } // Übungszeit zählt nur, solange gespielt wird – nicht, wenn das Gerät offen herumliegt
     }
     if (sc) { this.ctx.fillStyle = (G.THEMES[sc.theme] || G.THEMES.himmel).hill[4]; this.ctx.fillRect(0, 0, G.VIEW_W, this.H / 4); this.tx.clearRect(0, 0, this.W, this.H);
       const ty = this.top / 4; if (ty) { this.ctx.fillStyle = (G.THEMES[sc.theme] || G.THEMES.himmel).bands[0]; this.ctx.fillRect(0, 0, G.VIEW_W, ty); this.ctx.save(); this.ctx.translate(0, ty); this.tx.save(); this.tx.translate(0, this.top); } // hochkant: Welt beginnt unter dem Anzeigen-Streifen
@@ -197,5 +208,5 @@ class App {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) window.addEventListener('load', () => { navigator.serviceWorker.register((window.NB_SHOP ? '../' : './') + 'sw.js').catch(() => {}); });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__install = e; });
 window.addEventListener('appinstalled', () => { window.__install = null; });
-const start = () => { window.__nb = new App(); window.__levels = LEVELS; window.__lv = LV; window.__mu = MU; window.__gfx = G; window.__screens = S; window.__config = CONFIG; window.__train = TU; window.__acc = ACC; window.__setInstr = setInstr; window.__flushStats = flushStats; };
+const start = () => { window.__flush = flushStats; window.__nb = new App(); window.__levels = LEVELS; window.__lv = LV; window.__mu = MU; window.__gfx = G; window.__screens = S; window.__config = CONFIG; window.__train = TU; window.__acc = ACC; window.__setInstr = setInstr; window.__flushStats = flushStats; };
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(start, start); else start();

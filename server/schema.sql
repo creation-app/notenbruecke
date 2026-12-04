@@ -43,3 +43,8 @@ CREATE TABLE IF NOT EXISTS subs (
 );
 CREATE INDEX IF NOT EXISTS subs_customer ON subs(customer);
 CREATE INDEX IF NOT EXISTS subs_sub ON subs(sub);
+-- Feedback und Wünsche aus dem Spiel (anonym). kind: feedback | problem.
+CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'feedback', stars INTEGER NOT NULL DEFAULT 0, wishes TEXT NOT NULL DEFAULT '[]', issues TEXT NOT NULL DEFAULT '[]', text TEXT NOT NULL DEFAULT '', meta TEXT NOT NULL DEFAULT '{}', done INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS feedback_at ON feedback(at);
+-- Abstürze im Spiel, je Tag und Meldung gezählt.
+CREATE TABLE IF NOT EXISTS problems (day TEXT NOT NULL, sig TEXT NOT NULL, kind TEXT NOT NULL, msg TEXT NOT NULL, ver TEXT NOT NULL DEFAULT '', info TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, sig));

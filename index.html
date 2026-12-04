@@ -127,6 +127,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .pcrow.set label{font-weight:700;font-size:19px;display:flex;align-items:center;gap:6px}.pcrow.set select{font:inherit;font-size:20px;padding:6px 8px;border:4px solid var(--k);background:#fff;min-height:48px}
 #stage.port .songmodes.four,#stage.port .songmodes.two{grid-template-columns:1fr}#stage.phone:not(.port) .songmodes.four{grid-template-columns:repeat(2,minmax(0,1fr))}#stage.port .pcrow{flex-direction:column;align-items:flex-start;gap:4px}#stage.port .pclab{width:auto}#stage.port .pcrow.set input{width:100%}#stage.port .pcrow.set label{flex-wrap:wrap}
 #stage.phone:not(.port) .sbody:has(.pced){display:flex;flex-direction:column;overflow:hidden}#stage.phone:not(.port) .pced{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}#stage.phone:not(.port) .pcctl{overflow-y:auto;padding:0 6px 6px 0}#stage.phone:not(.port) .pcrow{flex-direction:column;align-items:flex-start;gap:2px;margin:4px 0}#stage.phone:not(.port) .pclab{width:auto;font-size:17px}#stage.phone:not(.port) .pcbtns{gap:6px}#stage.phone:not(.port) .pcbtns .btn.sm{min-width:44px;padding:4px 10px}#stage.phone:not(.port) .pcbtns .btn.del{margin-left:0}#stage.phone:not(.port) #pcHelp{font-size:15px;margin:0 0 4px}#stage.phone:not(.port) .pcrow.set input{width:150px}
+.fbbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#FFF4D6;border:4px solid var(--k);padding:6px 10px 6px 16px;margin:0 0 10px;font-size:21px}.fbbar b{flex:1;min-width:200px}
+.fbst{display:flex;gap:4px}.star-b,.fbs{font:inherit;background:none;border:0;cursor:pointer;color:#FFFDF6;line-height:1;padding:4px 6px;-webkit-text-stroke:2px var(--k);text-shadow:3px 3px 0 rgba(38,54,75,.25)}.star-b{font-size:38px}.star-b:hover,.star-b:focus-visible{color:var(--ye)}
+.fbbar .x{font:inherit;font-size:30px;font-weight:700;background:none;border:0;cursor:pointer;min-width:48px;min-height:48px;color:var(--k)}
+.fbq{margin:12px 0 6px;font-size:22px}.fbq small{font-weight:400;font-size:18px}.fbstars{display:flex;gap:6px}.fbs{font-size:58px}.fbs.on{color:#FFC21F;text-shadow:3px 3px 0 var(--k)}.fbe{flex:1;margin:0;font-weight:700}
+.fbchips{display:flex;flex-wrap:wrap;gap:8px}.fbchips .chip2{min-height:50px;font-size:20px}.fbchips .chip2.sel{background:var(--ye);box-shadow:4px 4px 0 var(--k),inset 0 0 0 3px var(--k)}
+.fbtext{display:block;margin:12px 0 2px;font-weight:700}.fbtext textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-weight:400;font-size:21px;padding:8px 10px;border:4px solid var(--k);background:#fff;margin-top:6px;user-select:text;-webkit-user-select:text;resize:vertical}
+.tlink.dark{color:var(--k);text-shadow:none;font-size:19px;margin-top:6px}
+#stage.port .fbbar{font-size:19px}#stage.port .fbs{font-size:50px}#stage.phone:not(.port) .fbs{font-size:44px}#stage.phone:not(.port) .fbq{margin:6px 0 4px}
 .tlink{margin-top:18px;background:none;border:0;font:inherit;font-size:20px;font-weight:700;color:var(--cream);text-decoration:underline;text-underline-offset:4px;padding:10px 14px;cursor:pointer;text-shadow:2px 2px 0 var(--k)}
 .story{display:flex;gap:24px;align-items:center}.story p{font-size:28px;font-weight:400;margin:0}
 .kicker{font-weight:700;color:var(--b2);text-transform:uppercase;letter-spacing:1px;font-size:18px}
@@ -803,15 +811,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     c.height = h;
     return c;
   }
-  function px(ctx, x, y, col) {
-    ctx.fillStyle = col;
-    ctx.fillRect(x, y, 1, 1);
+  function px(ctx2, x, y, col) {
+    ctx2.fillStyle = col;
+    ctx2.fillRect(x, y, 1, 1);
   }
-  function fromMap(rows, pal, ctx, ox = 0, oy = 0) {
+  function fromMap(rows, pal, ctx2, ox = 0, oy = 0) {
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
         const col = pal[row[i]];
-        if (col) px(ctx, ox + i, oy + j, col);
+        if (col) px(ctx2, ox + i, oy + j, col);
       }
     });
   }
@@ -987,75 +995,75 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }
     return c;
   }
-  function drawNote(ctx, x, y, o = {}) {
+  function drawNote(ctx2, x, y, o = {}) {
     const st = o.style || "ink", line2 = o.line || C.K;
     const b = o.beats || 1, hollow = b >= 2, dotted = [0.375, 0.75, 1.5, 3, 6].some((v) => Math.abs(b - v) < 0.01), flag = b < 0.99, flag2 = b < 0.4, noStem = b >= 4;
     const fill2 = st === "gold" ? [C.YE, C.OR] : st === "ok" ? [C.GL, C.G1] : st === "ghost" ? [null, null] : [line2, line2];
     for (let j = 0; j < 9; j++) for (let i = 0; i < 11; i++) if (hm(i, j)) {
       const edge = !(hm(i - 1, j) && hm(i + 1, j) && hm(i, j - 1) && hm(i, j + 1));
       const col = edge ? line2 : hollow ? st === "gold" ? "#FFF1D6" : st === "ok" ? "#E3F5C4" : null : i + j > 11 ? fill2[1] : fill2[0];
-      if (col) px(ctx, x - 5 + i, y - 4 + j, col);
+      if (col) px(ctx2, x - 5 + i, y - 4 + j, col);
     }
     if (st === "gold") {
-      px(ctx, x - 3, y - 2, "#FFF");
-      px(ctx, x - 2, y - 2, "#FFF");
-      px(ctx, x - 3, y - 1, "#FFF");
+      px(ctx2, x - 3, y - 2, "#FFF");
+      px(ctx2, x - 2, y - 2, "#FFF");
+      px(ctx2, x - 3, y - 1, "#FFF");
     }
     if (o.stem !== false && !noStem) {
-      ctx.fillStyle = line2;
+      ctx2.fillStyle = line2;
       const sl = o.stemLen || 27;
-      if (o.up !== false) ctx.fillRect(x + 5, y - 1 - sl, 1, sl);
-      else ctx.fillRect(x - 5, y + 2, 1, sl);
+      if (o.up !== false) ctx2.fillRect(x + 5, y - 1 - sl, 1, sl);
+      else ctx2.fillRect(x - 5, y + 2, 1, sl);
       if (flag) for (const f of flag2 ? [0, 5] : [0]) {
-        if (o.up !== false) for (let k = 0; k < 6; k++) ctx.fillRect(x + 6 + Math.min(k, 3), y - 1 - sl + f + k * 2, k < 4 ? 2 : 1, 2);
-        else for (let k = 0; k < 6; k++) ctx.fillRect(x - 4 + Math.min(k, 3), y + sl - f - k * 2, k < 4 ? 2 : 1, 2);
+        if (o.up !== false) for (let k = 0; k < 6; k++) ctx2.fillRect(x + 6 + Math.min(k, 3), y - 1 - sl + f + k * 2, k < 4 ? 2 : 1, 2);
+        else for (let k = 0; k < 6; k++) ctx2.fillRect(x - 4 + Math.min(k, 3), y + sl - f - k * 2, k < 4 ? 2 : 1, 2);
       }
     }
     if (dotted) {
-      ctx.fillStyle = line2;
-      ctx.fillRect(x + 8, y - (Math.abs(y - STAFF_BOTTOM) % 10 === 0 ? 3 : 1), 2, 2);
+      ctx2.fillStyle = line2;
+      ctx2.fillRect(x + 8, y - (Math.abs(y - STAFF_BOTTOM) % 10 === 0 ? 3 : 1), 2, 2);
     }
     if (o.alt) {
-      if (o.halo) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) drawAccidental(ctx, x - 13 + dx, y + dy, o.alt, o.halo);
-      drawAccidental(ctx, x - 13, y, o.alt, line2);
+      if (o.halo) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) drawAccidental(ctx2, x - 13 + dx, y + dy, o.alt, o.halo);
+      drawAccidental(ctx2, x - 13, y, o.alt, line2);
     }
   }
-  function drawRest(ctx, x, beats, col) {
+  function drawRest(ctx2, x, beats, col) {
     const dotted = [0.375, 0.75, 1.5, 3, 6].some((v) => Math.abs(beats - v) < 0.01), mid = yOfPos(4);
-    ctx.fillStyle = col;
-    if (beats >= 3.99) ctx.fillRect(x - 4, yOfPos(6) + 1, 9, 4);
-    else if (beats >= 1.99) ctx.fillRect(x - 4, mid - 4, 9, 4);
-    else if (beats >= 0.99) fromMap(REST4, { X: col }, ctx, x - 3, mid - 7);
+    ctx2.fillStyle = col;
+    if (beats >= 3.99) ctx2.fillRect(x - 4, yOfPos(6) + 1, 9, 4);
+    else if (beats >= 1.99) ctx2.fillRect(x - 4, mid - 4, 9, 4);
+    else if (beats >= 0.99) fromMap(REST4, { X: col }, ctx2, x - 3, mid - 7);
     else {
-      fromMap(REST8, { X: col }, ctx, x - 3, mid - 5);
-      if (beats < 0.4) fromMap(REST8.slice(0, 3), { X: col }, ctx, x - 5, mid + 1);
+      fromMap(REST8, { X: col }, ctx2, x - 3, mid - 5);
+      if (beats < 0.4) fromMap(REST8.slice(0, 3), { X: col }, ctx2, x - 5, mid + 1);
     }
     if (dotted) {
-      ctx.fillStyle = col;
-      ctx.fillRect(x + 7, mid - 3, 2, 2);
+      ctx2.fillStyle = col;
+      ctx2.fillRect(x + 7, mid - 3, 2, 2);
     }
   }
-  function drawAccidental(ctx, x, y, alt, col) {
-    fromMap(alt > 0 ? SHARP2 : FLAT2, { X: col }, ctx, x - 3, alt > 0 ? y - 4 : y - 6);
+  function drawAccidental(ctx2, x, y, alt, col) {
+    fromMap(alt > 0 ? SHARP2 : FLAT2, { X: col }, ctx2, x - 3, alt > 0 ? y - 4 : y - 6);
   }
-  function drawLedgers(ctx, x, w, positions, col) {
-    ctx.fillStyle = col;
-    for (const p of positions) ctx.fillRect(x, yOfPos(p), w, 1);
+  function drawLedgers(ctx2, x, w, positions, col) {
+    ctx2.fillStyle = col;
+    for (const p of positions) ctx2.fillRect(x, yOfPos(p), w, 1);
   }
-  function drawStaff(ctx, col, x0 = 4, x1 = VIEW_W - 4, clef = "treble") {
-    ctx.fillStyle = col;
-    for (const p of staffLines(clef)) ctx.fillRect(x0, yOfPos(p), x1 - x0, 1);
+  function drawStaff(ctx2, col, x0 = 4, x1 = VIEW_W - 4, clef = "treble") {
+    ctx2.fillStyle = col;
+    for (const p of staffLines(clef)) ctx2.fillRect(x0, yOfPos(p), x1 - x0, 1);
   }
-  function drawClef(ctx, clef, x, col) {
+  function drawClef(ctx2, clef, x, col) {
     if (clef === "grand") {
-      fromMap(GLYPHS.treble.rows, { X: col }, ctx, x, STAFF_BOTTOM - 30 + GLYPHS.treble.dy);
-      fromMap(GLYPHS.bass.rows, { X: col }, ctx, x, STAFF_BOTTOM + 30 + GLYPHS.bass.dy);
+      fromMap(GLYPHS.treble.rows, { X: col }, ctx2, x, STAFF_BOTTOM - 30 + GLYPHS.treble.dy);
+      fromMap(GLYPHS.bass.rows, { X: col }, ctx2, x, STAFF_BOTTOM + 30 + GLYPHS.bass.dy);
       return;
     }
     const g = GLYPHS[clef];
-    fromMap(g.rows, { X: col }, ctx, x, STAFF_BOTTOM + g.dy);
+    fromMap(g.rows, { X: col }, ctx2, x, STAFF_BOTTOM + g.dy);
   }
-  function drawGlow(ctx, x, y, alpha) {
+  function drawGlow(ctx2, x, y, alpha) {
     if (!glowSprite) {
       glowSprite = cv(36, 36);
       const g = glowSprite.getContext("2d");
@@ -1064,44 +1072,44 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         if (d <= 9 || d <= 12 && (i + j) % 2 === 0 || d <= 15 && i % 2 === 0 && j % 2 === 0) px(g, i, j, "#FFF6C2");
       }
     }
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(glowSprite, x - 18, y - 18);
-    ctx.globalAlpha = 1;
+    ctx2.globalAlpha = alpha;
+    ctx2.drawImage(glowSprite, x - 18, y - 18);
+    ctx2.globalAlpha = 1;
   }
-  function drawPlatform(ctx, x, y, w, style, theme) {
+  function drawPlatform(ctx2, x, y, w, style, theme) {
     const T = THEMES[theme], y0 = y - 4;
     if (style === "dashed") {
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = C.CREAM;
-      ctx.fillRect(x + 1, y0 + 1, w - 2, 7);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = theme === "himmel" ? C.K : C.CREAM;
+      ctx2.globalAlpha = 0.5;
+      ctx2.fillStyle = C.CREAM;
+      ctx2.fillRect(x + 1, y0 + 1, w - 2, 7);
+      ctx2.globalAlpha = 1;
+      ctx2.fillStyle = theme === "himmel" ? C.K : C.CREAM;
       for (let i = 0; i < w; i++) if (i % 5 < 3) {
-        ctx.fillRect(x + i, y0, 1, 1);
-        ctx.fillRect(x + i, y0 + 8, 1, 1);
+        ctx2.fillRect(x + i, y0, 1, 1);
+        ctx2.fillRect(x + i, y0 + 8, 1, 1);
       }
       for (let j = 1; j < 8; j++) if (j % 4 < 3) {
-        ctx.fillRect(x, y0 + j, 1, 1);
-        ctx.fillRect(x + w - 1, y0 + j, 1, 1);
+        ctx2.fillRect(x, y0 + j, 1, 1);
+        ctx2.fillRect(x + w - 1, y0 + j, 1, 1);
       }
       return;
     }
-    if (style === "ghost") ctx.globalAlpha = 0.4;
-    ctx.fillStyle = C.K;
-    ctx.fillRect(x + 1, y0, w - 2, 9);
-    ctx.fillRect(x, y0 + 1, w, 7);
-    ctx.fillStyle = T.grass[0];
-    ctx.fillRect(x + 1, y0 + 1, w - 2, 1);
-    ctx.fillStyle = T.grass[1];
-    ctx.fillRect(x + 1, y0 + 2, w - 2, 2);
-    ctx.fillStyle = T.grass[2];
-    for (let i = 1; i < w - 1; i++) if ((i >> 1) % 3) ctx.fillRect(x + i, y0 + 3, 1, 1);
-    ctx.fillStyle = T.soil[0];
-    ctx.fillRect(x + 1, y0 + 4, w - 2, 4);
-    ctx.fillStyle = T.soil[1];
-    ctx.fillRect(x + 1, y0 + 7, w - 2, 1);
-    for (let i = 2; i < w - 2; i++) if ((i * 7 + 3) % 17 === 0) ctx.fillRect(x + i, y0 + 5, 1, 1);
-    ctx.globalAlpha = 1;
+    if (style === "ghost") ctx2.globalAlpha = 0.4;
+    ctx2.fillStyle = C.K;
+    ctx2.fillRect(x + 1, y0, w - 2, 9);
+    ctx2.fillRect(x, y0 + 1, w, 7);
+    ctx2.fillStyle = T.grass[0];
+    ctx2.fillRect(x + 1, y0 + 1, w - 2, 1);
+    ctx2.fillStyle = T.grass[1];
+    ctx2.fillRect(x + 1, y0 + 2, w - 2, 2);
+    ctx2.fillStyle = T.grass[2];
+    for (let i = 1; i < w - 1; i++) if ((i >> 1) % 3) ctx2.fillRect(x + i, y0 + 3, 1, 1);
+    ctx2.fillStyle = T.soil[0];
+    ctx2.fillRect(x + 1, y0 + 4, w - 2, 4);
+    ctx2.fillStyle = T.soil[1];
+    ctx2.fillRect(x + 1, y0 + 7, w - 2, 1);
+    for (let i = 2; i < w - 2; i++) if ((i * 7 + 3) % 17 === 0) ctx2.fillRect(x + i, y0 + 5, 1, 1);
+    ctx2.globalAlpha = 1;
   }
   function cloud(g, cx, cy, s, cols) {
     const blobs = [[-9, 2, 6], [-2, -2, 8], [7, 1, 6], [14, 3, 4], [-15, 4, 4]];
@@ -1233,12 +1241,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       for (let xx = x + ins; xx <= x + 48 - ins; xx++) px(g, xx, y + i, i === 0 ? C.GL : i === 1 ? C.G1 : xx < x + 27 ? "#B5763A" : "#8A5528");
     }
   }
-  function drawBackground(ctx, layers, camX, t) {
+  function drawBackground(ctx2, layers, camX, t) {
     for (const L2 of layers) {
       const off = ((camX * L2.f + (L2.drift || 0) * t) % TW + TW) % TW;
       const o = q(off);
-      ctx.drawImage(L2.c, -o, 0);
-      if (o > TW - VIEW_W) ctx.drawImage(L2.c, TW - o, 0);
+      ctx2.drawImage(L2.c, -o, 0);
+      if (o > TW - VIEW_W) ctx2.drawImage(L2.c, TW - o, 0);
     }
   }
   function makePegasus(locked = false) {
@@ -1426,8 +1434,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           }
           this.p = this.p.filter((q3) => q3.t < q3.life);
         }
-        draw(ctx, camX = 0) {
-          for (const q3 of this.p) px(ctx, q4(q3.x - camX), q4(q3.y), q3.c);
+        draw(ctx2, camX = 0) {
+          for (const q3 of this.p) px(ctx2, q4(q3.x - camX), q4(q3.y), q3.c);
         }
       };
       PEG_PAL = { K: C.K, W: "#FFFFFF", S: "#D3E2F4", F: "#A9CBEE", M: "#FFC83D", m: "#E8951C", H: "#7A5230" };
@@ -1689,6 +1697,164 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }
   });
 
+  // src/srs.js
+  function newStat() {
+    return { box: 0, seen: 0, ok: 0 };
+  }
+  function update(stat, firstTry, slow = false, key = null) {
+    if (key && hooks.note) {
+      try {
+        hooks.note(key, firstTry);
+      } catch (e) {
+      }
+    }
+    stat.seen++;
+    if (firstTry) {
+      stat.ok++;
+      if (!slow) stat.box = Math.min(4, stat.box + 1);
+      else {
+        stat.slow = (stat.slow || 0) + 1;
+        if (stat.box < MASTERED_BOX - 1) stat.box++;
+      }
+    } else stat.box = Math.max(0, stat.box - 2);
+    return stat;
+  }
+  function pickNext(keys, stats, rnd = Math.random, avoid = null) {
+    const pool2 = keys.length > 1 ? keys.filter((k) => k !== avoid) : keys;
+    const w = pool2.map((k) => WEIGHT[(stats[k] || { box: 0 }).box]);
+    let r = rnd() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < pool2.length; i++) {
+      r -= w[i];
+      if (r <= 0) return pool2[i];
+    }
+    return pool2[pool2.length - 1];
+  }
+  function isMastered(stat) {
+    return !!stat && stat.box >= MASTERED_BOX;
+  }
+  function topConfusions(conf, max = 5) {
+    return Object.entries(conf || {}).map(([k, n]) => {
+      const [target, played2] = k.split(">");
+      return { target, played: played2, n };
+    }).filter((c) => c.n >= 2).sort((a, b) => b.n - a.n).slice(0, max);
+  }
+  var WEIGHT, MASTERED_BOX, SLOW_PLAY_MS, SLOW_WRITE_MS, hooks;
+  var init_srs = __esm({
+    "src/srs.js"() {
+      WEIGHT = [9, 6, 3.5, 2, 1];
+      MASTERED_BOX = 3;
+      SLOW_PLAY_MS = 7e3;
+      SLOW_WRITE_MS = 12e3;
+      hooks = { note: null };
+    }
+  });
+
+  // src/stats.js
+  function track(name, n = 1) {
+    n = Math.round(n);
+    if (!(n > 0)) return;
+    const ev = (CONFIG.shop ? "kauf/" : "test/") + name;
+    sent.push(ev);
+    if (!CONFIG.apiUrl) return;
+    queue.set(ev, Math.min(MAX_N * 50, (queue.get(ev) || 0) + n));
+    if (!timer) timer = setTimeout(() => flushStats(), FLUSH_MS);
+  }
+  function flushStats() {
+    clearTimeout(timer);
+    timer = null;
+    if (!queue.size || !CONFIG.apiUrl) return;
+    const events = [];
+    for (const [e, n] of queue) for (let left = n; left > 0; left -= MAX_N) events.push({ e, n: Math.min(MAX_N, left) });
+    queue.clear();
+    for (let i = 0; i < events.length; i += 40) {
+      const chunk = events.slice(i, i + 40);
+      try {
+        fetch(CONFIG.apiUrl.replace(/\/+$/, "") + "/api/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ events: chunk }), keepalive: true }).catch(() => {
+        });
+      } catch (e) {
+      }
+    }
+  }
+  function deviceInfo() {
+    const ua = navigator.userAgent || "", touch2 = navigator.maxTouchPoints > 1, w = Math.min(screen.width || 0, screen.height || 0);
+    const dev = /iPad/.test(ua) || /Macintosh/.test(ua) && touch2 ? "ipad" : /iPhone|iPod/.test(ua) ? "iphone" : /Android/.test(ua) ? w >= 600 ? "android-tablet" : "android-handy" : /CrOS/.test(ua) ? "chromebook" : /Macintosh/.test(ua) ? "mac" : /Windows/.test(ua) ? "windows" : /Linux/.test(ua) ? "linux" : "anderes";
+    const browser = /SamsungBrowser/.test(ua) ? "samsung" : /Edg\//.test(ua) ? "edge" : /Firefox|FxiOS/.test(ua) ? "firefox" : /CriOS|Chrome/.test(ua) ? "chrome" : /Safari/.test(ua) ? "safari" : "anderer";
+    let inst = false;
+    try {
+      inst = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    } catch (e) {
+    }
+    return { dev, browser, inst };
+  }
+  function once(p, key) {
+    if (!p) return false;
+    const e = p.ev = p.ev && typeof p.ev === "object" ? p.ev : {};
+    if (e[key]) return false;
+    e[key] = Date.now();
+    track("weg/" + key);
+    return true;
+  }
+  function createdAt(p, now = Date.now()) {
+    if (!p.created) {
+      const ds = Object.keys(p.days || {}).filter((k) => /^\d{4}-\d\d-\d\d$/.test(k)).sort();
+      p.created = ds.length ? toDay(ds[0]) : now;
+    }
+    return p.created;
+  }
+  function dayBucket(d) {
+    return d <= 7 ? "d" + d : d < 14 ? "w2" : d < 30 ? "w3-4" : d < 60 ? "m2" : "m3plus";
+  }
+  function activeToday(p, now = /* @__PURE__ */ new Date()) {
+    if (!p) return;
+    const k = dayKey(now);
+    if (p.evDay === k) return;
+    p.evDay = k;
+    const d = Math.max(0, Math.round((toDay(k) - toDay(dayKey(new Date(createdAt(p, now.getTime()))))) / DAY_MS)), n = Object.keys(p.days || {}).filter((x) => p.days[x] > 0 && x !== k).length + 1;
+    track("tag/aktiv");
+    track("tag/" + dayBucket(d));
+    track("tage-gespielt/" + (n <= 7 ? n : n <= 14 ? "8-14" : n <= 30 ? "15-30" : "31plus"));
+    if (d >= 1) once(p, "wieder-am-2-tag-oder-spaeter");
+    if (d >= 7) once(p, "nach-7-tagen-noch-da");
+    if (d >= 30) once(p, "nach-30-tagen-noch-da");
+  }
+  function reportProblem(kind, msg, where, version) {
+    if (!CONFIG.apiUrl || problems >= 5) return;
+    const m = String(msg || "").replace(/\s+/g, " ").slice(0, 300), sig = kind + "|" + m;
+    if (seenErr.has(sig)) return;
+    seenErr.add(sig);
+    problems++;
+    const d = deviceInfo();
+    track("problem/" + kind);
+    try {
+      fetch(CONFIG.apiUrl.replace(/\/+$/, "") + "/api/problem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, msg: m, where: String(where || "").slice(0, 60), ver: String(version || "").slice(0, 20), dev: d.dev + "/" + d.browser, shop: !!CONFIG.shop }), keepalive: true }).catch(() => {
+      });
+    } catch (e) {
+    }
+  }
+  var sent, queue, timer, ctx, FLUSH_MS, MAX_N, evKey, DAY_MS, toDay, problems, seenErr;
+  var init_stats = __esm({
+    "src/stats.js"() {
+      init_config();
+      init_srs();
+      init_save();
+      sent = [];
+      queue = /* @__PURE__ */ new Map();
+      timer = null;
+      ctx = { instr: "klavier" };
+      FLUSH_MS = 12e4;
+      MAX_N = 600;
+      evKey = (k) => String(k).replace(/[A-Z]/g, (c) => c.toLowerCase() + "_");
+      hooks.note = (key, firstTry) => track(`note/${ctx.instr === "gitarre" ? "g" : "k"}/${evKey(key)}/${firstTry ? "ok" : "falsch"}`);
+      DAY_MS = 864e5;
+      toDay = (k) => {
+        const [y, m, d] = String(k).split("-").map(Number);
+        return new Date(y, (m || 1) - 1, d || 1).getTime();
+      };
+      problems = 0;
+      seenErr = /* @__PURE__ */ new Set();
+    }
+  });
+
   // src/pitch.js
   function detectPitch(buf, sampleRate, opt = {}) {
     const minF = opt.minF || 58, maxF = opt.maxF || 2200, n = buf.length;
@@ -1840,6 +2006,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   var SFX, SEMI2, song, SONGS, SONG, GAIN_MAX, GAIN_TARGET, GAIN_PROBE, FLOOR_PART, GameAudio;
   var init_audio = __esm({
     "src/audio.js"() {
+      init_stats();
       init_pitch();
       init_music();
       SFX = {
@@ -1955,6 +2122,14 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         /** Muss aus einem Klick heraus aufgerufen werden. @returns {'on'|'denied'|'unsupported'} */
         async startMic() {
           if (this.micState === "on") return "on";
+          const r = await this._startMic();
+          if (!this._micTracked || this._micTracked !== r) {
+            this._micTracked = r;
+            track("mikro/" + { on: "erlaubt", denied: "abgelehnt-oder-fehler", unsupported: "nicht-verfuegbar" }[r]);
+          }
+          return r;
+        }
+        async _startMic() {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !this.ensure()) return this.micState = "unsupported";
           try {
             this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
@@ -2172,51 +2347,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           this.gateUntil = Math.max(this.gateUntil, performance.now() + 1050);
         }
       };
-    }
-  });
-
-  // src/srs.js
-  function newStat() {
-    return { box: 0, seen: 0, ok: 0 };
-  }
-  function update(stat, firstTry, slow = false) {
-    stat.seen++;
-    if (firstTry) {
-      stat.ok++;
-      if (!slow) stat.box = Math.min(4, stat.box + 1);
-      else {
-        stat.slow = (stat.slow || 0) + 1;
-        if (stat.box < MASTERED_BOX - 1) stat.box++;
-      }
-    } else stat.box = Math.max(0, stat.box - 2);
-    return stat;
-  }
-  function pickNext(keys, stats, rnd = Math.random, avoid = null) {
-    const pool2 = keys.length > 1 ? keys.filter((k) => k !== avoid) : keys;
-    const w = pool2.map((k) => WEIGHT[(stats[k] || { box: 0 }).box]);
-    let r = rnd() * w.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < pool2.length; i++) {
-      r -= w[i];
-      if (r <= 0) return pool2[i];
-    }
-    return pool2[pool2.length - 1];
-  }
-  function isMastered(stat) {
-    return !!stat && stat.box >= MASTERED_BOX;
-  }
-  function topConfusions(conf, max = 5) {
-    return Object.entries(conf || {}).map(([k, n]) => {
-      const [target, played2] = k.split(">");
-      return { target, played: played2, n };
-    }).filter((c) => c.n >= 2).sort((a, b) => b.n - a.n).slice(0, max);
-  }
-  var WEIGHT, MASTERED_BOX, SLOW_PLAY_MS, SLOW_WRITE_MS;
-  var init_srs = __esm({
-    "src/srs.js"() {
-      WEIGHT = [9, 6, 3.5, 2, 1];
-      MASTERED_BOX = 3;
-      SLOW_PLAY_MS = 7e3;
-      SLOW_WRITE_MS = 12e3;
     }
   });
 
@@ -3272,6 +3402,18 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       out.skipG = Array.from({ length: Math.max(sa.length, sb.length) }, (_, i) => Math.max(num(sa[i]), num(sb[i])));
     }
     if (Array.isArray(a.pets) || Array.isArray(b.pets)) out.pets = [.../* @__PURE__ */ new Set([...Array.isArray(a.pets) ? a.pets : [], ...Array.isArray(b.pets) ? b.pets : []])];
+    {
+      const ea = obj(a.ev), eb = obj(b.ev);
+      if (Object.keys(ea).length || Object.keys(eb).length) {
+        out.ev = { ...ea };
+        for (const k of Object.keys(eb)) out.ev[k] = Math.min(num(ea[k]) || Infinity, num(eb[k]) || Infinity);
+      }
+    }
+    if (num(a.created) || num(b.created)) out.created = Math.min(num(a.created) || Infinity, num(b.created) || Infinity);
+    {
+      const fa = obj(a.fb), fb = obj(b.fb);
+      if (Object.keys(fa).length || Object.keys(fb).length) out.fb = { asked: Math.max(num(fa.asked), num(fb.asked)), given: Math.max(num(fa.given), num(fb.given)) };
+    }
     out.seenIntro = !!(a.seenIntro || b.seenIntro);
     out.calibrated = !!(a.calibrated || b.calibrated);
     if (Array.isArray(a.storyRead) || Array.isArray(b.storyRead)) out.storyRead = [.../* @__PURE__ */ new Set([...a.storyRead || [], ...b.storyRead || []])];
@@ -3359,8 +3501,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     const p = app.profile;
     if (!accountsOn() || !p || !p.acct || !p.acct.token) return;
     p.acct.dirty = true;
-    clearTimeout(timer);
-    timer = setTimeout(() => sync(app, p), 4e3);
+    clearTimeout(timer2);
+    timer2 = setTimeout(() => sync(app, p), 4e3);
   }
   async function sync(app, p, keepalive = false) {
     if (!accountsOn() || !p || !p.acct || !p.acct.token || p.acct.expired || busy.has(p.id)) return;
@@ -3467,7 +3609,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     const s = Math.round((Date.now() - t) / 1e3);
     return s < 60 ? "gerade eben" : s < 3600 ? `vor ${Math.round(s / 60)} Minuten` : s < 86400 ? `vor ${Math.round(s / 3600)} Stunden` : `am ${new Date(t).toLocaleDateString("de-DE")}`;
   }
-  var accountsOn, strip, busy, timer, quietSave;
+  var accountsOn, strip, busy, timer2, quietSave;
   var init_account = __esm({
     "src/account.js"() {
       init_config();
@@ -3479,7 +3621,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         return rest;
       };
       busy = /* @__PURE__ */ new Set();
-      timer = null;
+      timer2 = null;
       quietSave = (app) => {
         app._quiet = true;
         try {
@@ -3488,37 +3630,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           app._quiet = false;
         }
       };
-    }
-  });
-
-  // src/stats.js
-  function track(name, n = 1) {
-    const ev = (CONFIG.shop ? "kauf/" : "test/") + name;
-    sent.push(ev);
-    if (!CONFIG.apiUrl) return;
-    queue.set(ev, (queue.get(ev) || 0) + n);
-    if (!timer2) timer2 = setTimeout(() => flushStats(), 3e4);
-  }
-  function flushStats() {
-    clearTimeout(timer2);
-    timer2 = null;
-    if (!queue.size || !CONFIG.apiUrl) return;
-    const events = [...queue].map(([e, n]) => ({ e, n: Math.round(n) })).filter((x) => x.n > 0);
-    queue.clear();
-    if (!events.length) return;
-    try {
-      fetch(CONFIG.apiUrl.replace(/\/+$/, "") + "/api/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ events }), keepalive: true }).catch(() => {
-      });
-    } catch (e) {
-    }
-  }
-  var sent, queue, timer2;
-  var init_stats = __esm({
-    "src/stats.js"() {
-      init_config();
-      sent = [];
-      queue = /* @__PURE__ */ new Map();
-      timer2 = null;
     }
   });
 
@@ -3585,6 +3696,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           return setErr(r.error || "Das hat nicht geklappt.");
         }
         track("konto/neu");
+        once(p, "konto-angelegt");
         app.screen(`<h2>Geschafft!</h2><p>Dein Spielstand ist jetzt online gesichert.</p><p class="shortcode">${esc(r.user.name)}</p><p>Auf einem anderen Ger\xE4t: <b>Mit Konto anmelden</b> w\xE4hlen und diesen Benutzernamen mit deinem Passwort eingeben.</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: done });
       }
     });
@@ -3609,6 +3721,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           return setErr(r.error || "Das hat nicht geklappt.");
         }
         track("konto/anmelden");
+        once(app.profile, "konto-angemeldet");
         app.toast(`Angemeldet als <b>${esc(r.user.name)}</b>.`);
         map(app);
       }
@@ -4288,6 +4401,148 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       LETTERS2 = ["c", "d", "e", "f", "g", "a", "h"];
       METERS = [[2, 4], [3, 4], [4, 4], [6, 8], [2, 2], [3, 8], [5, 4], [9, 8], [12, 8]];
       PICKUPS = [[0, "kein Auftakt"], [0.5, "eine Achtel"], [1, "eine Viertel"], [1.5, "drei Achtel"], [2, "zwei Viertel"], [3, "drei Viertel"]];
+    }
+  });
+
+  // src/anbieter.mjs
+  var ANBIETER;
+  var init_anbieter = __esm({
+    "src/anbieter.mjs"() {
+      ANBIETER = {
+        name: "Dr. Michael Wegler",
+        // vollständiger Name (bei Einzelunternehmen: Vor- und Nachname)
+        strasse: "Sonnenrainweg 19",
+        // Straße und Hausnummer (ladungsfähige Anschrift, kein Postfach)
+        ort: "71088 Holzgerlingen",
+        // PLZ und Ort
+        email: "info.appcreation@gmail.com",
+        // E-Mail-Adresse für Kontakt, Widerruf und Kündigung
+        telefon: "",
+        // freiwillig
+        ust: "Kleinunternehmer gem\xE4\xDF \xA7 19 UStG: Es wird keine Umsatzsteuer ausgewiesen.",
+        // z. B. „Umsatzsteuer-Identifikationsnummer: DE…“ oder „Kleinunternehmer gemäß § 19 UStG, keine Umsatzsteuer ausgewiesen“
+        schlichtung: "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+        // oder anpassen
+      };
+    }
+  });
+
+  // src/feedback.js
+  async function loadOptions() {
+    if (options || !api2()) return options || { wishes: WISHES };
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 3e3);
+      const r = await fetch(api2() + "/api/feedback/options", { signal: ctl.signal });
+      clearTimeout(t);
+      const j = await r.json();
+      options = { wishes: Array.isArray(j.wishes) && j.wishes.length ? j.wishes.map(String).slice(0, 12) : WISHES };
+    } catch (e) {
+      options = { wishes: WISHES };
+    }
+    return options;
+  }
+  function progressMeta(app) {
+    const p = app.profile || {}, lv = Object.values(p.levels || {}).filter((r) => r && r.stars > 0).length, days2 = Object.keys(p.days || {}).filter((k) => p.days[k] > 0).length, d = deviceInfo();
+    const b = (n, cuts) => {
+      for (const c of cuts) if (n <= c) return "\u2264" + c;
+      return ">" + cuts[cuts.length - 1];
+    };
+    return { version: (app.version || "").split(" ")[0], fassung: CONFIG.shop ? "kauf" : "test", geraet: d.dev, browser: d.browser, installiert: d.inst, instrument: isGuitar() ? "gitarre" : "klavier", level: b(lv, [0, 2, 5, 10, 20, 40]), tage: b(days2, [1, 3, 7, 14, 30]), konto: !!p.acct, vollversion: !!app.licensed, eingabe: app.keysOn ? "tasten" : "mikrofon" };
+  }
+  function feedbackDue(p, now = Date.now()) {
+    if (!api2() || !p) return false;
+    const fb = p.fb || {}, days2 = Object.keys(p.days || {}).filter((k) => p.days[k] >= 60).length, lv = Object.values(p.levels || {}).filter((r) => r && r.stars > 0).length;
+    return days2 >= 3 && lv >= 4 && !(fb.given && now - fb.given < 120 * DAY) && !(fb.asked && now - fb.asked < 45 * DAY);
+  }
+  function feedbackBar(p) {
+    if (!feedbackDue(p)) return "";
+    return `<div class="fbbar" role="group" aria-label="Wie gef\xE4llt dir die Notenbr\xFCcke?"><b>Wie gef\xE4llt dir die Notenbr\xFCcke?</b><span class="fbst">${[1, 2, 3, 4, 5].map((i) => `<button class="star-b" data-act="fbstar" data-v="${i}" aria-label="${i} ${i === 1 ? "Stern" : "Sterne"}">\u2605</button>`).join("")}</span><button class="x" data-act="fbno" aria-label="Nicht jetzt">\xD7</button></div>`;
+  }
+  async function feedbackScreen(app, { mode = "feedback", stars: stars2 = 0, back }) {
+    const st = { stars: stars2, wishes: /* @__PURE__ */ new Set(), issues: /* @__PURE__ */ new Set(), text: "" }, prob = mode === "problem", opts = prob ? null : await loadOptions(), where = app.scene && app.scene.level ? app.scene.level.type + "/" + app.scene.level.id : "";
+    track("feedback/geoeffnet/" + mode);
+    const chips = (list, set, act) => list.map((w, i) => `<button class="btn sm seg chip2 ${set.has(w) ? "sel" : ""}" data-act="${act}" data-i="${i}" aria-pressed="${set.has(w)}">${esc2(w)}</button>`).join("");
+    const render = () => {
+      const keep = document.getElementById("fbText");
+      if (keep) st.text = keep.value;
+      app.screen(`<div class="maphead"><div><small class="kicker">${prob ? "Problem melden" : "Deine Meinung"}</small><h2>${prob ? "Was ist passiert?" : "Feedback und W\xFCnsche"}</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
+    ${prob ? `<p class="lead">Tippe an, was nicht klappt. Das hilft, den Fehler zu finden.</p><div class="fbchips" role="group" aria-label="Was ist passiert?">${chips(PROBLEMS, st.issues, "iss")}</div>` : `<h3 class="fbq">Wie gef\xE4llt dir die Notenbr\xFCcke?</h3><div class="fbstars" role="radiogroup" aria-label="Sterne">${[1, 2, 3, 4, 5].map((i) => `<button class="fbs ${i <= st.stars ? "on" : ""}" role="radio" aria-checked="${i === st.stars}" data-act="star" data-v="${i}" aria-label="${i} ${i === 1 ? "Stern" : "Sterne"}">\u2605</button>`).join("")}</div>
+      <h3 class="fbq">Was w\xFCnschst du dir als N\xE4chstes? <small>Tippe alles an, was du gern h\xE4ttest.</small></h3><div class="fbchips" role="group" aria-label="W\xFCnsche">${chips(opts.wishes, st.wishes, "wish")}</div>
+      <h3 class="fbq">Was st\xF6rt dich?</h3><div class="fbchips" role="group" aria-label="Was st\xF6rt">${chips(ISSUES, st.issues, "iss")}</div>`}
+    <label class="fld fbtext">${prob ? "Beschreib kurz, was du gemacht hast und was dann passiert ist." : "M\xF6chtest du noch etwas sagen oder dir etwas w\xFCnschen?"}<textarea id="fbText" maxlength="600" rows="3">${esc2(st.text)}</textarea></label>
+    <p class="muted">Bitte schreib keinen Namen, keine Adresse und keine Telefonnummer hinein. Anonym: Mit dabei sind nur Version, Ger\xE4tetyp, Instrument und wie weit du bist.${ANBIETER.email ? ` Antwort gew\xFCnscht? Schreib an ${esc2(ANBIETER.email)}.` : ""}</p>
+    <div class="row stick"><p class="err fbe" id="fbErr" role="alert"></p><button class="btn go" data-act="send">Abschicken</button></div>`, {
+        back,
+        star: (e) => {
+          st.stars = +e.dataset.v;
+          render();
+        },
+        wish: (e) => {
+          const w = opts.wishes[+e.dataset.i];
+          st.wishes.has(w) ? st.wishes.delete(w) : st.wishes.add(w);
+          render();
+        },
+        iss: (e) => {
+          const w = (prob ? PROBLEMS : ISSUES)[+e.dataset.i];
+          st.issues.has(w) ? st.issues.delete(w) : st.issues.add(w);
+          render();
+        },
+        send: async () => {
+          st.text = document.getElementById("fbText").value.trim();
+          const err = (t) => {
+            document.getElementById("fbErr").textContent = t;
+          };
+          if (!st.stars && !st.wishes.size && !st.issues.size && !st.text) return err(prob ? "Tippe an, was passiert ist, oder schreib es kurz auf." : "Gib Sterne, tippe einen Wunsch an oder schreib etwas.");
+          if (!api2()) return err("Gerade kann nichts verschickt werden.");
+          err("Wird verschickt \u2026");
+          const meta = { ...progressMeta(app), ...prob && where ? { wo: where } : {} };
+          try {
+            const r = await fetch(api2() + "/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: mode, stars: st.stars, wishes: [...st.wishes], issues: [...st.issues], text: st.text, meta }) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) return err(j.error || "Das hat nicht geklappt. Versuch es sp\xE4ter nochmal.");
+          } catch (e) {
+            return err("Keine Verbindung. Versuch es sp\xE4ter nochmal \u2013 dein Text bleibt hier stehen.");
+          }
+          if (app.profile) {
+            app.profile.fb = { ...app.profile.fb || {}, given: Date.now(), asked: Date.now() };
+            app.save();
+          }
+          track("feedback/gesendet/" + mode);
+          app.audio.sfx && app.audio.sfx("star");
+          app.screen(`<div class="petcard"><h2>Danke!</h2><p class="lead">${prob ? "Deine Meldung ist angekommen. So wird die Notenbr\xFCcke f\xFCr alle besser." : "Deine Meinung ist angekommen. Die W\xFCnsche, die am h\xE4ufigsten kommen, werden zuerst gebaut."}</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div></div>`, { ok: back });
+        }
+      }, "wide");
+    };
+    render();
+  }
+  var WISHES, ISSUES, PROBLEMS, DAY, esc2, api2, options, feedbackHandlers;
+  var init_feedback = __esm({
+    "src/feedback.js"() {
+      init_config();
+      init_anbieter();
+      init_stats();
+      init_instrument();
+      WISHES = ["Mehr Lieder", "Mehr Tiere und Eier", "Neue Welten", "Rhythmus \xFCben", "Mit Freunden spielen", "Mehr Vorzeichen", "Andere Instrumente", "Eigene St\xFCcke leichter laden"];
+      ISSUES = ["Zu schwer", "Zu leicht", "Mikrofon h\xF6rt nicht richtig", "Zu viel Text", "Wird langweilig", "Etwas geht kaputt"];
+      PROBLEMS = ["Mikrofon h\xF6rt nicht oder falsch", "Etwas ist abgeschnitten oder verrutscht", "Spiel h\xE4ngt oder st\xFCrzt ab", "Ton oder Musik geht nicht", "Spielstand ist weg", "Konto, Code oder Bezahlen", "Etwas anderes"];
+      DAY = 864e5;
+      esc2 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      api2 = () => (CONFIG.apiUrl || "").replace(/\/+$/, "");
+      options = null;
+      feedbackHandlers = (app, back) => ({
+        fbstar: (e) => {
+          app.profile.fb = { ...app.profile.fb || {}, asked: Date.now() };
+          app.save();
+          track("feedback/leiste-geklickt");
+          feedbackScreen(app, { stars: +e.dataset.v, back });
+        },
+        fbno: () => {
+          app.profile.fb = { ...app.profile.fb || {}, asked: Date.now() };
+          app.save();
+          track("feedback/leiste-weggeklickt");
+          back();
+        }
+      });
     }
   });
 
@@ -6259,7 +6514,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           const cls = classify(tm, midi), heard = noteOfMidi(midi, tg.alt < 0);
           if (cls === "correct") {
             const first = this.tries === 0;
-            p.notes[tg.key] = update(p.notes[tg.key] || newStat(), first, !this.fresh && performance.now() - this.t0 > SLOW_PLAY_MS);
+            p.notes[tg.key] = update(p.notes[tg.key] || newStat(), first, !this.fresh && performance.now() - this.t0 > SLOW_PLAY_MS, tg.key);
             if (first) {
               this.firstTry++;
               this.combo++;
@@ -6389,20 +6644,20 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           }
           this.camX += (this.hero.x - heroSX() - this.camX) * Math.min(1, dt * 6);
         }
-        draw(ctx, tx) {
+        draw(ctx2, tx) {
           const cam = q(this.camX), T = this.theme, line2 = this.line, light = T !== "himmel";
-          drawBackground(ctx, this.bg, this.camX, this.t);
+          drawBackground(ctx2, this.bg, this.camX, this.t);
           const fogX = Math.max(0, this.plats[Math.min(this.idx + 1, this.plats.length - 1)].x + 34 - cam + (this.phase === "done" ? this.doneT * 400 : 0));
           if (fogX < VIEW_W) {
-            ctx.fillStyle = T === "himmel" ? "rgba(214,220,228,0.62)" : "rgba(150,160,180,0.42)";
-            ctx.fillRect(fogX + 6, 0, VIEW_W - fogX, VIEW_H);
-            for (let y = 0; y < VIEW_H; y += 2) ctx.fillRect(fogX + (y >> 1) % 3 * 2, y, 6, 2);
+            ctx2.fillStyle = T === "himmel" ? "rgba(214,220,228,0.62)" : "rgba(150,160,180,0.42)";
+            ctx2.fillRect(fogX + 6, 0, VIEW_W - fogX, VIEW_H);
+            for (let y = 0; y < VIEW_H; y += 2) ctx2.fillRect(fogX + (y >> 1) % 3 * 2, y, 6, 2);
           }
           if (this.boss) {
             const gx = this.plats[this.plats.length - 1].x + 38 - cam;
             if (gx < VIEW_W + 40 && this.phase !== "done") {
               const gy = yOfPos(this.plats[this.plats.length - 1].pos) - 40 + q(Math.sin(this.t * 2) * 2);
-              ctx.drawImage(this.guard, gx, gy, 32, 32);
+              ctx2.drawImage(this.guard, gx, gy, 32, 32);
             }
           }
           const vis = [];
@@ -6411,37 +6666,37 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
             if (sx < 58 || sx > VIEW_W + 40) return;
             const style = pl.built ? "solid" : i === this.idx + 1 ? "dashed" : i === this.idx + 2 ? "ghost" : null;
             if (!style) return;
-            drawLedgers(ctx, sx - 27, 54, ledgerPositions(pl.pos, this.clef), line2);
-            drawPlatform(ctx, sx - PW / 2, yOfPos(pl.pos), PW, style, T);
+            drawLedgers(ctx2, sx - 27, 54, ledgerPositions(pl.pos, this.clef), line2);
+            drawPlatform(ctx2, sx - PW / 2, yOfPos(pl.pos), PW, style, T);
             vis.push([pl, i, sx, style]);
           });
-          drawStaff(ctx, line2, 4, VIEW_W - 4, this.clef);
+          drawStaff(ctx2, line2, 4, VIEW_W - 4, this.clef);
           if (this.phase !== "done") for (let k = this.boss ? 3 : 2; k >= 1; k--) {
             const pl = this.plats[this.idx + k];
             if (!pl) continue;
             const nx = pl.x - 42 - cam, ny = yOfPos(pl.pos);
             if (nx > VIEW_W + 10) continue;
-            drawLedgers(ctx, nx - 9, 19, ledgerPositions(pl.pos, this.clef), line2);
+            drawLedgers(ctx2, nx - 9, 19, ledgerPositions(pl.pos, this.clef), line2);
             if (k === 1) {
-              if (this.phase === "listen") drawGlow(ctx, nx, ny, 0.65 + 0.3 * Math.sin(this.t * 5));
-              drawNote(ctx, nx, ny, { style: "gold", halo: "#FFF1D6", up: stemUp(pl.pos, this.clef), alt: pl.note.alt, line: C.K });
+              if (this.phase === "listen") drawGlow(ctx2, nx, ny, 0.65 + 0.3 * Math.sin(this.t * 5));
+              drawNote(ctx2, nx, ny, { style: "gold", halo: "#FFF1D6", up: stemUp(pl.pos, this.clef), alt: pl.note.alt, line: C.K });
             } else {
-              ctx.globalAlpha = 0.4;
-              drawNote(ctx, nx, ny, { style: "ink", up: stemUp(pl.pos, this.clef), alt: pl.note.alt, line: line2 });
-              ctx.globalAlpha = 1;
+              ctx2.globalAlpha = 0.4;
+              drawNote(ctx2, nx, ny, { style: "ink", up: stemUp(pl.pos, this.clef), alt: pl.note.alt, line: line2 });
+              ctx2.globalAlpha = 1;
             }
           }
           if (this.ghost && this.ghost.pos >= -6 && this.ghost.pos <= 14) {
             const pl = this.plats[this.idx + 1], nx = pl.x - 42 - cam + 16, a = Math.max(0, 1 - this.ghost.t / 2.2);
-            ctx.globalAlpha = a;
-            drawLedgers(ctx, nx - 9, 19, ledgerPositions(this.ghost.pos, this.clef), C.RED);
-            drawNote(ctx, nx, yOfPos(this.ghost.pos), { style: "ghost", stem: false, alt: this.ghost.note.alt, line: C.RED });
-            ctx.globalAlpha = 1;
+            ctx2.globalAlpha = a;
+            drawLedgers(ctx2, nx - 9, 19, ledgerPositions(this.ghost.pos, this.clef), C.RED);
+            drawNote(ctx2, nx, yOfPos(this.ghost.pos), { style: "ghost", stem: false, alt: this.ghost.note.alt, line: C.RED });
+            ctx2.globalAlpha = 1;
             tx.globalAlpha = a;
             noteLabel(tx, this.ghost.note, nx + 14, yOfPos(this.ghost.pos), { size: 20, color: "#FFFFFF", stroke: C.RED });
             tx.globalAlpha = 1;
           }
-          drawClef(ctx, this.clef, 6, line2);
+          drawClef(ctx2, this.clef, 6, line2);
           const H = this.app.heroFrames;
           let f;
           const nxt = this.plats[this.idx + 1], above = nxt && nxt.pos > this.plats[this.idx].pos;
@@ -6455,9 +6710,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           else f = Math.floor(this.t * 1.6) % 2 ? H.idle1 : H.idle0;
           const bob = this.phase === "done" ? Math.abs(Math.sin(this.doneT * 9)) * 5 : 0, shake = this.oopsT > 0 ? Math.round(Math.sin(this.oopsT * 50) * 1.5) : 0;
           const sq = this.landT > 0 && this.phase !== "done" ? this.landT / 0.28 : 0, w = q(18 * (1 + 0.22 * sq)), h = q(24 * (1 - 0.22 * sq));
-          this.app.drawBuddy(ctx, this, this.hero.x - cam - 20, this.hero.y - 34, this.t, this.phase === "done" ? Math.abs(Math.sin(this.doneT * 9 + 1)) * 7 : this.landT > 0 ? Math.sin(this.landT / 0.28 * Math.PI) * 6 : 0);
-          ctx.drawImage(f, q(this.hero.x - cam - w / 2) + shake, q(this.hero.y - 4 - 23 - bob + (24 - h)), w, h);
-          this.parts.draw(ctx, cam);
+          this.app.drawBuddy(ctx2, this, this.hero.x - cam - 20, this.hero.y - 34, this.t, this.phase === "done" ? Math.abs(Math.sin(this.doneT * 9 + 1)) * 7 : this.landT > 0 ? Math.sin(this.landT / 0.28 * Math.PI) * 6 : 0);
+          ctx2.drawImage(f, q(this.hero.x - cam - w / 2) + shake, q(this.hero.y - 4 - 23 - bob + (24 - h)), w, h);
+          this.parts.draw(ctx2, cam);
           for (const [pl, i, sx, style] of vis) {
             const y = yOfPos(pl.pos) + 2.2;
             if (style === "solid") {
@@ -6670,7 +6925,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           return;
         }
         const p = newProfile(name, hero, mode);
+        p.created = Date.now();
         if (instr !== "klavier") p.instr = instr;
+        once(p, "1-profil-angelegt");
+        track("kontext/neues-profil/" + instr);
         app.state.profiles.push(p);
         app.state.current = p.id;
         app._pn = "";
@@ -6730,7 +6988,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   }
   function askLevel(app) {
     app.screen(`<h2>Kennst du schon Noten?</h2><p>Wer schon Noten lesen kann, muss nicht ganz vorne anfangen. Ein kurzer Test findet den passenden Einstieg: erst Noten benennen, dann ${INSTR.at} spielen. ${INSTR.has}</p>
-    <div class="row"><button class="btn opt" data-act="new"><b>Ich fange neu an</b><small>Los geht es mit den ersten zwei T\xF6nen</small></button><button class="btn opt go" data-act="test"><b>Ich kann schon etwas</b><small>Kurzer Test f\xFCr den richtigen Einstieg</small></button></div>`, { new: () => map(app), test: () => startPlacement(app, () => map(app)) });
+    <div class="row"><button class="btn opt" data-act="new"><b>Ich fange neu an</b><small>Los geht es mit den ersten zwei T\xF6nen</small></button><button class="btn opt go" data-act="test"><b>Ich kann schon etwas</b><small>Kurzer Test f\xFCr den richtigen Einstieg</small></button></div>`, { new: () => {
+      once(app.profile, "2-einstieg-gewaehlt");
+      track("einstieg/von-vorne");
+      map(app);
+    }, test: () => {
+      once(app.profile, "2-einstieg-gewaehlt");
+      track("einstieg/test");
+      startPlacement(app, () => map(app));
+    } });
   }
   async function startPlacement(app, then) {
     app.audio.ensure();
@@ -6908,7 +7174,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     }).join("")}</div>`;
     app.screen(`<div class="maphead"><button class="chip" data-act="prof" aria-label="Profil wechseln"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}" data-size="36"></span><b>${esc(p.name)}</b></button>
     <div class="row tight"><span class="pill goal ${today >= goal ? "ok" : ""}" role="img" aria-label="Tagesziel: ${today} von ${goal} Minuten">Heute ge\xFCbt: ${Math.min(today, goal)} von ${goal} Minuten<i style="width:${Math.min(100, 100 * today / goal)}%"></i></span><span class="pill">${totalStars(p)} Sterne</span>${kr.any ? `<span class="pill kr">${kr.gold} von ${kr.total} Gold-Kronen</span>` : ""}</div></div>
-    <div class="bars">${dailyBar(p)}${endlessBar(p)}${songBar(p)}</div>
+    ${feedbackBar(p)}<div class="bars">${dailyBar(p)}${endlessBar(p)}${songBar(p)}</div>
     <h3 class="mapq">W\xE4hle eine Welt und dann ein Level:</h3>
     <div class="tabs" role="tablist">${WORLDS.map((w, i) => {
       const open = worldUnlocked(p, i);
@@ -6931,7 +7197,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       set: () => settings(app),
       book: () => storyBook(app, null, () => map(app, world)),
       world: (e) => map(app, +e.dataset.w),
-      lvl: (e) => levelCard(app, findLevel(e.dataset.id))
+      lvl: (e) => levelCard(app, findLevel(e.dataset.id)),
+      ...feedbackHandlers(app, () => map(app, world))
     }, "wide");
   }
   function levelCard(app, level) {
@@ -6948,6 +7215,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       back: () => level.endless ? endlessCard(app) : map(app),
       book: () => storyBook(app, level, () => levelCard(app, level)),
       keys: () => {
+        track("mikro/ohne-mikrofon-gestartet");
         app.keysSession = true;
         app.runLevel(level);
       },
@@ -6970,6 +7238,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     app.audio.setA4(440);
     app.audio.probe(true);
     const finish = (skip) => {
+      track(skip ? "mikro/einstimmen-uebersprungen" : "mikro/eingestimmt");
       app.calib = null;
       app.audio.probe(false);
       if (!skip) {
@@ -7098,7 +7367,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   }
   function pause(app) {
     app.paused = true;
-    app.screen(`<h2>Pause</h2><div class="col"><button class="btn go" data-act="go">Weiterspielen</button><button class="btn" data-act="snd">${app.audio.muted ? "Ton einschalten" : "Ton ausschalten"}</button><button class="btn" data-act="again">${app.scene.level && app.scene.level.type === "train" ? "Runde neu starten" : "Level neu starten"}</button><button class="btn" data-act="map">Zur Karte</button></div>`, {
+    app.screen(`<h2>Pause</h2><div class="col"><button class="btn go" data-act="go">Weiterspielen</button><button class="btn" data-act="snd">${app.audio.muted ? "Ton einschalten" : "Ton ausschalten"}</button><button class="btn" data-act="again">${app.scene.level && app.scene.level.type === "train" ? "Runde neu starten" : "Level neu starten"}</button><button class="btn" data-act="map">Zur Karte</button><button class="tlink dark" data-act="problem">Etwas stimmt nicht? Problem melden</button></div>`, {
       go: () => {
         app.paused = false;
         app.closeScreen();
@@ -7108,14 +7377,22 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         pause(app);
       },
       again: () => {
+        const l = app.scene.level;
+        if (l) track("neustart/" + l.id);
         app.paused = false;
-        app.runLevel(app.scene.level);
+        app.runLevel(l);
       },
       map: () => {
+        const l = app.scene.level;
+        if (l) {
+          track("abbruch/" + l.id);
+          track("abbruchzeit/" + l.id, Math.min(600, Math.round((performance.now() - (app.lvT0 || performance.now())) / 1e3)));
+        }
         app.paused = false;
         app.flush();
         map(app);
-      }
+      },
+      problem: () => feedbackScreen(app, { mode: "problem", back: () => pause(app) })
     });
   }
   function staffCanvas(n, clef) {
@@ -7219,6 +7496,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
     <div class="card"><h3>Mikrofon</h3><p>Mikrofon: <b>${mic}</b></p><p>Kammerton: <b>${Math.round(p.a4 * 10) / 10} Hz</b></p><button class="btn sm" data-act="cal">Mikrofon testen und ${INSTR.name} einstimmen</button> <button class="btn sm" data-act="lvl">Nur Pegel anpassen</button><p class="muted">Pegel: ${(app.state.micGain || 1) > 1.2 ? `${String(app.state.micGain).replace(".", ",")}-fach verst\xE4rkt` : "normal"} (gilt f\xFCr dieses Ger\xE4t)</p><h3>Einstieg</h3><button class="btn sm" data-act="place">Einstufung machen</button> <button class="btn sm" data-act="info">Info und Datenschutz</button></div>
     ${accountsOn() ? `<div class="card"><h3>Konto</h3>${p.acct ? `<p>Angemeldet als <b>${esc(p.acct.name)}</b>.</p><p class="muted">${p.acct.expired ? "Bitte neu anmelden." : p.acct.err ? "Noch nicht gesichert \u2013 das Spiel versucht es sp\xE4ter nochmal." : `Online gesichert ${ago(p.acct.at)}.`}</p>` : "<p>Sichere deinen Spielstand online und spiele auf jedem Ger\xE4t weiter.</p>"}<button class="btn sm ${p.acct ? "" : "go"}" data-act="acc">${p.acct ? "Konto verwalten" : "Konto anlegen oder anmelden"}</button></div>` : ""}
+    ${CONFIG.apiUrl ? `<div class="card"><h3>Feedback und W\xFCnsche</h3><p>Was gef\xE4llt dir, was fehlt dir? Deine W\xFCnsche entscheiden mit, was als N\xE4chstes gebaut wird.</p><button class="btn sm go" data-act="fb">Feedback geben</button> <button class="btn sm" data-act="fbprob">Problem melden</button></div>` : ""}
     <div class="card"><h3>Spielstand mitnehmen</h3><p>Dein Kurzcode zum Aufschreiben:</p><p class="shortcode" aria-label="Kurzcode">${exportShort(p, worldIds(), LEVEL_SET)}</p><p class="muted">Der Kurzcode merkt sich, wie weit du bist. Alles (Name, Sterne, \xDCbungspass) steckt im QR-Code.</p><button class="btn sm" data-act="exp">QR-Code und Link</button> <button class="btn sm" data-act="imp">Code eingeben</button></div>
     ${standalone() ? "" : `<div class="card" id="instCard"><h3>Als App aufs Ger\xE4t</h3>${window.__install ? '<p>Lege die Notenbr\xFCcke wie eine App auf deinen Startbildschirm \u2013 mit eigenem Symbol und im Vollbild.</p><button class="btn sm go" data-act="inst">Jetzt installieren</button>' : `<p>${isApple() ? "<b>iPad und iPhone:</b> In Safari auf <b>Teilen</b> tippen (K\xE4stchen mit Pfeil) und dann <b>\u201EZum Home-Bildschirm\u201C</b> w\xE4hlen." : "<b>Android und Computer:</b> Im Browser-Men\xFC <b>\u201EApp installieren\u201C</b> oder <b>\u201EZum Startbildschirm hinzuf\xFCgen\u201C</b> w\xE4hlen."}</p>`}<p class="muted">Auf iPad und iPhone beginnt die App mit leerem Spielstand. Nimm deinen Stand vorher mit dem Kurzcode oder dem QR-Code mit.</p></div>`}
     <div class="card"><h3>F\xFCr Lehrkr\xE4fte</h3>${tg("unlock", p.unlockAll, "Alle Level freischalten", "Zum gezielten \xDCben einzelner Noten")}<button class="btn sm ${app._del ? "danger" : ""}" data-act="del">${app._del ? "Wirklich l\xF6schen? Nochmal tippen" : "Dieses Profil l\xF6schen"}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString("de-DE")}` : "Freigeschaltet" : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? "" : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}${CONFIG.payments ? `<p><a href="../kuendigen/" target="_blank" rel="noopener">Abo k\xFCndigen</a></p>` : ""}` : ""}</div></div><p class="note" role="status">${msg}</p>`, {
@@ -7233,6 +7511,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         }
         settings(app);
       },
+      fb: () => feedbackScreen(app, { back: () => settings(app) }),
+      fbprob: () => feedbackScreen(app, { mode: "problem", back: () => settings(app) }),
       back: () => {
         app._del = false;
         map(app);
@@ -7372,17 +7652,24 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   }
   function paywall(app, level, msg = "") {
     track("kaufseite");
+    once(app.profile, "7-kaufseite-gesehen");
     const p = app.profile, a = p && p.acct, buy = (on, label2, act) => on ? `<button class="btn go" data-act="${act}">${label2}</button>` : `<button class="btn" disabled>${label2}</button>`;
     const open = CONFIG.payments, back = () => paywall(app, level);
     const pay = async (plan) => {
       const err = (t) => {
         document.getElementById("kerr").textContent = t;
       };
+      once(p, "8-kaufknopf-gedrueckt");
+      track("kaufknopf/" + (a ? "mit-konto" : "ohne-konto"));
+      app.flush && app.save();
       if (!a) return accountScreen(app, back);
       err("Einen Moment \u2026");
       const r = await checkout(app, p, plan);
       if (!r.ok || !r.url) return err(r.error || "Das hat nicht geklappt.");
       track("kaufklick-" + (plan === "year" ? "jahr" : "monat"));
+      once(p, "8b-zur-bezahlseite");
+      app.save();
+      flushStats();
       location.href = r.url;
     };
     app.screen(`<small class="kicker">F\xFCr Eltern und Lehrkr\xE4fte</small><h2>Weiterspielen mit der Vollversion</h2><p class="lead">${CONFIG.freeCount} Level hast du gespielt, egal auf welcher Stufe du eingestiegen bist. Die Vollversion \xF6ffnet alle vier Welten mit ${LEVELS.length} Leveln, Bassschl\xFCssel, Vorzeichen, Training und die Tagesaufgabe.</p>
@@ -7410,6 +7697,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           const r = await redeem(app, p, v);
           if (!r.ok) return err(r.error || "Das hat nicht geklappt.");
           track("freigeschaltet-code");
+          once(p, "code-eingeloest");
           notice(app, "Vollversion freigeschaltet", `Dein Zugang gilt bis zum ${new Date(r.until).toLocaleDateString("de-DE")}. Viel Spa\xDF!`);
         } catch (e) {
           err(e.message);
@@ -7443,7 +7731,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <p><b>Spielst\xE4nde ohne Konto:</b> Name, Fortschritt und \xDCbungszeiten liegen nur im Browser dieses Ger\xE4ts. Sie verlassen das Ger\xE4t nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
     <p><b>Eigene St\xFCcke:</b> Eine Noten-Datei, die du l\xE4dst, wird nur auf diesem Ger\xE4t gelesen und nirgendwohin geschickt. Die Noten des St\xFCcks geh\xF6ren danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des St\xFCcks.</p>
     ${CONFIG.apiUrl ? `<p><b>Mit Konto (freiwillig):</b> Gespeichert werden Benutzername, Passwort (nur verschl\xFCsselt, als nicht umkehrbarer Hash), auf Wunsch eine E-Mail-Adresse sowie der Spielstand (Fortschritt, \xDCbungszeiten, Einstellungen). Die Daten liegen in einer Datenbank beim Dienst Cloudflare und sind nur f\xFCr die Lehrkraft einsehbar, die das Spiel betreibt. Sie werden nicht weitergegeben. Das Konto kann jederzeit \xFCber die Lehrkraft gel\xF6scht werden. Es werden keine Cookies verwendet.</p>
-    <p><b>Z\xE4hlung:</b> Anonym wird gez\xE4hlt, welche Teile des Spiels wie oft und wie lange gespielt werden \u2013 ohne Namen, ohne Cookies, ohne Ger\xE4te-Kennung \u2013, damit das Spiel verbessert werden kann.</p>` : "<p><b>Z\xE4hlung:</b> Derzeit wird nichts gez\xE4hlt und nichts an Dritte gesendet.</p>"}
+    <p><b>Z\xE4hlung:</b> Anonym wird gez\xE4hlt, was wie oft und wie lange gespielt wird, wo es hakt (zum Beispiel oft falsche Noten oder Probleme mit dem Mikrofon) und mit welchem Ger\xE4tetyp und Browser \u2013 ohne Namen, ohne Cookies, ohne Ger\xE4te-Kennung. Auf dem Server landen nur Tagessummen. St\xFCrzt das Spiel ab, wird die technische Fehlermeldung mit Version und Ger\xE4tetyp gemeldet.</p><p><b>Feedback (freiwillig):</b> Sterne, W\xFCnsche und dein Text kommen ohne Name und Konto an, zusammen mit Version, Ger\xE4tetyp, Instrument und grob, wie weit du im Spiel bist.</p>` : "<p><b>Z\xE4hlung:</b> Derzeit wird nichts gez\xE4hlt und nichts an Dritte gesendet.</p>"}
     <p><b>Bereitstellung:</b> Die Seite wird \xFCber GitHub Pages ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse.</p>
     <h3>Verantwortlich</h3><p>Die Angaben zum Anbieter werden vor der allgemeinen Ver\xF6ffentlichung erg\xE4nzt. Fragen bitte an die Lehrkraft, von der du den Link bekommen hast.</p>
     <h3>Quellen</h3><p>Schriften: Atkinson Hyperlegible und Press Start 2P (SIL Open Font License). Notenschl\xFCssel aus Noto Music (SIL Open Font License). QR-Code: qrcode-generator (MIT-Lizenz). Musik und Grafik entstanden eigens f\xFCr dieses Spiel. Die Melodien in den Leveln sind \xFCberlieferte Lieder sowie Werke von Beethoven.</p></div>`, { back }, "wide");
@@ -7462,6 +7750,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       init_trainui();
       init_accountui();
       init_pieceui();
+      init_feedback();
       init_account();
       init_training();
       init_instrument();
@@ -7497,7 +7786,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       };
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.18 \xB7 02.12.2026";
+      VERSION = "2.19 \xB7 04.12.2026";
     }
   });
 
@@ -7737,7 +8026,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           this.hits++;
           this.parts.burst(best.x, yOfPos(best.pos), [C.YE, C.W, C.GL], 10);
           app.panel.flash(midi, "good");
-          p.notes[best.key] = update(p.notes[best.key] || newStat(), true);
+          p.notes[best.key] = update(p.notes[best.key] || newStat(), true, false, best.key);
         } else {
           this.wrong++;
           app.panel.flash(midi, "bad");
@@ -7752,7 +8041,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       if (cls === "correct") {
         const first = this.tries === 0;
         if (first) this.first++;
-        p.notes[it.key] = update(p.notes[it.key] || newStat(), first);
+        p.notes[it.key] = update(p.notes[it.key] || newStat(), first, false, it.key);
         it.st = "ok";
         this.parts.burst(it.x, yOfPos(it.pos), [C.YE, C.W, C.GL], 12);
         app.panel.say(app.listening ? "Ich h\xF6re \u2026" : INSTR.pad, `<b>${nameHtml(it.n)}</b> \u2013 richtig!`, "ok");
@@ -7843,7 +8132,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         for (const it of this.items) {
           if (it.st === "todo" && te > it.t0 + Math.max(it.beats, 0.75) + 0.1) {
             it.st = "miss";
-            app.profile.notes[it.key] = update(app.profile.notes[it.key] || newStat(), false);
+            app.profile.notes[it.key] = update(app.profile.notes[it.key] || newStat(), false, false, it.key);
           }
           if (it.st !== "todo" && !it.rest) k++;
         }
@@ -7856,37 +8145,37 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       this.camX = this.xAt(this.beat) - this.playX;
       if (this.beat >= song2.beats + (this.mode === "tempo" ? 1.2 : 0.6)) this.done = true;
     }
-    draw(ctx, tx) {
+    draw(ctx2, tx) {
       const line2 = this.line, cam = Math.round(this.camX), { song: song2 } = this, top = yOfPos(8), bot = yOfPos(0);
-      drawBackground(ctx, this.bg, this.t * 3 + cam * 0.3, this.t);
-      drawStaff(ctx, line2, 4, VIEW_W - 4, this.clef);
-      ctx.fillStyle = line2;
+      drawBackground(ctx2, this.bg, this.t * 3 + cam * 0.3, this.t);
+      drawStaff(ctx2, line2, 4, VIEW_W - 4, this.clef);
+      ctx2.fillStyle = line2;
       for (const bx of this.bars) {
         const sx = bx - cam;
-        if (sx > HIDE - 6 && sx < VIEW_W - 3) ctx.fillRect(sx, top, 1, bot - top + 1);
+        if (sx > HIDE - 6 && sx < VIEW_W - 3) ctx2.fillRect(sx, top, 1, bot - top + 1);
       }
       {
         const ex = this.bars[this.bars.length - 1] - cam;
-        if (ex > HIDE - 6 && ex < VIEW_W - 6) ctx.fillRect(ex + 3, top, 2, bot - top + 1);
+        if (ex > HIDE - 6 && ex < VIEW_W - 6) ctx2.fillRect(ex + 3, top, 2, bot - top + 1);
       }
       if (this.mode !== "step") {
         const px2 = this.playX;
-        ctx.fillStyle = C.RED;
-        for (let y = yOfPos(11); y < yOfPos(-3); y += 4) ctx.fillRect(px2, y, 1, 2);
+        ctx2.fillStyle = C.RED;
+        for (let y = yOfPos(11); y < yOfPos(-3); y += 4) ctx2.fillRect(px2, y, 1, 2);
       }
       this.items.forEach((it, k) => {
         const sx = it.x - cam;
         if (sx < HIDE || sx > VIEW_W + 12) return;
-        if (it.rest) return drawRest(ctx, sx, it.beats, line2);
+        if (it.rest) return drawRest(ctx2, sx, it.beats, line2);
         const y = yOfPos(it.pos), cur = this.mode === "step" ? k === this.i && !this.done : it.st === "todo" && Math.abs(this.beat - it.t0) < 0.5 && this.beat >= it.t0 - 0.5;
         const x = sx + (cur && this.shake > 0 ? Math.round(Math.sin(this.shake * 60) * 1.5) : 0), up = stemUp(it.pos, this.clef), col = it.st === "miss" ? C.RED : line2;
-        drawLedgers(ctx, x - 9, 19, ledgerPositions(it.pos, this.clef), line2);
-        if (cur) drawGlow(ctx, x, y, 0.6 + 0.3 * Math.sin(this.t * 6));
-        drawNote(ctx, x, y, { style: cur ? this.shake > 0 ? "ghost" : "gold" : it.st === "ok" ? "ok" : it.st === "miss" ? "ghost" : "ink", halo: cur ? "#FFF1D6" : null, up, alt: it.n.alt, line: cur && this.shake > 0 ? C.RED : cur ? C.K : col, beats: it.beats, stemLen: 19 });
+        drawLedgers(ctx2, x - 9, 19, ledgerPositions(it.pos, this.clef), line2);
+        if (cur) drawGlow(ctx2, x, y, 0.6 + 0.3 * Math.sin(this.t * 6));
+        drawNote(ctx2, x, y, { style: cur ? this.shake > 0 ? "ghost" : "gold" : it.st === "ok" ? "ok" : it.st === "miss" ? "ghost" : "ink", halo: cur ? "#FFF1D6" : null, up, alt: it.n.alt, line: cur && this.shake > 0 ? C.RED : cur ? C.K : col, beats: it.beats, stemLen: 19 });
       });
-      drawClef(ctx, this.clef, 6, line2);
-      this.app.drawBuddy(ctx, this, 20, 36, this.t, 0);
-      this.parts.draw(ctx, cam);
+      drawClef(ctx2, this.clef, 6, line2);
+      this.app.drawBuddy(ctx2, this, 20, 36, this.t, 0);
+      this.parts.draw(ctx2, cam);
       label(tx, String(song2.num || song2.meter), 40, yOfPos(6), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
       label(tx, String(song2.den || 4), 40, yOfPos(2), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
       if (this.mode !== "step" && this.beat < 0) {
@@ -8217,7 +8506,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       if (!a || this.freeze > 0 || this.left <= 0) return;
       this.started = true;
       if (letterName(a.n) === l) {
-        p.notes[a.n.key] = update(p.notes[a.n.key] || newStat(), !a.tried);
+        p.notes[a.n.key] = update(p.notes[a.n.key] || newStat(), !a.tried, false, a.n.key);
         this.correct++;
         this.combo = a.tried ? 0 : this.combo + 1;
         this.score += 10 + Math.min(10, this.combo);
@@ -8293,31 +8582,31 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         this.missed++;
         if (this.endless) this.lives--;
         this.speed = Math.max(16, this.speed * 0.82);
-        app.profile.notes[a.n.key] = update(app.profile.notes[a.n.key] || newStat(), false);
+        app.profile.notes[a.n.key] = update(app.profile.notes[a.n.key] || newStat(), false, false, a.n.key);
         app.audio.sfx("miss");
         app.bubble(`Das war <b>${nameHtml(a.n)}</b>.`, 1.3);
         this.hudUpdate();
         this.checkOver();
       }
     }
-    draw(ctx, tx) {
+    draw(ctx2, tx) {
       const line2 = this.line;
-      drawBackground(ctx, this.bg, this.t * 6, this.t);
-      drawStaff(ctx, line2, 4, VIEW_W - 4, this.clef);
-      ctx.fillStyle = C.RED;
-      for (let y = yOfPos(11); y < yOfPos(-3); y += 4) ctx.fillRect(GATE - 9, y, 1, 2);
+      drawBackground(ctx2, this.bg, this.t * 6, this.t);
+      drawStaff(ctx2, line2, 4, VIEW_W - 4, this.clef);
+      ctx2.fillStyle = C.RED;
+      for (let y = yOfPos(11); y < yOfPos(-3); y += 4) ctx2.fillRect(GATE - 9, y, 1, 2);
       this.notes.forEach((n, i) => {
         if (n.x > VIEW_W + 12) return;
         const y = yOfPos(n.pos);
-        drawLedgers(ctx, q(n.x) - 9, 19, ledgerPositions(n.pos, this.clef), line2);
+        drawLedgers(ctx2, q(n.x) - 9, 19, ledgerPositions(n.pos, this.clef), line2);
         if (i === 0) {
-          drawGlow(ctx, q(n.x), y, 0.6 + 0.3 * Math.sin(this.t * 6));
-          drawNote(ctx, q(n.x), y, { halo: "#FFF1D6", style: n.missed ? "ghost" : "gold", up: stemUp(n.pos, this.clef), alt: n.n.alt, line: n.missed ? C.RED : C.K });
-        } else drawNote(ctx, q(n.x), y, { style: "ink", up: stemUp(n.pos, this.clef), alt: n.n.alt, line: line2 });
+          drawGlow(ctx2, q(n.x), y, 0.6 + 0.3 * Math.sin(this.t * 6));
+          drawNote(ctx2, q(n.x), y, { halo: "#FFF1D6", style: n.missed ? "ghost" : "gold", up: stemUp(n.pos, this.clef), alt: n.n.alt, line: n.missed ? C.RED : C.K });
+        } else drawNote(ctx2, q(n.x), y, { style: "ink", up: stemUp(n.pos, this.clef), alt: n.n.alt, line: line2 });
       });
-      drawClef(ctx, this.clef, 6, line2);
-      this.app.drawBuddy(ctx, this, 18, 38, this.t, this.freeze > 0 ? 0 : Math.abs(Math.sin(this.t * 4)) * 2);
-      this.parts.draw(ctx);
+      drawClef(ctx2, this.clef, 6, line2);
+      this.app.drawBuddy(ctx2, this, 18, 38, this.t, this.freeze > 0 ? 0 : Math.abs(Math.sin(this.t * 4)) * 2);
+      this.parts.draw(ctx2);
       label(tx, "Tor", GATE - 9, yOfPos(12.6), { size: 18, color: "#FFFFFF", stroke: C.RED });
     }
   };
@@ -8413,7 +8702,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       app.audio.playNote(midiOf(cand));
       const ok = tk.word ? LETTERS[letterIdx(cand)] === tk.word[this.slot].toLowerCase() && !cand.alt : cand.step === tk.notes[0].step && cand.alt === tk.notes[0].alt;
       if (ok) {
-        p.notes[cand.key] = update(p.notes[cand.key] || newStat(), this.tries === 0, performance.now() - this.t0 > SLOW_WRITE_MS);
+        p.notes[cand.key] = update(p.notes[cand.key] || newStat(), this.tries === 0, performance.now() - this.t0 > SLOW_WRITE_MS, cand.key);
         if (this.app.levelNoteKeys(this.level).includes(cand.key) && !p.creatures.includes(cand.key)) {
           p.creatures.push(cand.key);
           this.freed.push(cand);
@@ -8446,7 +8735,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         if (!tk.word) {
           const ck = `${tk.notes[0].key}>${cand.key}`;
           p.conf[ck] = (p.conf[ck] || 0) + 1;
-          p.notes[tk.notes[0].key] = update(p.notes[tk.notes[0].key] || newStat(), false);
+          p.notes[tk.notes[0].key] = update(p.notes[tk.notes[0].key] || newStat(), false, false, tk.notes[0].key);
         }
         if (!this.over) app.bubble(`Das ist <b>${nameHtml(cand)}</b> (${describePos(this.pos, this.clef)}). Gesucht ist <b>${tk.word ? want : nameHtml(tk.notes[0])}</b>.`, 0);
       }
@@ -8482,34 +8771,34 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         }
       }
     }
-    draw(ctx, tx) {
+    draw(ctx2, tx) {
       const line2 = this.line, tk = this.tasks[Math.min(this.ti, this.tasks.length - 1)];
-      drawBackground(ctx, this.bg, this.t * 3, this.t);
-      drawStaff(ctx, line2, 4, VIEW_W - 4, this.clef);
-      drawClef(ctx, this.clef, 6, line2);
+      drawBackground(ctx2, this.bg, this.t * 3, this.t);
+      drawStaff(ctx2, line2, 4, VIEW_W - 4, this.clef);
+      drawClef(ctx2, this.clef, 6, line2);
       const dark = this.theme === "himmel" ? C.K : C.CREAM;
       for (let i = 0; i < this.n; i++) {
         const x = Math.round(this.xs[i]);
         if (i < this.placed.length) {
           const n = this.placed[i], pos = staffPos(n, this.clef);
-          drawLedgers(ctx, x - 9, 19, ledgerPositions(pos, this.clef), line2);
-          drawNote(ctx, x, yOfPos(pos), { style: "ok", up: stemUp(pos, this.clef), alt: n.alt, line: C.K });
+          drawLedgers(ctx2, x - 9, 19, ledgerPositions(pos, this.clef), line2);
+          drawNote(ctx2, x, yOfPos(pos), { style: "ok", up: stemUp(pos, this.clef), alt: n.alt, line: C.K });
         } else if (i === this.slot && !this.locked) {
           const sx = x + (this.wrongT > 0 ? Math.round(Math.sin(this.wrongT * 50) * 2) : 0), y = yOfPos(this.pos);
-          drawLedgers(ctx, x - 9, 19, ledgerPositions(this.pos, this.clef), line2);
-          drawGlow(ctx, sx, y, 0.55 + 0.25 * Math.sin(this.t * 5));
-          drawNote(ctx, sx, y, { style: "gold", halo: "#FFF1D6", up: stemUp(this.pos, this.clef), alt: this.alt, line: C.K });
+          drawLedgers(ctx2, x - 9, 19, ledgerPositions(this.pos, this.clef), line2);
+          drawGlow(ctx2, sx, y, 0.55 + 0.25 * Math.sin(this.t * 5));
+          drawNote(ctx2, sx, y, { style: "gold", halo: "#FFF1D6", up: stemUp(this.pos, this.clef), alt: this.alt, line: C.K });
           if (this.tries >= 2 && !tk.word && !this.endless) {
             const tp = staffPos(tk.notes[0], this.clef);
-            ctx.globalAlpha = 0.45;
-            drawNote(ctx, x, yOfPos(tp), { style: "ghost", stem: false, line: C.G2 });
-            ctx.globalAlpha = 1;
+            ctx2.globalAlpha = 0.45;
+            drawNote(ctx2, x, yOfPos(tp), { style: "ghost", stem: false, line: C.G2 });
+            ctx2.globalAlpha = 1;
           }
         }
         if (tk.word) label(tx, tk.word[i], x, 126, { size: 30, color: i < this.placed.length ? "#B4EB6B" : "#FFFFFF", stroke: C.K });
       }
-      this.app.drawBuddy(ctx, this, 18, 38, this.t, Math.abs(Math.sin(this.t * 4)) * 2);
-      this.parts.draw(ctx);
+      this.app.drawBuddy(ctx2, this, 18, 38, this.t, Math.abs(Math.sin(this.t * 4)) * 2);
+      this.parts.draw(ctx2);
     }
   };
 
@@ -8614,7 +8903,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         this.first++;
         this.tried++;
       }
-      p.notes[c.key] = update(p.notes[c.key] || newStat(), !this.curTried, ms > SLOW_MS[cfg.input]);
+      p.notes[c.key] = update(p.notes[c.key] || newStat(), !this.curTried, ms > SLOW_MS[cfg.input], c.key);
       this.times.push({ key: c.key, clef: c.clef, ms });
       if (cfg.input === "play" && hasCreature(c.key) && !p.creatures.includes(c.key)) {
         p.creatures.push(c.key);
@@ -8697,13 +8986,13 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         if (this.elapsed >= TRAIN_SECS) this.finish();
       } else if (el) el.textContent = Math.floor(this.elapsed);
     }
-    draw(ctx, tx) {
+    draw(ctx2, tx) {
       place();
       const line2 = this.line, c = this.cur;
-      drawBackground(ctx, this.bg, this.t * 4, this.t);
-      drawStaff(ctx, line2, 4, VIEW_W - 4, c.clef);
-      drawClef(ctx, c.clef, 6, line2);
-      this.app.drawBuddy(ctx, this, 72, 46, this.t, Math.sin(this.hop * Math.PI) * 7);
+      drawBackground(ctx2, this.bg, this.t * 4, this.t);
+      drawStaff(ctx2, line2, 4, VIEW_W - 4, c.clef);
+      drawClef(ctx2, c.clef, 6, line2);
+      this.app.drawBuddy(ctx2, this, 72, 46, this.t, Math.sin(this.hop * Math.PI) * 7);
       if (this.count > 0) {
         const n = Math.ceil(this.count);
         label(tx, String(n), NOTE_X + 10, yOfPos(4), { size: 150 + 40 * (this.count - Math.floor(this.count)), color: "#FFFFFF", stroke: C.K });
@@ -8713,17 +9002,17 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       if (!this.done) {
         const nx = this.next;
         if (nx.clef === c.clef) {
-          ctx.globalAlpha = 0.38;
+          ctx2.globalAlpha = 0.38;
           const x2 = q(NEXT_X + off), y2 = yOfPos(nx.pos);
-          drawLedgers(ctx, x2 - 9, 19, ledgerPositions(nx.pos, nx.clef), line2);
-          drawNote(ctx, x2, y2, { style: "ink", up: stemUp(nx.pos, nx.clef), alt: nx.n.alt, line: line2 });
-          ctx.globalAlpha = 1;
+          drawLedgers(ctx2, x2 - 9, 19, ledgerPositions(nx.pos, nx.clef), line2);
+          drawNote(ctx2, x2, y2, { style: "ink", up: stemUp(nx.pos, nx.clef), alt: nx.n.alt, line: line2 });
+          ctx2.globalAlpha = 1;
         }
-        drawLedgers(ctx, x - 9, 19, ledgerPositions(c.pos, c.clef), line2);
-        drawGlow(ctx, x, y, 0.6 + 0.3 * Math.sin(this.t * 6));
-        drawNote(ctx, x, y, { halo: "#FFF1D6", style: this.shake > 0 ? "ghost" : "gold", up: stemUp(c.pos, c.clef), alt: c.n.alt, line: this.shake > 0 ? C.RED : C.K });
+        drawLedgers(ctx2, x - 9, 19, ledgerPositions(c.pos, c.clef), line2);
+        drawGlow(ctx2, x, y, 0.6 + 0.3 * Math.sin(this.t * 6));
+        drawNote(ctx2, x, y, { halo: "#FFF1D6", style: this.shake > 0 ? "ghost" : "gold", up: stemUp(c.pos, c.clef), alt: c.n.alt, line: this.shake > 0 ? C.RED : C.K });
       }
-      this.parts.draw(ctx);
+      this.parts.draw(ctx2);
     }
   };
 
@@ -8742,20 +9031,20 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     update(dt) {
       this.t += dt;
     }
-    draw(ctx) {
-      drawBackground(ctx, this.bg, this.t * 7, this.t);
+    draw(ctx2) {
+      drawBackground(ctx2, this.bg, this.t * 7, this.t);
       const H = this.app.heroFrames;
       if (!H) return;
       const cyc = this.t % 24, walking = cyc < 9 || cyc >= 12 && cyc < 21, back = cyc >= 12, far = Math.max(60, Math.min(228, VIEW_W - 92)), v = (far - 30) / 9, x = cyc < 9 ? 30 + cyc * v : cyc < 12 ? far : cyc < 21 ? far - (cyc - 12) * v : 30;
       const f = walking ? Math.floor(this.t * 7) % 2 ? H.run1 : H.run0 : cyc < 12 ? Math.floor(this.t * 4) % 2 ? H.wave0 : H.wave1 : Math.floor(this.t * 1.6) % 2 ? H.idle1 : H.idle0;
-      this.app.drawBuddy(ctx, this, back && walking ? x + 30 : x - 12, 108, this.t, walking ? 0 : Math.abs(Math.sin(this.t * 4)) * 3);
+      this.app.drawBuddy(ctx2, this, back && walking ? x + 30 : x - 12, 108, this.t, walking ? 0 : Math.abs(Math.sin(this.t * 4)) * 3);
       if (back && walking) {
-        ctx.save();
-        ctx.translate(q(x) + 18, 113);
-        ctx.scale(-1, 1);
-        ctx.drawImage(f, 0, 0);
-        ctx.restore();
-      } else ctx.drawImage(f, q(x), 113);
+        ctx2.save();
+        ctx2.translate(q(x) + 18, 113);
+        ctx2.scale(-1, 1);
+        ctx2.drawImage(f, 0, 0);
+        ctx2.restore();
+      } else ctx2.drawImage(f, q(x), 113);
     }
   };
   var IDLE_MS = 6e4;
@@ -8888,11 +9177,17 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         }
         if (document.hidden && this.scene && this.scene.isLevel && !this.paused && $("screen").hidden) pause(this);
       });
-      window.addEventListener("error", () => {
+      const where = () => this.scene && this.scene.level ? this.scene.level.type + "/" + this.scene.level.id : $("screen").hidden ? "szene" : "menue";
+      window.addEventListener("error", (e) => {
+        reportProblem("absturz", e && e.message || "Fehler", where(), VERSION.split(" ")[0]);
         if (!this._err) {
           this._err = true;
           this.toast("Etwas ist schiefgegangen. Bitte lade die Seite neu \u2013 dein Spielstand bleibt erhalten.");
         }
+      });
+      window.addEventListener("unhandledrejection", (e) => {
+        const r = e && e.reason;
+        reportProblem("versprechen", r && (r.message || String(r)) || "abgelehnt", where(), VERSION.split(" ")[0]);
       });
       const fit = () => {
         const w = window.innerWidth, h = window.innerHeight, port = w < h, st = $("stage");
@@ -8921,8 +9216,17 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       this.hud.hide();
       title(this);
       this.last = performance.now();
+      this.version = VERSION;
       requestAnimationFrame((t) => this.loop(t));
       track("start");
+      {
+        const d = deviceInfo();
+        track("technik/geraet/" + d.dev);
+        track("technik/browser/" + d.browser);
+        track("technik/installiert/" + (d.inst ? "ja" : "nein"));
+        track("technik/version/" + VERSION.split(" ")[0]);
+        track("technik/hochkant/" + (window.innerWidth < window.innerHeight ? "ja" : "nein"));
+      }
       track("geraet/" + (/iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? "tablet" : /Mobi|Android|iPhone/.test(navigator.userAgent) ? Math.min(screen.width, screen.height) >= 600 ? "tablet" : "handy" : "computer"));
       if (this.profile) pull(this, this.profile);
       this.ready = this.boot();
@@ -8953,6 +9257,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
         }
       } else if (h === "#bezahlt") {
         clear();
+        once(this.profile, "9-abo-bezahlt");
         notice(this, "Danke!", "Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.");
         (async () => {
           for (let i = 0; i < 8 && !this.licensed; i++) {
@@ -9016,7 +9321,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       return this.audio.micState === "on" && !this.keysOn;
     }
     /** Begleiter: ein gesammeltes Notenwesen schwebt der Figur hinterher (weich nachgezogen, wippt, hüpft bei Erfolg). o merkt sich die Position. */
-    drawBuddy(ctx, o, tx, ty, t, hop = 0) {
+    drawBuddy(ctx2, o, tx, ty, t, hop = 0) {
       const bb = this.buddy;
       if (!bb) return;
       const b = Array.isArray(bb) ? bb[(Math.floor((t || 0) * 5) % bb.length + bb.length) % bb.length] : bb;
@@ -9031,10 +9336,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       o.by += (ty - o.by) * k;
       const y = o.by + Math.sin(t * 3) * 2 - hop;
       if (this.buddySure && Math.floor(t * 6) % 3 === 0) {
-        ctx.fillStyle = "#FFF1D6";
-        ctx.fillRect(q(o.bx - 11 + Math.floor(t * 6) % 5), q(y + 4 - Math.floor(t * 4) % 7), 1, 1);
+        ctx2.fillStyle = "#FFF1D6";
+        ctx2.fillRect(q(o.bx - 11 + Math.floor(t * 6) % 5), q(y + 4 - Math.floor(t * 4) % 7), 1, 1);
       }
-      ctx.drawImage(b, Math.max(1, q(o.bx - b.width / 2)), Math.max(1, q(y + 8 - b.height)));
+      ctx2.drawImage(b, Math.max(1, q(o.bx - b.width / 2)), Math.max(1, q(y + 8 - b.height)));
     }
     /* große Tiere bleiben im Bild */
     /** Figur (mit Hut) und Begleiter (mit Stufe) neu zeichnen – nach Profilwechsel und immer, wenn die Karte erscheint. */
@@ -9230,6 +9535,26 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       this.audio.keepAwake(true);
       this.audio.stopMusic();
       track("levelstart/" + level.id);
+      this.lvT0 = performance.now();
+      this.lvHeard = this.lvT0;
+      this.lvSilent = false;
+      this.lvMic = ["jump", "boss", "song"].includes(level.type) || level.type === "train" && level.cfg && level.cfg.input === "play";
+      {
+        const p = this.profile;
+        if (p) {
+          activeToday(p);
+          if (!this._ctxDone) {
+            this._ctxDone = true;
+            track("kontext/instrument/" + (isGuitar() ? "gitarre" : "klavier"));
+            track("kontext/konto/" + (p.acct ? "ja" : "nein"));
+            track("kontext/spielart/" + (p.mode === "profi" ? "profi" : "abenteuer"));
+            if (CONFIG.shop) track("kontext/vollversion/" + (this.licensed ? "ja" : "nein"));
+          }
+          if (this.lvMic) track("eingabe/" + (this.listening ? "mikrofon" : "tasten"));
+          once(p, "3-erstes-level-gestartet");
+          this.save();
+        }
+      }
       const Cls = { jump: JumpScene, boss: JumpScene, regen: RegenScene, bau: BauScene, train: TrainScene, song: SongScene }[level.type];
       this.scene = new Cls(this, level);
       this.scene.enter();
@@ -9267,10 +9592,27 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       this.$("sndBtn").hidden = false;
       this.scene.isLevel = false;
       track("level/" + level.id);
+      this.levelStats(level, stars2, res);
       this.flush();
       this.bubble(null);
       this.$("hud").hidden = true;
       result(this, level, out);
+    }
+    /** Anonyme Level-Zahlen: Sterne, Trefferquote, Dauer; dazu die Meilensteine auf dem Weg bis zum Kauf. */
+    levelStats(level, stars2, res) {
+      const id = level.id, sec2 = Math.min(600, Math.round((performance.now() - (this.lvT0 || performance.now())) / 1e3)), p = this.profile;
+      track("sterne/" + id + "/" + stars2);
+      if (sec2 > 0) track("dauer/" + id, sec2);
+      if (res && typeof res.ratio === "number") {
+        track("quote/" + id, Math.round(100 * Math.max(0, Math.min(1, res.ratio))));
+        track("quote-anzahl/" + id);
+      }
+      const done = Object.values(p.levels || {}).filter((r) => r && r.stars > 0).length;
+      once(p, "4-erstes-level-geschafft");
+      if (done >= 3) once(p, "5-drei-level-geschafft");
+      if (done >= 5) once(p, "6-fuenf-level-geschafft");
+      if (done >= 10) once(p, "a-zehn-level-geschafft");
+      if (done >= 20) once(p, "b-zwanzig-level-geschafft");
     }
     /** Ende eines Lieds: beim Anhören zurück zur Lied-Karte, sonst Sterne eintragen und Ergebnis zeigen. */
     finishSong(level, res) {
@@ -9339,7 +9681,14 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
           this.panel.setLevel(this.listening ? this.audio.level : 0);
           this.panel.setHeard(h ? h.midi + INSTR.shift : null);
         }
-        if (ev) this.lastAct = ts;
+        if (ev) {
+          this.lastAct = ts;
+          this.lvHeard = ts;
+        }
+        if (sc && sc.isLevel && this.lvMic && this.listening && !this.paused && !this.lvSilent && ts - Math.max(this.lvHeard || 0, this.lvT0 || 0) > 3e4) {
+          this.lvSilent = true;
+          track("mikro/30s-nichts-gehoert/" + (sc.level ? sc.level.type : ""));
+        }
         if (sc && !this.paused) {
           sc.update(dt);
           if (sc.isLevel && ts - (this.lastAct || 0) < IDLE_MS) {
@@ -9382,6 +9731,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     window.__install = null;
   });
   var start = () => {
+    window.__flush = flushStats;
     window.__nb = new App();
     window.__levels = LEVELS;
     window.__lv = levels_exports;

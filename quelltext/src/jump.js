@@ -51,7 +51,7 @@ export class JumpScene {
     if (midi === this.accMidi && (now - this.accAt < 350 || (midi !== tm && now - this.accAt < 1200))) return; // ausklingender Ton
     this.started = true; const cls = classify(tm, midi), heard = noteOfMidi(midi, tg.alt < 0);
     if (cls === 'correct') {
-      const first = this.tries === 0; p.notes[tg.key] = srsUpdate(p.notes[tg.key] || newStat(), first, !this.fresh && performance.now() - this.t0 > SLOW_PLAY_MS);
+      const first = this.tries === 0; p.notes[tg.key] = srsUpdate(p.notes[tg.key] || newStat(), first, !this.fresh && performance.now() - this.t0 > SLOW_PLAY_MS, tg.key);
       if (first) { this.firstTry++; this.combo++; } else this.combo = 0;
       app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, `Perfekt! <b>${nameHtml(tg)}</b> erkannt!`, 'ok'); app.panel.flash(midi, 'good'); app.panel.setHint(null); app.bubble(null);
       if (!p.creatures.includes(tg.key)) { p.creatures.push(tg.key); this.freed.push(tg); this.freeAt = tg; }

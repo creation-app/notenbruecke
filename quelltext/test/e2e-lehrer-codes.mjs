@@ -4,7 +4,7 @@ const API = process.env.API || 'http://localhost:8787', T = Date.now().toString(
 const errors = []; const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.on('pageerror', e => errors.push(e.message)); await page.addInitScript(a => { window.NB_API = a; }, API);
 const reg = await (await fetch(API + '/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Codetest ' + T, password: 'geheim1', state: {} }) })).json(); const wait = ms => page.waitForTimeout(ms);
-await page.goto('file://' + path.resolve('dist/lehrer/index.html')); await wait(300); await page.fill('#lpw', 'lehrer-test-123'); await page.click('#lf button'); await wait(900);
+await page.goto('file://' + path.resolve('dist/lehrer/index.html')); await wait(300); await page.fill('#lpw', 'lehrer-test-123'); await page.click('#lf button'); await wait(900); await page.click('[data-tab="konten"]'); await wait(200);
 ok(!!(await page.$('#cf')), 'Code-Bereich sichtbar');
 await page.selectOption('#cd', '90'); await page.fill('#cu', '3'); await page.fill('#cn', 'Klasse 7b ' + T); await page.click('#cf button'); await wait(700);
 const msg = await page.textContent('#cmsg'); const code = (/([A-Z2-9]{4}-[A-Z2-9]{4})/.exec(msg) || [])[1]; ok(!!code, 'Neuer Code wird angezeigt: ' + code);

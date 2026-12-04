@@ -39,7 +39,7 @@ export class TrainScene {
   hit(midi) {
     const { app, cfg } = this, p = app.profile, c = this.cur, ms = (this.elapsed - this.noteStart) * 1000;
     this.correct++; if (!this.curTried) { this.first++; this.tried++; }
-    p.notes[c.key] = srsUpdate(p.notes[c.key] || newStat(), !this.curTried, ms > SLOW_MS[cfg.input]); this.times.push({ key: c.key, clef: c.clef, ms });
+    p.notes[c.key] = srsUpdate(p.notes[c.key] || newStat(), !this.curTried, ms > SLOW_MS[cfg.input], c.key); this.times.push({ key: c.key, clef: c.clef, ms });
     if (cfg.input === 'play' && hasCreature(c.key) && !p.creatures.includes(c.key)) { p.creatures.push(c.key); this.freed.push(c.n); }
     app.audio.sfx('ok'); this.parts.burst(NOTE_X, G.yOfPos(c.pos), [G.C.YE, G.C.W, G.C.OR], 12); this.hop = 1;
     if (cfg.input === 'play') { app.panel.flash(midi, 'good'); app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, `<b>${nameHtml(c.n)}</b> – richtig!`, 'ok'); }

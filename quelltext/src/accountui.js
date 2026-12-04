@@ -1,7 +1,7 @@
 // Bildschirme rund ums Konto: anlegen, anmelden, Status, abmelden.
 import * as ACC from './account.js';
 import { map, settings, esc } from './screens.js';
-import { track } from './stats.js';
+import { track, once } from './stats.js';
 
 const val = id => (document.getElementById(id) || {}).value || '';
 const pwField = (id, label, auto) => `<label class="fld">${label}<span class="pwrow"><input id="${id}" type="password" autocomplete="${auto}" maxlength="100"><button type="button" class="btn sm" data-act="show" data-for="${id}">Zeigen</button></span></label>`;
@@ -43,7 +43,7 @@ export function registerForm(app, back, done = () => map(app)) {
     back, show: showPw,
     ok: async () => { const name = val('aname').trim(), pw = val('apw'), mail = val('amail').trim(); if (name.length < 3) return setErr('Bitte wähle einen Benutzernamen (mindestens 3 Zeichen).'); if (pw.length < 6) return setErr('Das Passwort braucht mindestens 6 Zeichen.');
       busy(true, 'Konto anlegen'); const r = await ACC.register(app, p, name, pw, mail); if (!r.ok) { busy(false, 'Konto anlegen'); return setErr(r.error || 'Das hat nicht geklappt.'); }
-      track('konto/neu'); app.screen(`<h2>Geschafft!</h2><p>Dein Spielstand ist jetzt online gesichert.</p><p class="shortcode">${esc(r.user.name)}</p><p>Auf einem anderen Gerät: <b>Mit Konto anmelden</b> wählen und diesen Benutzernamen mit deinem Passwort eingeben.</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: done }); } });
+      track('konto/neu'); once(p, 'konto-angelegt'); app.screen(`<h2>Geschafft!</h2><p>Dein Spielstand ist jetzt online gesichert.</p><p class="shortcode">${esc(r.user.name)}</p><p>Auf einem anderen Gerät: <b>Mit Konto anmelden</b> wählen und diesen Benutzernamen mit deinem Passwort eingeben.</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: done }); } });
   setTimeout(() => { const i = document.getElementById(sugg ? 'apw' : 'aname'); if (i) i.focus(); }, 50);
 }
 export function loginForm(app, back, preset = '') {
@@ -52,7 +52,7 @@ export function loginForm(app, back, preset = '') {
     ${errBox()}<p class="muted">Passwort vergessen? Deine Lehrkraft kann es zurücksetzen.</p><div class="row stick"><button class="btn go" data-act="ok">Anmelden</button></div>`, {
     back, show: showPw,
     ok: async () => { const l = val('alog').trim(), pw = val('apw'); if (!l || !pw) return setErr('Bitte gib Benutzername und Passwort ein.'); busy(true, 'Anmelden'); const r = await ACC.login(app, l, pw);
-      if (!r.ok) { busy(false, 'Anmelden'); return setErr(r.error || 'Das hat nicht geklappt.'); } track('konto/anmelden'); app.toast(`Angemeldet als <b>${esc(r.user.name)}</b>.`); map(app); } });
+      if (!r.ok) { busy(false, 'Anmelden'); return setErr(r.error || 'Das hat nicht geklappt.'); } track('konto/anmelden'); once(app.profile, 'konto-angemeldet'); app.toast(`Angemeldet als <b>${esc(r.user.name)}</b>.`); map(app); } });
   setTimeout(() => { const i = document.getElementById(preset ? 'apw' : 'alog'); if (i) i.focus(); }, 50);
 }
 function pwForm(app, back) {

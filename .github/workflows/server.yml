@@ -109,6 +109,8 @@ jobs:
           want "Konto mit ungültigem Namen wird abgelehnt" 400 "$(code -X POST -H 'Content-Type: application/json' --data '{"name":"x","password":"zu-kurz"}' "$URL/api/register")"
           want "Spielstand ohne Anmeldung ist gesperrt" 401 "$(code "$URL/api/state")"
           want "Lehrer-Übersicht ohne Anmeldung ist gesperrt" 401 "$(code "$URL/api/teacher/overview")"
+          want "Wunschliste für das Feedback ist lesbar (neue Tabellen da)" 200 "$(code "$URL/api/feedback/options")"
+          want "Leeres Feedback wird abgelehnt" 400 "$(code -X POST -H 'Content-Type: application/json' --data '{"kind":"feedback"}' "$URL/api/feedback")"
           want "Aufruf von der Spiel-Seite ist erlaubt (CORS)" 204 "$(code -X OPTIONS -H 'Origin: https://creation-app.github.io' -H 'Access-Control-Request-Method: POST' "$URL/api/login")"
       - name: Server-Adresse im Repository ablegen
         if: steps.da.outputs.ok == 'ja'

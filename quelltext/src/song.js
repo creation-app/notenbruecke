@@ -38,14 +38,14 @@ export class SongScene {
     if (this.mode === 'tempo') {
       if (this.beat < -EARLY) return; const lat = (app.listening ? LAT_S : 0.05) * this.bpm / 60, te = this.beat - lat;
       let best = null; for (const it of this.items) { if (it.st !== 'todo') continue; if (te < it.t0 - EARLY) break; if (it.midi === midi && te <= it.t0 + Math.max(it.beats, 0.75) && (!best || Math.abs(te - it.t0) < Math.abs(te - best.t0))) best = it; }
-      if (best) { best.st = 'ok'; this.hits++; this.parts.burst(best.x, G.yOfPos(best.pos), [G.C.YE, G.C.W, G.C.GL], 10); app.panel.flash(midi, 'good'); p.notes[best.key] = srsUpdate(p.notes[best.key] || newStat(), true); } else { this.wrong++; app.panel.flash(midi, 'bad'); }
+      if (best) { best.st = 'ok'; this.hits++; this.parts.burst(best.x, G.yOfPos(best.pos), [G.C.YE, G.C.W, G.C.GL], 10); app.panel.flash(midi, 'good'); p.notes[best.key] = srsUpdate(p.notes[best.key] || newStat(), true, false, best.key); } else { this.wrong++; app.panel.flash(midi, 'bad'); }
       return;
     }
     const it = this.cur; if (!it) return;
     if (midi === this.accMidi && (now - this.accAt < 350 || (midi !== it.midi && now - this.accAt < 1200))) return; // ausklingender Ton
     this.started = true; const cls = classify(it.midi, midi), heard = noteOfMidi(midi, it.n.alt < 0);
     if (cls === 'correct') {
-      const first = this.tries === 0; if (first) this.first++; p.notes[it.key] = srsUpdate(p.notes[it.key] || newStat(), first); it.st = 'ok'; this.parts.burst(it.x, G.yOfPos(it.pos), [G.C.YE, G.C.W, G.C.GL], 12);
+      const first = this.tries === 0; if (first) this.first++; p.notes[it.key] = srsUpdate(p.notes[it.key] || newStat(), first, false, it.key); it.st = 'ok'; this.parts.burst(it.x, G.yOfPos(it.pos), [G.C.YE, G.C.W, G.C.GL], 12);
       app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, `<b>${nameHtml(it.n)}</b> – richtig!`, 'ok'); app.panel.flash(midi, 'good'); app.audio.sfx('ok'); this.accMidi = midi; this.accAt = now; this.okN++; do this.i++; while (this.items[this.i] && this.items[this.i].rest); app.bubble(null);
       if (this.i >= this.items.length) { this.done = true; app.hud.progress(this.okN, this.count); app.panel.setHint(null); } else this.prompt(false);
     } else {
@@ -64,7 +64,7 @@ export class SongScene {
     const before = this.beat; this.beat += dt * this.bpm / 60; const whole = Math.floor((this.beat - this.pk) / this.pulse + 1e-6);
     if (whole > this.lastClick && this.beat < song.beats) { this.lastClick = whole; const inBar = (((whole * this.pulse) % song.meter) + song.meter) % song.meter; if (this.mode === 'tempo' || this.beat < 0) this.click(inBar < 1e-6 || song.meter - inBar < 1e-6); }
     if (this.mode === 'listen') { for (const it of this.items) if (it.st === 'todo' && before < it.t0 && this.beat >= it.t0) { it.st = 'ok'; const a = app.audio; if (!a.muted && a.ensure()) { try { a.tone(freq(it.midi - INSTR.shift), a.ctx.currentTime + 0.005, Math.min(1.6, it.beats * 60 / this.bpm * 0.92), 'triangle', 0.11); } catch (e) { /* kein Ton */ } } app.panel.flash(it.midi, 'good'); this.i = this.items.indexOf(it) + 1; this.okN++; app.hud.progress(this.okN, this.count); } }
-    else { const lat = (app.listening ? LAT_S : 0.05) * this.bpm / 60, te = this.beat - lat; let k = 0; for (const it of this.items) { if (it.st === 'todo' && te > it.t0 + Math.max(it.beats, 0.75) + 0.1) { it.st = 'miss'; app.profile.notes[it.key] = srsUpdate(app.profile.notes[it.key] || newStat(), false); } if (it.st !== 'todo' && !it.rest) k++; } if (k !== this.okN) { this.okN = k; this.i = k; app.hud.progress(k, this.count); } }
+    else { const lat = (app.listening ? LAT_S : 0.05) * this.bpm / 60, te = this.beat - lat; let k = 0; for (const it of this.items) { if (it.st === 'todo' && te > it.t0 + Math.max(it.beats, 0.75) + 0.1) { it.st = 'miss'; app.profile.notes[it.key] = srsUpdate(app.profile.notes[it.key] || newStat(), false, false, it.key); } if (it.st !== 'todo' && !it.rest) k++; } if (k !== this.okN) { this.okN = k; this.i = k; app.hud.progress(k, this.count); } }
     this.camX = this.xAt(this.beat) - this.playX;
     if (this.beat >= song.beats + (this.mode === 'tempo' ? 1.2 : 0.6)) this.done = true;
   }
