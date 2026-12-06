@@ -5935,9 +5935,27 @@ window.NB_ROOT="../";
   });
 
   // src/speak.js
+  function rankVoice(v) {
+    if (!/^de(-|_|$)/i.test(v.lang || "")) return -1e9;
+    let r = /de-DE|de_DE/i.test(v.lang) ? 5 : 0;
+    for (const [re, w] of RANK) if (re.test(v.name || "")) r += w;
+    return r;
+  }
+  function germanVoices() {
+    if (!canSpeak()) return [];
+    return speechSynthesis.getVoices().filter((v) => /^de(-|_|$)/i.test(v.lang)).sort((a, b) => rankVoice(b) - rankVoice(a));
+  }
+  function setVoiceName(n) {
+    wanted = n || "";
+    voice = null;
+  }
+  function voiceName() {
+    voice = voice || pickVoice();
+    return voice ? voice.name.replace(/\s+-\s+.*$/, "").replace(/^Microsoft\s+/, "").trim() : "";
+  }
   function pickVoice() {
-    const vs = speechSynthesis.getVoices().filter((v) => /^de(-|_|$)/i.test(v.lang));
-    return vs.find((v) => PREF.test(v.name) && v.localService) || vs.find((v) => PREF.test(v.name)) || vs.find((v) => /de-DE/i.test(v.lang)) || vs[0] || null;
+    const vs = germanVoices();
+    return wanted && vs.find((v) => v.name === wanted) || vs[0] || null;
   }
   function speakable(t) {
     return String(t || "").replace(/[¹²³⁴]/g, (c) => SUP2[c]).replace(/♯/g, " Kreuz").replace(/♭/g, " b").replace(/\b([a-hA-H](?:is|es)?)([1-4])\b/g, (m, n, d) => n + " " + ["eins", "zwei", "drei", "vier"][d - 1]).replace(/[–—]/g, ", ").replace(/[„“”"«»]/g, "").replace(/\s+/g, " ").trim();
@@ -5951,8 +5969,8 @@ window.NB_ROOT="../";
     u.lang = "de-DE";
     voice = voice || pickVoice();
     if (voice) u.voice = voice;
-    u.rate = 0.92;
-    u.pitch = 1.05;
+    u.rate = 0.95;
+    u.pitch = 1;
     if (onend) {
       u.onend = onend;
       u.onerror = onend;
@@ -5972,12 +5990,13 @@ window.NB_ROOT="../";
       }
     }
   }
-  var voice, canSpeak, PREF, SUP2, speaking;
+  var voice, canSpeak, RANK, wanted, SUP2, speaking;
   var init_speak = __esm({
     "src/speak.js"() {
       voice = null;
       canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
-      PREF = /Anna|Petra|Helena|Marlene|Katja|Vicki|Google Deutsch|Microsoft (Katja|Hedda|Amala)/i;
+      RANK = [[/Natural|Neural|Online/i, 60], [/Premium/i, 55], [/Enhanced|Erweitert/i, 45], [/Google Deutsch/i, 40], [/Seraphina|Katja|Amala|Hedda|Florian|Conrad/i, 20], [/Anna|Petra|Helena|Marlene|Vicki|Markus|Yannick/i, 12], [/Compact|eSpeak|espeak/i, -40]];
+      wanted = "";
       if (canSpeak()) {
         try {
           speechSynthesis.addEventListener("voiceschanged", () => {
@@ -8955,7 +8974,7 @@ window.NB_ROOT="../";
     const p = app.profile, mic = { on: "an", off: "noch nicht eingeschaltet", denied: "nicht erlaubt", unsupported: "hier nicht verf\xFCgbar" }[app.audio.micState];
     const tg = (act, on, label3, hint) => `<button class="toggle ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label3}</b><small>${hint}</small></span></button>`;
     app.screen(`<div class="maphead"><h2>Einstellungen</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="setgrid">
-    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, "Texte automatisch vorlesen", "Geschichte und Aufgaben werden vorgelesen (Stimme des Ger\xE4ts)") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
+    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, "Texte automatisch vorlesen", "Geschichte und Aufgaben werden vorgelesen (Stimme des Ger\xE4ts)") + (germanVoices().length > 1 ? `<button class="btn sm" data-act="voice">Stimme: ${esc(voiceName())} (wechseln)</button> ` : "") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
     <div class="card"><h3>Mikrofon</h3><p>Mikrofon: <b>${mic}</b></p><p>Kammerton: <b>${Math.round(p.a4 * 10) / 10} Hz</b></p><button class="btn sm" data-act="cal">Mikrofon testen und ${INSTR.name} einstimmen</button> <button class="btn sm" data-act="lvl">Nur Pegel anpassen</button><p class="muted">Pegel: ${(app.state.micGain || 1) > 1.2 ? `${String(app.state.micGain).replace(".", ",")}-fach verst\xE4rkt` : "normal"} (gilt f\xFCr dieses Ger\xE4t)</p><h3>Einstieg</h3><button class="btn sm" data-act="place">Einstufung machen</button> <button class="btn sm" data-act="info">Info und Datenschutz</button></div>
     ${accountsOn() ? `<div class="card"><h3>Konto</h3>${p.acct ? `<p>Angemeldet als <b>${esc(p.acct.name)}</b>.</p><p class="muted">${p.acct.expired ? "Bitte neu anmelden." : p.acct.err ? "Noch nicht gesichert \u2013 das Spiel versucht es sp\xE4ter nochmal." : `Online gesichert ${ago(p.acct.at)}.`}</p>` : "<p>Sichere deinen Spielstand online und spiele auf jedem Ger\xE4t weiter.</p>"}<button class="btn sm ${p.acct ? "" : "go"}" data-act="acc">${p.acct ? "Konto verwalten" : "Konto anlegen oder anmelden"}</button></div>` : ""}
     ${CONFIG.apiUrl ? `<div class="card"><h3>Feedback und W\xFCnsche</h3><p>Was gef\xE4llt dir, was fehlt dir? Deine W\xFCnsche entscheiden mit, was als N\xE4chstes gebaut wird.</p><button class="btn sm go" data-act="fb">Feedback geben</button> <button class="btn sm" data-act="fbprob">Problem melden</button></div>` : ""}
@@ -8978,6 +8997,14 @@ window.NB_ROOT="../";
       read: () => {
         p.read = !p.read;
         app.save();
+        settings(app);
+      },
+      voice: () => {
+        const vs = germanVoices(), i = Math.max(0, vs.findIndex((v) => v.name === app.state.voice)), n = vs[(i + 1) % vs.length];
+        app.state.voice = n ? n.name : "";
+        setVoiceName(app.state.voice);
+        app.save();
+        speak("Hallo! So klinge ich, wenn ich dir die Geschichte vorlese.");
         settings(app);
       },
       back: () => {
@@ -9278,7 +9305,7 @@ window.NB_ROOT="../";
       };
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.24 \xB7 06.12.2026";
+      VERSION = "2.25 \xB7 06.12.2026";
     }
   });
 
@@ -11065,6 +11092,7 @@ window.NB_ROOT="../";
       this.audio.setRef(this.state.micRef || (this.state.micGain ? GAIN_TARGET / this.state.micGain : 0));
       this.audio.setGain(this.state.micGain || 1);
       this.audio.song = this.state.song || "tanz";
+      setVoiceName(this.state.voice);
       if (p) {
         this.audio.setA4(p.a4);
         this.audio.musicOff = p.music === false;
