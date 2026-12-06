@@ -152,10 +152,10 @@ export function petCard(app, ids, then) {
   const p = app.profile, one = ids.length === 1 ? ids[0] : null, peg = ids.includes(PEGASUS), lv = one && wildLevel(one); app.audio.sfx('star');
   const pegLine = 'Der Pegasus fliegt dir ab jetzt im Spiel hinterher.';
   app.screen(one ? `<div class="petcard"><small class="kicker">Neues Tier freigeschaltet</small><h2>${peg ? 'Der Pegasus' : esc(petName(one))}</h2><span data-pet="${one}" data-size="192"></span><p class="lead">Du hast „${esc(peg ? WORLDS[PEGASUS_WORLD].name : lv ? lv.title : '')}“ geschafft!</p>
-    <p>${peg ? pegLine : 'Dieses Tier wohnt jetzt in deiner Sammlung.'}</p>${peg ? '<p class="muted">In deiner Sammlung kannst du jederzeit einen anderen Begleiter wählen.</p>' : ''}
+    <p>${peg ? pegLine : 'Dieses Tier wohnt jetzt in deiner Sammlung.'} <span class="tip">Auf der Karte unter <b>Sammlung</b> wählst du deinen <b>Begleiter</b> und einen <b>Hut</b> für deine Figur.</span></p>
     <div class="row">${peg ? '' : '<button class="btn" data-act="take">Als Begleiter mitnehmen</button>'}<button class="btn go big" data-act="ok">Weiter</button></div></div>`
     : `<div class="petcard"><small class="kicker">Neue Tiere freigeschaltet</small><h2>${ids.length} neue Tiere</h2><div class="petrow">${ids.map(id => `<span class="crcard pet"><span data-pet="${id}" data-size="72"></span><b>${esc(petName(id))}</b></span>`).join('')}</div>
-    <p>${peg ? pegLine + ' ' : ''}Alle Tiere wohnen jetzt in deiner Sammlung – dort kannst du deinen Begleiter wählen.</p><div class="row"><button class="btn go big" data-act="ok">Weiter</button></div></div>`,
+    <p>${peg ? pegLine + ' ' : ''}Alle Tiere wohnen jetzt in deiner <b>Sammlung</b> – dort wählst du <b>Begleiter</b> und <b>Hut</b>.</p><div class="row"><button class="btn go big" data-act="ok">Weiter</button></div></div>`,
     { ok: then, take: () => { p.buddy = one; app.save(); app.refreshLook(); app.audio.sfx('ok'); then(); } });
 }
 export function map(app, world) {
@@ -238,9 +238,10 @@ export function masterResult(app, level, res) {
 }
 export function result(app, level, res) {
   const p = app.profile, nx = nextLevel(level), lastOfWorld = !nx || nx.world !== level.world, canNext = nx && levelUnlocked(p, nx);
+  const tipNow = res.freed.length && (p.tipColl || 0) < 3; if (tipNow) { p.tipColl = (p.tipColl || 0) + 1; app.save(); } // Hinweis auf Begleiter und Hut nur die ersten Male
   const best = res.bestTime ? `<p>Deine Zeit: <b>${fmtTime(res.time)}</b>${res.newBest ? ' – neue Bestzeit!' : ` · Bestzeit ${fmtTime(res.bestTime)}`}</p>` : res.score != null ? `<p>${res.newBest ? 'Neuer Rekord!' : `Dein Rekord: <b>${res.bestScore}</b> Punkte`}</p>` : '';
   app.screen(`<h2>${res.stars === 3 ? 'Meisterhaft!' : res.stars === 2 ? 'Stark gespielt!' : 'Geschafft!'}</h2>${stars(res.stars, 'huge pop')}<p>${res.line}</p>${best}
-    ${res.freed.length ? `<div class="freed"><p>Neu in deiner Sammlung:</p><div class="row tight">${res.freed.map(n => `<span class="crcard"><span data-cr="${n.key}"></span><b>${nameHtml(n)}</b></span>`).join('')}</div></div>` : ''}
+    ${res.freed.length ? `<div class="freed"><p>Neu in deiner Sammlung:</p><div class="row tight">${res.freed.map(n => `<span class="crcard"><span data-cr="${n.key}"></span><b>${nameHtml(n)}</b></span>`).join('')}</div>${tipNow ? '<p class="muted tip">Auf der Karte unter <b>Sammlung</b> wählst du deinen <b>Begleiter</b> und einen <b>Hut</b> für deine Figur.</p>' : ''}</div>` : ''}
     <div class="row"><button class="btn" data-act="map">Karte</button><button class="btn" data-act="again">Nochmal</button>${canNext || (lastOfWorld && res.firstClear) ? '<button class="btn go" data-act="next">Weiter</button>' : ''}</div>`, {
     map: () => map(app), again: () => levelCard(app, level),
     next: () => { if (lastOfWorld && res.firstClear) return story(app, WORLD_OUTRO[level.world], () => map(app, nx && worldUnlocked(p, nx.world) ? nx.world : level.world)); levelCard(app, nx); } });
@@ -365,18 +366,19 @@ export function paywall(app, level, msg = '', what = '', autoPlan = null) {
     err('Einen Moment …'); const r = await checkout(app, app.profile, plan); if (!r.ok || !r.url) return err(r.error || 'Das hat nicht geklappt.'); track('kaufklick-' + (plan === 'year' ? 'jahr' : 'monat')); once(app.profile, '8b-zur-bezahlseite'); app.save(); flushStats(); location.href = r.url; };
   app.screen(`<div class="maphead"><div><small class="kicker">Für Eltern</small><h2>Weiterspielen mit der Vollversion</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
     <p class="lead pwl">${what ? `<b>${esc(what)}</b> gehört zur Vollversion.` : (app.freeLeft ? `Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft – super!`)} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschlüssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene Stücke und freies Training.</p>
+    ${a ? '' : `<div class="pwstep"><span><b>1.</b> Konto anlegen (kostenlos) – <b>2.</b> Abo wählen</span><button class="btn sm go" data-act="acct">Konto anlegen</button></div>`}
     <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth.replace(' ', '&nbsp;')}</p><p class="small">pro Monat, monatlich kündbar</p>${buy('Abo starten', 'month')}</div>
     <div class="card best"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear.replace(' ', '&nbsp;')}</p><p class="small">pro Jahr – nur ${(parseFloat(CONFIG.priceYear.replace(',', '.')) / 12).toFixed(2).replace('.', ',')}&nbsp;€ im Monat</p>${buy('Abo starten', 'year')}</div></div>
     <p class="muted small">${open ? `${esc(CONFIG.vatNote)}. Das Abo verlängert sich automatisch um einen Monat bzw. ein Jahr, bis du kündigst – jederzeit online, auch ohne Anmeldung. Mit der Bestellung stimmst du den AGB zu. ` : `Der Kauf ist noch nicht freigeschaltet. `}${a ? `Angemeldet als <b>${esc(a.name)}</b>.` : 'Zum Abo gehört ein Konto, damit es auf jedem Gerät gilt.'}</p>
     <div class="coderow"><button class="tlink dark" data-act="code" aria-expanded="false">Ich habe einen Code</button><span id="codeBox" hidden><input id="keyIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7QM-4XPD" aria-label="Gutschein-Code"><button class="btn sm go" data-act="key">Einlösen</button></span></div>
     <p class="err" id="kerr" role="alert">${esc(msg)}</p>
     <div class="row stick pwfoot">${open ? legalLinks() : ''}</div>`, {
-    back: () => map(app), month: () => pay('month'), year: () => pay('year'),
+    back: () => map(app), month: () => pay('month'), year: () => pay('year'), acct: () => { track('kaufseite/konto-knopf'); accountScreen(app, again, again, 'Zum Weiterspielen brauchst du ein Konto. Danach wählst du das Abo.'); },
     code: e => { const b = document.getElementById('codeBox'); b.hidden = !b.hidden; e.setAttribute('aria-expanded', String(!b.hidden)); if (!b.hidden) document.getElementById('keyIn').focus(); },
     key: async () => { const err = t => { document.getElementById('kerr').textContent = t; }, v = document.getElementById('keyIn').value.trim(); if (!v) return err('Bitte gib deinen Code ein.');
       try {
-        if (/NBK/i.test(v)) { await app.activate(v); return notice(app, 'Vollversion freigeschaltet', 'Alle Welten sind jetzt offen. Viel Spaß!'); }   // älterer Schlüssel, prüfbar ohne Server
         if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, '', what), 'Ein Code gehört zu einem Konto. Lege es an oder melde dich an – danach gibst du den Code nochmal ein.');
+        if (/NBK/i.test(v)) { await app.activate(v); return notice(app, 'Vollversion freigeschaltet', 'Alle Welten sind jetzt offen. Viel Spaß!'); }   // älterer Schlüssel (prüfbar ohne Server) – auch nur mit Konto
         const r = await redeem(app, p, v); if (!r.ok) return err(r.error || 'Das hat nicht geklappt.'); track('freigeschaltet-code'); once(p, 'code-eingeloest');
         notice(app, 'Vollversion freigeschaltet', `Dein Zugang gilt bis zum ${new Date(r.until).toLocaleDateString('de-DE')}. Viel Spaß!`);
       } catch (e) { err(e.message); } } }, 'wide');
@@ -392,7 +394,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.21 · 04.12.2026';
+export const VERSION = '2.22 · 06.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">

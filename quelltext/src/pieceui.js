@@ -8,6 +8,7 @@ import { songRec, TEMPOS } from './songs.js';
 import { songBook } from './songui.js';
 import { TRAIN_COUNT } from './training.js';
 import { track } from './stats.js';
+import * as OMR from './omr.js';
 
 const SLOT = 22, X0 = 40;
 const freq = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -43,19 +44,35 @@ export function pieceNew(app, msg = '') {
   app.backdrop('abend');
   app.screen(`<div class="maphead"><div><small class="kicker">Liederbuch · Eigenes Stück</small><h2>Neues Stück</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
     <p class="lead">Hol dir die Noten deines Stücks ins Spiel. Danach kannst du sie <b>der Reihe nach spielen</b> oder dich <b>kreuz und quer abfragen</b> lassen.</p>${msg ? `<p class="note warn" role="alert" id="pcErr">${esc(msg)}</p>` : ''}
-    <div class="songmodes two">
-      <div class="card"><h3>Noten-Datei laden</h3><p>Aus einem Notenprogramm wie MuseScore: <b>Datei → Exportieren → MusicXML</b> (oder MIDI). Die Noten kommen fehlerfrei an.</p><button class="btn go" data-act="file">Datei auswählen</button><input type="file" id="pcFile" hidden></div>
+    <div class="songmodes">
+      <div class="card"><h3>Foto vom Notenblatt</h3><p>Fotografiere eine Seite <b>gerade von oben</b>, hell und scharf. Gedruckte Noten klappen am besten. Danach prüfst du, ob alles stimmt.</p><button class="btn go" data-act="photo">Foto machen oder wählen</button><input type="file" id="pcPhoto" accept="image/*" hidden></div>
+      <div class="card"><h3>Noten-Datei laden</h3><p>Aus einem Notenprogramm wie MuseScore: <b>Datei → Exportieren → MusicXML</b> (oder MIDI). Die Noten kommen fehlerfrei an.</p><button class="btn" data-act="file">Datei auswählen</button><input type="file" id="pcFile" hidden></div>
       <div class="card"><h3>Selbst eintippen</h3><p>Tippe die Noten ab, wie sie auf deinem Blatt stehen – Note für Note.</p><button class="btn" data-act="type">Noten eintippen</button></div>
-    </div><p class="muted">Immer eine Stimme: Bei Klaviernoten wählst du die rechte oder die linke Hand. Ein Foto oder PDF kann das Spiel noch nicht lesen.</p>`, {
-    back: () => songBook(app), type: () => pieceEditor(app, P.cleanPiece({ title: '', clef: 'treble', notes: [] }), () => pieceNew(app), true), file: () => document.getElementById('pcFile').click() }, 'wide');
+    </div><p class="muted">Immer eine Stimme: Bei Klaviernoten wählst du die rechte oder die linke Hand.</p>`, {
+    back: () => songBook(app), type: () => pieceEditor(app, P.cleanPiece({ title: '', clef: 'treble', notes: [] }), () => pieceNew(app), true), file: () => document.getElementById('pcFile').click(), photo: () => document.getElementById('pcPhoto').click() }, 'wide');
   document.getElementById('pcFile').addEventListener('change', async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    if (/^image\//.test(f.type)) return piecePhoto(app, f);
     try { const score = await P.readScoreFile(new Uint8Array(await f.arrayBuffer()), INSTR.shift); track('stueck/datei'); pieceVoices(app, score, f.name.replace(/\.[^.]+$/, '')); } catch (e) { pieceNew(app, e.message || 'Diese Datei kann ich nicht lesen.'); } });
+  document.getElementById('pcPhoto').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) piecePhoto(app, f); });
+}
+/** Foto lesen: erst ein Wartebildschirm, dann die Erkennung (läuft im Browser, das Foto verlässt das Gerät nicht). */
+export async function piecePhoto(app, file) {
+  app.screen(`<div class="center"><small class="kicker">Eigenes Stück · Foto</small><h2>Ich lese die Noten …</h2><p class="lead">Notenlinien suchen, Schlüssel und Vorzeichen erkennen, Note für Note lesen. Das dauert ein paar Sekunden.</p><div class="spinner" aria-hidden="true"></div></div>`, {}, 'wide');
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 60)));
+  let url = '';
+  try { url = URL.createObjectURL(file); const img = new Image(); img.src = url; try { await img.decode(); } catch (e) { throw new Error('Dieses Bild kann der Browser nicht öffnen. Nimm bitte ein Foto als JPG oder PNG (beim iPhone: Kamera-Einstellungen → Formate → „Maximale Kompatibilität“).'); }
+    const f = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * f)), h = Math.max(1, Math.round(img.naturalHeight * f)), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    const t0 = performance.now(), score = OMR.recognizePhoto({ w, h, g: OMR.toGray(x.getImageData(0, 0, w, h).data, w, h) });
+    track('stueck/foto'); track('stueck/foto-ms/' + (performance.now() - t0 < 2000 ? 'unter2s' : performance.now() - t0 < 5000 ? 'unter5s' : 'laenger'));
+    pieceVoices(app, score, '', url);
+  } catch (e) { if (url) URL.revokeObjectURL(url); track('stueck/foto-fehler'); pieceNew(app, e.message || 'Auf diesem Foto kann ich keine Noten lesen.'); }
 }
 /** Nach dem Laden: Stimme wählen (bei nur einer Stimme ohne Akkorde geht es gleich weiter). */
-export function pieceVoices(app, score, fileName) {
+export function pieceVoices(app, score, fileName, photo = '') {
   let pick = 'top'; const title = (score.title || fileName || '').slice(0, 40);
-  const open = v => { const line = P.lineOf(v, pick); if (!P.noteCount(line)) return pieceNew(app, 'In dieser Stimme liegen keine Noten im spielbaren Bereich.'); if (isGuitar()) line.clef = 'treble'; pieceEditor(app, { ...line, title }, () => (score.voices.length > 1 || v.chords ? render() : pieceNew(app)), true, v.chords ? pick : null, v.count > line.notes.filter(n => n.key).length + 5 && line.notes.length >= P.MAX_NOTES); };
-  const render = () => app.screen(`<div class="maphead"><div><small class="kicker">Eigenes Stück · ${esc(title || 'Datei')}</small><h2>Welche Stimme?</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
+  const open = v => { const line = P.lineOf(v, pick); if (!P.noteCount(line)) return pieceNew(app, 'In dieser Stimme liegen keine Noten im spielbaren Bereich.'); if (isGuitar()) line.clef = 'treble'; pieceEditor(app, { ...line, title, photo }, () => (score.voices.length > 1 || v.chords ? render() : pieceNew(app)), true, v.chords ? pick : null, v.count > line.notes.filter(n => n.key).length + 5 && line.notes.length >= P.MAX_NOTES); };
+  const render = () => app.screen(`<div class="maphead"><div><small class="kicker">Eigenes Stück · ${esc(title || (photo ? 'Foto' : 'Datei'))}</small><h2>Welche Stimme?</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
     <p class="lead">Das Spiel übt immer <b>eine Stimme</b>. Wähle, was du spielst.</p>
     <div class="col voices">${score.voices.map((v, i) => `<button class="btn opt" data-act="voice" data-i="${i}"><b>${esc(v.label)}</b><small>${v.count} Noten · ${v.clef === 'bass' ? 'Bassschlüssel' : 'Violinschlüssel'}${v.chords ? ' · mit Akkorden' : ''}</small></button>`).join('')}</div>
     ${score.voices.some(v => v.chords) ? `<h3 class="segq">Bei mehreren Noten gleichzeitig nehme ich …</h3><div class="segrow c2"><button class="btn opt seg ${pick === 'top' ? 'sel' : ''}" data-act="pick" data-v="top" aria-pressed="${pick === 'top'}"><b>die oberste Note</b><small>meist die Melodie</small></button><button class="btn opt seg ${pick === 'bottom' ? 'sel' : ''}" data-act="pick" data-v="bottom" aria-pressed="${pick === 'bottom'}"><b>die unterste Note</b><small>meist der Bass</small></button></div>` : ''}`, {
@@ -70,6 +87,7 @@ export function pieceEditor(app, piece, back, isNew, reduced, cut) {
   const cur = () => st.notes[st.sel] || null, $ = id => document.getElementById(id);
   app.backdrop('abend');
   app.screen(`<div class="maphead"><div><small class="kicker">Eigenes Stück</small><h2>${isNew ? 'Stimmen die Noten?' : 'Noten bearbeiten'}</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
+    ${piece.photo ? `<p class="note">Vom Foto gelesen. <b>Vergleiche Note für Note mit deinem Blatt</b> – auch die Vorzeichen. Beim Lesen kann ich mich irren. Eine Note antippen, dann mit <b>höher</b>, <b>tiefer</b>, ♯ und ♭ verbessern.</p><details class="pcphoto"><summary>Foto zum Vergleichen zeigen</summary><img src="${esc(piece.photo)}" alt="Dein Foto vom Notenblatt"></details>` : ''}
     ${reduced || cut ? `<p class="note">${reduced ? `Bei Akkorden steht hier nur die <b>${reduced === 'top' ? 'oberste' : 'unterste'}</b> Note. ` : ''}${cut ? `Das Stück ist sehr lang – hier steht nur der Anfang (${P.MAX_NOTES} Noten und Pausen).` : ''}</p>` : ''}
     <div class="pced"><div class="pcleft"><p class="muted" id="pcHelp"></p><div class="pcstrip" id="pcStrip" tabindex="0" aria-label="Die Noten des Stücks"></div></div><div class="pcctl">
     <div class="pcrow"><span class="pclab">Neue Note</span><div class="pcbtns" role="group" aria-label="Note anhängen">${LETTERS.map((l, i) => `<button class="btn sm let" data-act="add" data-l="${i}">${l}</button>`).join('')}<button class="btn sm" data-act="addrest">Pause</button></div></div>

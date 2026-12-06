@@ -141,7 +141,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 @media (prefers-reduced-motion:reduce){.node.next{animation:none}}
 .readbtn{position:absolute;top:10px;right:10px;z-index:2;font:inherit;font-weight:700;font-size:18px;background:#fff;border:3px solid var(--k);box-shadow:3px 3px 0 var(--k);padding:6px 12px;cursor:pointer;min-height:44px}.readbtn.on{background:var(--ye)}#stage.port .readbtn,#stage.phone .readbtn{position:static;float:right;margin:-4px -4px 8px 10px}.readbtn.inrow,#stage.port .readbtn.inrow,#stage.phone .readbtn.inrow{position:static;float:none;margin:0 auto 0 0;box-shadow:3px 3px 0 var(--k)}.sheet{position:relative}
 .fb.f4{--fr:4;--fs:.8}.fb.f4 .fc i{transform:scale(.9)}
-.pwl{margin:4px 0 8px}.offers .card{padding:10px 14px 14px;margin:0}.offers .card h3{margin:0}.offers .card p{margin:2px 0 8px}.offers .card .small{font-size:18px}.offers .bigno{white-space:nowrap}.offers .card.best{box-shadow:6px 6px 0 var(--k),inset 0 0 0 3px var(--ye)}
+.spinner{width:54px;height:54px;border:8px solid #E3D5B8;border-top-color:var(--k);border-radius:50%;animation:spin 1s linear infinite;margin:18px auto}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}.pcphoto{margin:6px 0 10px}.pcphoto summary{cursor:pointer;font-weight:700;padding:6px 0}.pcphoto img{display:block;max-width:100%;max-height:60vh;border:3px solid var(--k);margin-top:6px}.petcard .tip{font-size:15px;line-height:1.3;max-width:520px}#stage.phone:not(.port) .petcard > [data-pet] canvas{height:84px !important;width:auto !important}#stage.phone:not(.port) .petcard .lead{font-size:17px}#stage.phone:not(.port) .petcard .btn{margin-top:4px}.pwstep{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#FFF7DD;border:3px solid var(--k);padding:6px 10px;margin:6px 0}.pwstep span{font-size:18px}.pwl{margin:4px 0 8px}.offers .card{padding:10px 14px 14px;margin:0}.offers .card h3{margin:0}.offers .card p{margin:2px 0 8px}.offers .card .small{font-size:18px}.offers .bigno{white-space:nowrap}.offers .card.best{box-shadow:6px 6px 0 var(--k),inset 0 0 0 3px var(--ye)}
 .muted.small{font-size:16px;margin:6px 0}.coderow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:52px}.coderow .tlink{margin:0;padding:6px 0}#codeBox{display:inline-flex;gap:8px;align-items:center}#codeBox[hidden]{display:none}#codeBox input{font:inherit;font-size:20px;padding:6px 10px;border:4px solid var(--k);width:220px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .pwfoot .legal{margin:0;width:100%;text-align:center}.pwfoot{justify-content:center}
 .lockfull{display:inline-block;margin-left:6px;font-size:14px;font-weight:700;background:var(--ye);border:2px solid var(--k);padding:0 6px;vertical-align:middle}
@@ -1792,10 +1792,10 @@ window.NB_ROOT="../";
   function track(name, n = 1) {
     n = Math.round(n);
     if (!(n > 0)) return;
-    const ev = (CONFIG.shop ? "kauf/" : "test/") + name;
-    sent.push(ev);
+    const ev2 = (CONFIG.shop ? "kauf/" : "test/") + name;
+    sent.push(ev2);
     if (!CONFIG.apiUrl) return;
-    queue.set(ev, Math.min(MAX_N * 50, (queue.get(ev) || 0) + n));
+    queue.set(ev2, Math.min(MAX_N * 50, (queue.get(ev2) || 0) + n));
     if (!timer) timer = setTimeout(() => flushStats(), FLUSH_MS);
   }
   function flushStats() {
@@ -3067,7 +3067,7 @@ window.NB_ROOT="../";
     const voices = [], parts = kids(score, "part");
     parts.forEach((part, pi) => {
       let div = 1, pos = 0, last = 0, num2 = 0, den = 0, bpm = 0, pickup = 0, staves = 1;
-      const clefs = {}, ev = [];
+      const clefs = {}, ev2 = [];
       let mi = 0;
       for (const meas of kids(part, "measure")) {
         const start2 = pos;
@@ -3109,7 +3109,7 @@ window.NB_ROOT="../";
             const st = STEP[txt(pit, "step")], alt = Math.round(+txt(pit, "alter") || 0), oct = +txt(pit, "octave");
             if (st == null || !isFinite(oct)) continue;
             const ties = kids(el, "tie").map((t) => t.attrs.type);
-            ev.push({ staff: +txt(el, "staff") || 1, voice: txt(el, "voice") || "1", on, dur, step: Math.abs(alt) > 1 ? null : st + 7 * (oct - 4), alt, midi: 12 * (oct + 1) + SEMI3[st] + alt, tieStop: ties.includes("stop"), tieStart: ties.includes("start") });
+            ev2.push({ staff: +txt(el, "staff") || 1, voice: txt(el, "voice") || "1", on, dur, step: Math.abs(alt) > 1 ? null : st + 7 * (oct - 4), alt, midi: 12 * (oct + 1) + SEMI3[st] + alt, tieStop: ties.includes("stop"), tieStart: ties.includes("start") });
           }
         }
         pos = end;
@@ -3120,7 +3120,7 @@ window.NB_ROOT="../";
         mi++;
       }
       const groups = /* @__PURE__ */ new Map();
-      for (const e of ev) {
+      for (const e of ev2) {
         const k = e.staff + "/" + e.voice;
         if (!groups.has(k)) groups.set(k, []);
         groups.get(k).push(e);
@@ -3135,8 +3135,8 @@ window.NB_ROOT="../";
         const [s] = k.split("/"), c = clefs[+s] || clefs[1] || { sign: "G", oct: 0 }, shift = -12 * c.oct;
         const events = list.map((e) => ({ on: e.on, dur: e.dur, midi: e.midi + shift, step: e.step == null ? null : e.step - 7 * c.oct, alt: e.alt, tieStop: e.tieStop, tieStart: e.tieStart })), avg = events.reduce((a, e) => a + e.midi, 0) / events.length;
         const vi = [...groups.keys()].filter((x) => x.startsWith(s + "/")).sort((a, b) => a.localeCompare(b, "de", { numeric: true })).indexOf(k) + 1;
-        const label2 = [pname, staves > 1 ? +s === 1 ? "rechte Hand" : +s === 2 ? "linke Hand" : "Zeile " + s : "", perStaff[s] > 1 ? vi + ". Stimme" : ""].filter(Boolean).join(" \xB7 ") || "Melodie";
-        voices.push({ label: label2, clef: c.sign === "F" ? "bass" : c.sign === "G" ? "treble" : avg >= 58 ? "treble" : "bass", num: num2 || 4, den: den || 4, bpm: clampBpm(bpm), pickup, count: new Set(events.map((e) => e.on)).size, chords: hasChords(events), events });
+        const label3 = [pname, staves > 1 ? +s === 1 ? "rechte Hand" : +s === 2 ? "linke Hand" : "Zeile " + s : "", perStaff[s] > 1 ? vi + ". Stimme" : ""].filter(Boolean).join(" \xB7 ") || "Melodie";
+        voices.push({ label: label3, clef: c.sign === "F" ? "bass" : c.sign === "G" ? "treble" : avg >= 58 ? "treble" : "bass", num: num2 || 4, den: den || 4, bpm: clampBpm(bpm), pickup, count: new Set(events.map((e) => e.on)).size, chords: hasChords(events), events });
       }
     });
     if (!voices.length) throw new Error("In dieser Datei habe ich keine Noten gefunden.");
@@ -3751,7 +3751,7 @@ window.NB_ROOT="../";
         if (p.acct && p.acct.dirty) await sync(app, p);
         await logout(app, p, true);
         app.toast("Abgemeldet.");
-        app.profile ? map(app) : (app.state.current = null, Promise.resolve().then(() => (init_screens(), screens_exports)).then((S) => S.title(app)));
+        app.profile ? map(app) : (app.state.current = null, Promise.resolve().then(() => (init_screens(), screens_exports)).then((S2) => S2.title(app)));
       },
       keep: async () => {
         if (p.acct && p.acct.dirty) await sync(app, p);
@@ -3845,7 +3845,7 @@ window.NB_ROOT="../";
       init_anbieter();
       forgot = () => `Passwort vergessen? Schreib eine E-Mail an <b>${esc(ANBIETER.email)}</b> mit deinem Benutzernamen \u2013 wir setzen es zur\xFCck.`;
       val = (id) => (document.getElementById(id) || {}).value || "";
-      pwField = (id, label2, auto) => `<label class="fld">${label2}<span class="pwrow"><input id="${id}" type="password" autocomplete="${auto}" maxlength="100"><button type="button" class="btn sm" data-act="show" data-for="${id}">Zeigen</button></span></label>`;
+      pwField = (id, label3, auto) => `<label class="fld">${label3}<span class="pwrow"><input id="${id}" type="password" autocomplete="${auto}" maxlength="100"><button type="button" class="btn sm" data-act="show" data-for="${id}">Zeigen</button></span></label>`;
       showPw = (e) => {
         const i = document.getElementById(e.dataset.for);
         i.type = i.type === "password" ? "text" : "password";
@@ -3857,11 +3857,11 @@ window.NB_ROOT="../";
         e.textContent = msg;
         e.hidden = !msg;
       };
-      busy2 = (on, label2) => {
+      busy2 = (on, label3) => {
         const b = document.querySelector('#screen [data-act="ok"]');
         if (b) {
           b.disabled = on;
-          b.textContent = on ? "Einen Moment \u2026" : label2;
+          b.textContent = on ? "Einen Moment \u2026" : label3;
         }
       };
     }
@@ -4022,6 +4022,1275 @@ window.NB_ROOT="../";
     }
   });
 
+  // src/omr.js
+  function toGray(rgba, w, h) {
+    const g = new Uint8Array(w * h);
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29 >> 8;
+    return g;
+  }
+  function resize(g, w, h, nw, nh) {
+    const o = new Uint8Array(nw * nh), fx = w / nw, fy = h / nh;
+    if (fx > 1.5) {
+      for (let y = 0; y < nh; y++) {
+        const y0 = Math.floor(y * fy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * fy));
+        for (let x = 0; x < nw; x++) {
+          const x0 = Math.floor(x * fx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * fx));
+          let s = 0, n = 0;
+          for (let yy = y0; yy < y1 && yy < h; yy++) for (let xx = x0; xx < x1 && xx < w; xx++) {
+            s += g[yy * w + xx];
+            n++;
+          }
+          o[y * nw + x] = n ? s / n : 255;
+        }
+      }
+      return o;
+    }
+    for (let y = 0; y < nh; y++) {
+      const sy = Math.min(h - 1.001, Math.max(0, (y + 0.5) * fy - 0.5)), y0 = sy | 0, ay = sy - y0;
+      for (let x = 0; x < nw; x++) {
+        const sx = Math.min(w - 1.001, Math.max(0, (x + 0.5) * fx - 0.5)), x0 = sx | 0, ax = sx - x0, i = y0 * w + x0;
+        o[y * nw + x] = (g[i] * (1 - ax) + g[i + 1] * ax) * (1 - ay) + (g[i + w] * (1 - ax) + g[i + w + 1] * ax) * ay;
+      }
+    }
+    return o;
+  }
+  function rotate(g, w, h, deg) {
+    const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = w / 2, cy = h / 2, o = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const xi = cx + (x - cx) * c - (y - cy) * s, yi = cy + (x - cx) * s + (y - cy) * c;
+      if (xi < 0 || yi < 0 || xi >= w - 1 || yi >= h - 1) {
+        o[y * w + x] = 255;
+        continue;
+      }
+      const x0 = xi | 0, y0 = yi | 0, ax = xi - x0, ay = yi - y0, i = y0 * w + x0;
+      o[y * w + x] = (g[i] * (1 - ax) + g[i + 1] * ax) * (1 - ay) + (g[i + w] * (1 - ax) + g[i + w + 1] * ax) * ay;
+    }
+    return o;
+  }
+  function paperMap(g, w, h, bs) {
+    const nx = Math.max(1, Math.ceil(w / bs)), ny = Math.max(1, Math.ceil(h / bs)), P = new Float32Array(nx * ny), hist = new Uint32Array(256);
+    for (let by = 0; by < ny; by++) for (let bx = 0; bx < nx; bx++) {
+      hist.fill(0);
+      let n = 0;
+      const y0 = by * bs, x0 = bx * bs, y1 = Math.min(h, y0 + bs), x1 = Math.min(w, x0 + bs);
+      for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) {
+        hist[g[y * w + x]]++;
+        n++;
+      }
+      let c = 0, k = 0;
+      while (k < 255 && c + hist[k] < n * 0.8) {
+        c += hist[k];
+        k++;
+      }
+      P[by * nx + bx] = k;
+    }
+    const Q = new Float32Array(nx * ny);
+    for (let by = 0; by < ny; by++) for (let bx = 0; bx < nx; bx++) {
+      const v = [];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const yy = by + dy, xx = bx + dx;
+        if (yy >= 0 && yy < ny && xx >= 0 && xx < nx) v.push(P[yy * nx + xx]);
+      }
+      v.sort((a, b) => a - b);
+      Q[by * nx + bx] = v[v.length >> 1];
+    }
+    const m = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const fy = Math.min(ny - 1, Math.max(0, (y + 0.5) / bs - 0.5)), y0 = Math.floor(fy), y1 = Math.min(ny - 1, y0 + 1), ay = fy - y0;
+      for (let x = 0; x < w; x++) {
+        const fx = Math.min(nx - 1, Math.max(0, (x + 0.5) / bs - 0.5)), x0 = Math.floor(fx), x1 = Math.min(nx - 1, x0 + 1), ax = fx - x0;
+        m[y * w + x] = (Q[y0 * nx + x0] * (1 - ax) + Q[y0 * nx + x1] * ax) * (1 - ay) + (Q[y1 * nx + x0] * (1 - ax) + Q[y1 * nx + x1] * ax) * ay;
+      }
+    }
+    return m;
+  }
+  function meanMap(g, w, h, r) {
+    const W = w + 1, I = new Float64Array(W * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let row = 0;
+      for (let x = 0; x < w; x++) {
+        row += g[y * w + x];
+        I[(y + 1) * W + x + 1] = I[y * W + x + 1] + row;
+      }
+    }
+    const m = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+        m[y * w + x] = (I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0]) / ((y1 - y0) * (x1 - x0));
+      }
+    }
+    return m;
+  }
+  function binarize(g, m) {
+    const b = new Uint8Array(g.length);
+    for (let i = 0; i < g.length; i++) b[i] = isDark(g[i], m[i]) ? 1 : 0;
+    return b;
+  }
+  function noiseLevel(g, w, h) {
+    const hist = new Uint32Array(256);
+    let n = 0;
+    for (let y = 3; y < h; y += 3) for (let x = 3; x < w; x += 3) {
+      hist[Math.abs(g[y * w + x] - g[y * w + x - 3])]++;
+      n++;
+    }
+    let c = 0, k = 0;
+    while (k < 255 && c + hist[k] < n / 2) {
+      c += hist[k];
+      k++;
+    }
+    const med = k + (n / 2 - c) / Math.max(1, hist[k]);
+    return Math.max(5, Math.min(16, 3.5 * med / 0.954));
+  }
+  function vRuns(B, w, h) {
+    const o = new Uint16Array(w * h);
+    for (let x = 0; x < w; x++) {
+      let y = 0;
+      while (y < h) {
+        if (!B[y * w + x]) {
+          y++;
+          continue;
+        }
+        const y0 = y;
+        while (y < h && B[y * w + x]) y++;
+        const L2 = y - y0;
+        for (let k = y0; k < y; k++) o[k * w + x] = L2;
+      }
+    }
+    return o;
+  }
+  function hRuns(B, w, h) {
+    const o = new Uint16Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const r = y * w;
+      let x = 0;
+      while (x < w) {
+        if (!B[r + x]) {
+          x++;
+          continue;
+        }
+        const x0 = x;
+        while (x < w && B[r + x]) x++;
+        const L2 = x - x0;
+        for (let k = x0; k < x; k++) o[r + k] = L2;
+      }
+    }
+    return o;
+  }
+  function lineStats(B, w, h) {
+    const pair = new Float64Array(400), bt = new Float64Array(400 * 24);
+    for (let x = 0; x < w; x += 2) {
+      let y = 0, b = 0;
+      while (y < h) {
+        const v = B[y * w + x], y0 = y;
+        while (y < h && B[y * w + x] === v) y++;
+        const L2 = y - y0;
+        if (v) b = L2;
+        else {
+          if (b && y < h && b < 24 && b * 2 < L2 && b + L2 < 400) {
+            pair[b + L2]++;
+            bt[(b + L2) * 24 + b]++;
+          }
+          b = 0;
+        }
+      }
+    }
+    let s = 4;
+    for (let i = 4; i < 400; i++) {
+      const v = pair[i - 1] + pair[i] + pair[i + 1];
+      if (v > pair[s - 1] + pair[s] + pair[s + 1]) s = i;
+    }
+    let n = 0, ss = 0, tb = new Float64Array(24);
+    for (let i = s - 1; i <= s + 1; i++) {
+      n += pair[i];
+      ss += pair[i] * i;
+      for (let b = 1; b < 24; b++) tb[b] += bt[i * 24 + b];
+    }
+    let t = 1;
+    for (let b = 1; b < 24; b++) if (tb[b] > tb[t]) t = b;
+    let tn = 0, ts = 0;
+    for (let b = Math.max(1, t - 1); b <= Math.min(23, t + 1); b++) {
+      tn += tb[b];
+      ts += tb[b] * b;
+    }
+    return { t: tn ? ts / tn : t, s: n ? ss / n : s, votes: n };
+  }
+  function label(B, w, h) {
+    const L2 = new Int32Array(w * h), comps = [null], stack = new Int32Array(w * h);
+    let n = 0;
+    for (let i = 0; i < w * h; i++) {
+      if (!B[i] || L2[i]) continue;
+      n++;
+      let sp = 0;
+      stack[sp++] = i;
+      L2[i] = n;
+      let x0 = w, x1 = -1, y0 = h, y1 = -1, a = 0, sx = 0, sy = 0;
+      while (sp) {
+        const p = stack[--sp], y = p / w | 0, x = p - y * w;
+        a++;
+        sx += x;
+        sy += y;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx;
+            if (xx < 0 || xx >= w) continue;
+            const q3 = yy * w + xx;
+            if (B[q3] && !L2[q3]) {
+              L2[q3] = n;
+              stack[sp++] = q3;
+            }
+          }
+        }
+      }
+      comps.push({ id: n, x0, x1, y0, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, a, cx: sx / a, cy: sy / a });
+    }
+    return { L: L2, comps };
+  }
+  function fillHoles(B, w, h, maxA, maxW, maxH, minW = 0) {
+    const o = B.slice(), seen = new Uint8Array(w * h), st = new Int32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      if (B[i] || seen[i]) continue;
+      let sp = 0, n = 0, edge = false, x0 = w, x1 = 0, y0 = h, y1 = 0;
+      const list = [];
+      st[sp++] = i;
+      seen[i] = 1;
+      while (sp) {
+        const p = st[--sp], y = p / w | 0, x = p - y * w;
+        n++;
+        if (n <= maxA) list.push(p);
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge = true;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+        if (x > 0 && !B[p - 1] && !seen[p - 1]) {
+          seen[p - 1] = 1;
+          st[sp++] = p - 1;
+        }
+        if (x < w - 1 && !B[p + 1] && !seen[p + 1]) {
+          seen[p + 1] = 1;
+          st[sp++] = p + 1;
+        }
+        if (y > 0 && !B[p - w] && !seen[p - w]) {
+          seen[p - w] = 1;
+          st[sp++] = p - w;
+        }
+        if (y < h - 1 && !B[p + w] && !seen[p + w]) {
+          seen[p + w] = 1;
+          st[sp++] = p + w;
+        }
+      }
+      if (!edge && n <= maxA && x1 - x0 < maxW && y1 - y0 < maxH && (y1 - y0 + 1) * 4 >= x1 - x0 + 1 && x1 - x0 + 1 >= minW) for (const p of list) o[p] = 1;
+    }
+    return o;
+  }
+  function openEllipse(B, w, h, hw, hh) {
+    const half = [];
+    for (let dy = -hh; dy <= hh; dy++) half.push(Math.floor(hw * Math.sqrt(Math.max(0, 1 - (dy / (hh + 0.5)) ** 2))));
+    const left = new Uint16Array(w * h), right = new Uint16Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const r = y * w;
+      let c = 0;
+      for (let x = 0; x < w; x++) {
+        c = B[r + x] ? c + 1 : 0;
+        left[r + x] = c;
+      }
+      c = 0;
+      for (let x = w - 1; x >= 0; x--) {
+        c = B[r + x] ? c + 1 : 0;
+        right[r + x] = c;
+      }
+    }
+    const E = new Uint8Array(w * h);
+    for (let y = hh; y < h - hh; y++) for (let x = hw; x < w - hw; x++) {
+      let ok = 1;
+      for (let k = 0; k < half.length; k++) {
+        const q3 = (y + k - hh) * w + x, need = half[k] + 1;
+        if (left[q3] < need || right[q3] < need) {
+          ok = 0;
+          break;
+        }
+      }
+      E[y * w + x] = ok;
+    }
+    const near = new Uint16Array(w * h).fill(65535);
+    for (let y = 0; y < h; y++) {
+      const r = y * w;
+      let last = -1e5;
+      for (let x = 0; x < w; x++) {
+        if (E[r + x]) last = x;
+        near[r + x] = Math.min(65535, x - last);
+      }
+      last = 1e5;
+      for (let x = w - 1; x >= 0; x--) {
+        if (E[r + x]) last = x;
+        const d = last - x;
+        if (d < near[r + x]) near[r + x] = d;
+      }
+    }
+    const O = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!B[y * w + x]) continue;
+      for (let k = 0; k < half.length; k++) {
+        const yy = y - (k - hh);
+        if (yy < 0 || yy >= h) continue;
+        if (near[yy * w + x] <= half[k]) {
+          O[y * w + x] = 1;
+          break;
+        }
+      }
+    }
+    O.core = E;
+    return O;
+  }
+  function smooth(g, w, h) {
+    const o = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let s = 0, n = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= w) continue;
+          s += g[yy * w + xx] * (dx || dy ? 1 : 2);
+          n += dx || dy ? 1 : 2;
+        }
+      }
+      o[y * w + x] = s / n;
+    }
+    return o;
+  }
+  function prepare2(img) {
+    let { w, h, g } = img;
+    const big = Math.max(w, h);
+    if (big > 2600) {
+      const f2 = 2600 / big, nw = Math.round(w * f2), nh = Math.round(h * f2);
+      g = resize(g, w, h, nw, nh);
+      w = nw;
+      h = nh;
+    }
+    g = smooth(g, w, h);
+    NOISE = noiseLevel(g, w, h);
+    let m = meanMap(g, w, h, Math.max(15, Math.round(Math.min(w, h) / 40))), B = binarize(g, m), st = lineStats(B, w, h);
+    if (!(st.s > 4 && st.s < 120) || st.votes < 20) throw new Error("Ich finde auf dem Bild keine Notenlinien. Fotografiere das Blatt gerade von oben und so, dass es das Bild f\xFCllt.");
+    const f = S / st.s;
+    if (Math.abs(f - 1) > 0.06) {
+      const nw = Math.round(w * f), nh = Math.round(h * f);
+      if (nw * nh > 16e6) throw new Error("Die Noten sind auf dem Bild sehr klein. Fotografiere n\xE4her heran.");
+      g = resize(g, w, h, nw, nh);
+      w = nw;
+      h = nh;
+    }
+    NOISE = noiseLevel(g, w, h);
+    m = meanMap(g, w, h, Math.round(2.5 * S));
+    B = binarize(g, m);
+    const ang = skewAngle(B, w, h);
+    if (Math.abs(ang) > 0.15) {
+      g = rotate(g, w, h, ang);
+      m = meanMap(g, w, h, Math.round(2.5 * S));
+      B = binarize(g, m);
+    }
+    const paper = paperMap(g, w, h, Math.round(2 * S));
+    st = lineStats(B, w, h);
+    return { w, h, g, m, paper, B, t: Math.max(1, st.t), s: st.s, angle: ang, scale: f };
+  }
+  function skewAngle(B, w, h) {
+    const vr = vRuns(B, w, h), pts = [];
+    for (let y = 0; y < h; y += 1) for (let x = 2; x < w - 2; x += 2) {
+      const i = y * w + x;
+      if (B[i] && vr[i] <= 4 && B[i - 2] && B[i + 2]) pts.push(x, y);
+    }
+    if (pts.length < 200) return 0;
+    let best = 0, bestV = -1;
+    const H = new Float64Array(h + 2 * w);
+    const score = (a) => {
+      const t = Math.tan(a * Math.PI / 180);
+      H.fill(0);
+      for (let k = 0; k < pts.length; k += 2) {
+        const yy = Math.round(pts[k + 1] - pts[k] * t) + w;
+        if (yy >= 0 && yy < H.length) H[yy]++;
+      }
+      let v = 0;
+      for (let i = 0; i < H.length; i++) v += H[i] * H[i];
+      return v;
+    };
+    for (let a = -8; a <= 8.001; a += 0.5) {
+      const v = score(a);
+      if (v > bestV) {
+        bestV = v;
+        best = a;
+      }
+    }
+    let c = best;
+    for (let a = c - 0.45; a <= c + 0.451; a += 0.1) {
+      const v = score(a);
+      if (v > bestV) {
+        bestV = v;
+        best = a;
+      }
+    }
+    return best;
+  }
+  function findStaves(P) {
+    const { w, h, g, paper } = P, SW = 3 * S, strips = [], D = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const d = paper[i] - g[i];
+      D[i] = d > 0 ? Math.min(255, d) : 0;
+    }
+    const tmp = new Uint8Array(SW + 2), hist = new Uint16Array(256);
+    for (let x0 = 0; x0 + SW / 2 < w; x0 += SW) {
+      const x1 = Math.min(w, x0 + SW), n = x1 - x0, pr = new Float32Array(h);
+      for (let y2 = 0; y2 < h; y2++) {
+        const r = y2 * w;
+        hist.fill(0);
+        for (let x = x0; x < x1; x++) hist[D[r + x]]++;
+        let c = 0, k = 0;
+        while (k < 255 && c + hist[k] <= n / 2) {
+          c += hist[k];
+          k++;
+        }
+        pr[y2] = k;
+      }
+      const sorted = Array.from(pr).sort((a, b) => a - b), top = Math.min(60, sorted[Math.floor(h * 0.995)]), thr = Math.max(5, 0.7 * NOISE, 0.3 * top);
+      const lines = [];
+      let y = 0;
+      while (y < h) {
+        if (pr[y] < thr) {
+          y++;
+          continue;
+        }
+        let sw = 0, sy = 0;
+        const y0 = y;
+        while (y < h && pr[y] >= thr * 0.6) {
+          sw += pr[y];
+          sy += pr[y] * y;
+          y++;
+        }
+        if (y - y0 <= Math.max(3, 0.4 * S)) lines.push({ y: sy / sw, p: sw, th: y - y0 });
+      }
+      const found = [];
+      let i = 0;
+      while (i + 4 < lines.length) {
+        const ok = (k) => {
+          if (k + 4 >= lines.length) return 0;
+          const ys = lines.slice(k, k + 5).map((l) => l.y), d = [];
+          for (let j = 0; j < 4; j++) d.push(ys[j + 1] - ys[j]);
+          if (Math.min(...d) < 0.72 * S || Math.max(...d) > 1.35 * S || Math.max(...d) - Math.min(...d) > 0.3 * S) return 0;
+          return Math.min(...lines.slice(k, k + 5).map((l) => l.p));
+        };
+        const a = ok(i);
+        if (!a) {
+          i++;
+          continue;
+        }
+        const b = ok(i + 1);
+        if (b > a) {
+          i++;
+          continue;
+        }
+        found.push(lines.slice(i, i + 5).map((l) => l.y));
+        i += 5;
+      }
+      strips.push({ xc: (x0 + x1) / 2, x0, x1, staves: found });
+    }
+    const tracks = [];
+    strips.forEach((st, si) => {
+      for (const ys of st.staves) {
+        const cy = (ys[0] + ys[4]) / 2;
+        let best = null, bd = 1e9;
+        for (const tr of tracks) {
+          const last = tr.pts[tr.pts.length - 1], gap = si - last.si;
+          if (gap < 1 || gap > 8) continue;
+          const slope = tr.pts.length > 1 ? (last.cy - tr.pts[tr.pts.length - 2].cy) / (last.si - tr.pts[tr.pts.length - 2].si) : 0, pred = last.cy + slope * gap, d = Math.abs(pred - cy);
+          if (d < 0.45 * S + 0.1 * S * gap && d < bd) {
+            bd = d;
+            best = tr;
+          }
+        }
+        const pt = { si, xc: st.xc, ys, cy };
+        if (best) best.pts.push(pt);
+        else tracks.push({ pts: [pt] });
+      }
+    });
+    let staves = tracks.filter((tr) => tr.pts.length >= 3).map((tr) => ({ pts: cleanTrack(tr.pts) }));
+    staves.sort((a, b) => a.pts[0].si - b.pts[0].si);
+    const cyAt = (tr, si) => {
+      const p = tr.pts;
+      if (si <= p[0].si) return p[0].cy;
+      if (si >= p[p.length - 1].si) return p[p.length - 1].cy;
+      let k = 1;
+      while (p[k].si < si) k++;
+      const a = p[k - 1], b = p[k];
+      return a.cy + (b.cy - a.cy) * (si - a.si) / (b.si - a.si || 1);
+    };
+    for (let pass2 = 0; pass2 < 3; pass2++) for (let i = 0; i < staves.length; i++) for (let j = 0; j < staves.length; j++) {
+      if (i === j || !staves[i] || !staves[j]) continue;
+      const A = staves[i], Bt = staves[j];
+      const a0 = A.pts[0].si, a1 = A.pts[A.pts.length - 1].si, b0 = Bt.pts[0].si, b1 = Bt.pts[Bt.pts.length - 1].si, gap = Math.max(0, b0 - a1, a0 - b1);
+      if (gap > 40) continue;
+      const si = gap ? b0 > a1 ? b0 : b1 : Math.round((Math.max(a0, b0) + Math.min(a1, b1)) / 2), d = Math.abs(cyAt(A, gap && b0 > a1 ? a1 : si) - cyAt(Bt, si));
+      if (d < 0.6 * S + 0.02 * S * gap) {
+        const seen = new Set(A.pts.map((p) => p.si));
+        for (const p of Bt.pts) if (!seen.has(p.si)) A.pts.push(p);
+        A.pts.sort((x, y) => x.si - y.si);
+        staves[j] = null;
+      }
+    }
+    staves = staves.filter(Boolean).map((tr) => {
+      const pts = cleanTrack(tr.pts);
+      return { pts, x0: strips[pts[0].si].x0, x1: strips[pts[pts.length - 1].si].x1 };
+    }).filter((s) => s.pts.length >= 3);
+    for (const st of staves) for (const dir of [-1, 1]) {
+      const end = dir < 0 ? st.pts[0] : st.pts[st.pts.length - 1];
+      let x = end.xc, ys = end.ys.slice(), gap = 0, last = x, slope = 0;
+      const added = [];
+      {
+        const p = st.pts, k = dir < 0 ? Math.min(p.length - 1, 2) : Math.max(0, p.length - 3), o = p[k];
+        if (o !== end) slope = (end.ys[0] + end.ys[4] - (o.ys[0] + o.ys[4])) / 2 / (end.xc - o.xc);
+      }
+      const thr = Math.max(5, NOISE * 0.6), step = Math.max(2, Math.round(S / 3));
+      while (x + dir * step > 0 && x + dir * step < w - 1 && gap < 1.2 * S) {
+        x += dir * step;
+        for (let i = 0; i < 5; i++) ys[i] += slope * dir * step;
+        let bestD = 0, bestS = -1e9;
+        for (let d = -3; d <= 3; d++) {
+          let sum = 0, c = 0;
+          for (let i = 0; i < 5; i++) {
+            const y = Math.round(ys[i] + d);
+            if (y < 1 || y >= h - 1) continue;
+            let mx = 0;
+            for (let xx = x - 1; xx <= x + 1; xx++) mx = Math.max(mx, D[y * w + xx], (D[(y - 1) * w + xx] + D[(y + 1) * w + xx]) / 2);
+            sum += mx;
+            if (mx >= thr) c++;
+          }
+          const sc = sum - Math.abs(d) * 2 + (c >= 4 ? 1e3 : 0);
+          if (sc > bestS) {
+            bestS = sc;
+            bestD = d;
+          }
+        }
+        if (bestS >= 1e3) {
+          for (let i = 0; i < 5; i++) ys[i] += bestD * 0.5;
+          gap = 0;
+          last = x;
+          added.push({ si: -1, xc: x, ys: ys.slice(), cy: (ys[0] + ys[4]) / 2 });
+        } else gap += step;
+      }
+      if (dir < 0) {
+        st.x0 = Math.min(st.x0, last);
+        st.pts.unshift(...added.filter((_, i) => i % 3 === 2).reverse());
+      } else {
+        st.x1 = Math.max(st.x1, last);
+        st.pts.push(...added.filter((_, i) => i % 3 === 2));
+      }
+    }
+    const real = (st) => st.pts.filter((p) => p.si >= 0).length;
+    for (let i = 0; i < staves.length; i++) for (let j = 0; j < staves.length; j++) {
+      const A = staves[i], Bt = staves[j];
+      if (!A || !Bt || i === j) continue;
+      const o0 = Math.max(A.x0, Bt.x0), o1 = Math.min(A.x1, Bt.x1);
+      if (o1 - o0 < 0.3 * Math.min(A.x1 - A.x0, Bt.x1 - Bt.x0)) continue;
+      const xm = (o0 + o1) / 2;
+      if (Math.abs(yAt(A, xm, 2) - yAt(Bt, xm, 2)) < 3.5 * S) {
+        if (real(A) >= real(Bt)) staves[j] = null;
+        else staves[i] = null;
+      }
+    }
+    staves = staves.filter(Boolean);
+    staves.sort((a, b) => yAt(a, (Math.max(a.x0, b.x0) + Math.min(a.x1, b.x1)) / 2, 2) - yAt(b, (Math.max(a.x0, b.x0) + Math.min(a.x1, b.x1)) / 2, 2));
+    return staves;
+  }
+  function cleanTrack(pts) {
+    if (pts.length < 4) return pts;
+    const keep = [];
+    for (let i = 0; i < pts.length; i++) {
+      const nb = pts.slice(Math.max(0, i - 2), i).concat(pts.slice(i + 1, i + 3));
+      const med = nb.map((p) => p.cy).sort((a, b) => a - b)[nb.length >> 1];
+      if (Math.abs(pts[i].cy - med) < 0.6 * S + 0.08 * S * Math.abs(pts[i].si - pts[Math.min(pts.length - 1, i + 1)].si)) keep.push(pts[i]);
+    }
+    return keep.length >= 3 ? keep : pts;
+  }
+  function yAt(st, x, li) {
+    const p = st.pts;
+    if (x <= p[0].xc) {
+      if (p.length < 2) return p[0].ys[li];
+      const a2 = p[0], b2 = p[Math.min(p.length - 1, 2)];
+      return a2.ys[li] + (b2.ys[li] - a2.ys[li]) * (x - a2.xc) / (b2.xc - a2.xc || 1);
+    }
+    if (x >= p[p.length - 1].xc) {
+      const a2 = p[Math.max(0, p.length - 3)], b2 = p[p.length - 1];
+      return b2.ys[li] + (b2.ys[li] - a2.ys[li]) * (x - b2.xc) / (b2.xc - a2.xc || 1);
+    }
+    let k = 1;
+    while (p[k].xc < x) k++;
+    const a = p[k - 1], b = p[k];
+    return a.ys[li] + (b.ys[li] - a.ys[li]) * (x - a.xc) / (b.xc - a.xc);
+  }
+  function band(P, staves, k) {
+    const st = staves[k], { w, h, g, m } = P, xs = Math.max(0, Math.floor(st.x0 - 2 * S)), xe = Math.min(w - 1, Math.ceil(st.x1 + 2 * S)), W = xe - xs + 1, R = new Uint8Array(W * HB), G = new Uint8Array(W * HB).fill(255);
+    const prev = staves.slice(0, k).filter((o) => o.x1 > xs && o.x0 < xe).pop(), next = staves.slice(k + 1).find((o) => o.x1 > xs && o.x0 < xe);
+    const ymap = new Float32Array(W * HB), own0 = new Int16Array(W), own1 = new Int16Array(W);
+    for (let u = 0; u < W; u++) {
+      const x = xs + u, y0 = yAt(st, x, 0), y4 = yAt(st, x, 4), sp = (y4 - y0) / 4, lim0 = prev ? (yAt(prev, x, 4) + y0) / 2 : -1e9, lim1 = next ? (yAt(next, x, 0) + y4) / 2 : 1e9;
+      own0[u] = Math.max(0, Math.ceil(V0 + (Math.max(lim0, 0) - y0) * S / sp));
+      own1[u] = Math.min(HB - 1, Math.floor(V0 + (Math.min(lim1, h - 2) - y0) * S / sp));
+      for (let v = 0; v < HB; v++) {
+        const y = y0 + (v - V0) * sp / S;
+        ymap[v * W + u] = y;
+        if (y < 0 || y >= h - 1 || y < lim0 || y > lim1) continue;
+        const yi = y | 0, ay = y - yi, i = yi * w + x;
+        const gv = g[i] * (1 - ay) + g[i + w] * ay, mv = m[i] * (1 - ay) + m[i + w] * ay;
+        G[v * W + u] = gv;
+        R[v * W + u] = isDark(gv, mv) ? 1 : 0;
+      }
+    }
+    return { xs, W, R, G, ymap, own0, own1, xL: Math.max(0, Math.round(st.x0 - xs)), xR: Math.min(W - 1, Math.round(st.x1 - xs)) };
+  }
+  function readStaff(bd, t, opts = {}) {
+    const { W, R: R0 } = bd, H = HB, R = R0.slice(), vr0 = vRuns(R0, W, H);
+    const xL = bd.xL, xR = bd.xR;
+    const lt = Math.max(1, t);
+    const LY = [];
+    {
+      const win = Math.round(4 * S), half = win >> 1, thin = new Uint8Array(W * H);
+      for (let q3 = 0; q3 < W * H; q3++) thin[q3] = R0[q3] && vr0[q3] <= lt + 3 ? 1 : 0;
+      for (let i = 0; i < 5; i++) {
+        const centers = [], offs = [];
+        for (let wc = half; wc < W + half; wc += half) {
+          const u0 = Math.max(0, wc - half), u1 = Math.min(W, wc + half);
+          let best = -1, bo = 0;
+          const pr = [];
+          for (let d = -8; d <= 8; d++) {
+            const y = LINE(i) + d;
+            let c = 0;
+            for (let u = u0; u < u1; u++) c += thin[y * W + u];
+            pr.push(c);
+          }
+          for (let k = 1; k < pr.length - 1; k++) {
+            const v = pr[k - 1] + pr[k] + pr[k + 1];
+            if (v > best) {
+              best = v;
+              bo = k - 8;
+            }
+          }
+          if (best >= 0.5 * (u1 - u0)) {
+            let sw = 0, sy = 0;
+            for (let k = Math.max(0, bo + 8 - 2); k <= Math.min(16, bo + 8 + 2); k++) {
+              sw += pr[k];
+              sy += pr[k] * (k - 8);
+            }
+            centers.push(wc);
+            offs.push(sw ? sy / sw : bo);
+          }
+        }
+        const ly = new Float32Array(W);
+        for (let u = 0; u < W; u++) {
+          if (!centers.length) {
+            ly[u] = LINE(i);
+            continue;
+          }
+          let k = 0;
+          while (k < centers.length - 1 && centers[k + 1] < u) k++;
+          const c0 = centers[k], c1 = centers[Math.min(centers.length - 1, k + 1)];
+          ly[u] = LINE(i) + (u <= c0 || c1 === c0 ? offs[k] : u >= c1 ? offs[Math.min(centers.length - 1, k + 1)] : offs[k] + (offs[k + 1] - offs[k]) * (u - c0) / (c1 - c0));
+        }
+        LY.push(ly);
+      }
+    }
+    const lineBand = (i, u) => [Math.round(LY[i][u] - lt / 2 - 1), Math.round(LY[i][u] + lt / 2 + 1) + 1];
+    for (let i = 0; i < 5; i++) for (let u = 0; u < W; u++) {
+      const [a, b] = lineBand(i, u);
+      for (let y = a; y < b; y++) {
+        const q3 = y * W + u;
+        if (vr0[q3] <= lt + 2) R[q3] = 0;
+      }
+    }
+    const Rl = R.slice();
+    for (let i = 0; i < 5; i++) for (let u = 0; u < W; u++) {
+      const [a, b] = lineBand(i, u);
+      if (!R0[(a - 1) * W + u] && !R0[b * W + u]) for (let y = a; y < b; y++) Rl[y * W + u] = 0;
+    }
+    {
+      const hr = hRuns(R, W, H), vr2 = vRuns(R, W, H);
+      for (const sgn of [-1, 1]) for (let j = 1; j <= 5; j++) {
+        const yc = sgn < 0 ? LINE(0) - j * S : LINE(4) + j * S;
+        for (let y = Math.round(yc - lt / 2 - 2); y <= Math.round(yc + lt / 2 + 2); y++) {
+          if (y < 0 || y >= H) continue;
+          for (let u = 0; u < W; u++) {
+            const q3 = y * W + u;
+            if (R[q3] && vr2[q3] <= lt + 2 && hr[q3] >= 1.1 * S && hr[q3] <= 3.2 * S) R[q3] = 0;
+          }
+        }
+      }
+    }
+    for (let u = 0; u < W; u++) if (u < xL - 2 || u > xR + 3) for (let v = 0; v < H; v++) R[v * W + u] = 0;
+    const Rd = new Uint8Array(W * H);
+    for (let v = 0; v < H; v++) {
+      const r = v * W;
+      for (let u = 0; u < W; u++) if (R[r + u]) for (let k = Math.max(0, u - 2); k <= Math.min(W - 1, u + 2); k++) Rd[r + k] = 1;
+    }
+    const vr = vRuns(R, W, H), { L: full, comps: fc } = label(R, W, H);
+    const Rc = R.slice(), cw = Math.max(3, Math.round(0.65 * S));
+    for (let i = 0; i < 5; i++) {
+      const a = Math.round(Math.min(...LY[i]) - lt / 2 - 1), b = Math.round(Math.max(...LY[i]) + lt / 2 + 2);
+      for (let y = a; y < b; y++) {
+        const r = y * W, row = R.subarray(r, r + W);
+        let last = -1e5;
+        for (let u = 0; u < W; u++) {
+          if (row[u]) {
+            if (u - last > 1 && u - last <= cw) for (let k = last + 1; k < u; k++) Rc[r + k] = 1;
+            last = u;
+          }
+        }
+      }
+    }
+    const ehw = Math.max(3, Math.round(0.46 * S)), ehh = Math.max(2, Math.round(0.36 * S)), F = fillHoles(Rc, W, H, Math.round(0.6 * S * S), 1.3 * S, 0.9 * S, 0.42 * S), O = openEllipse(F, W, H, ehw, ehh), { comps: cores } = label(O.core, W, H);
+    const hc = [null];
+    for (let k = 1; k < cores.length; k++) {
+      const k0 = cores[k], x0 = Math.max(0, k0.x0 - ehw), x1 = Math.min(W - 1, k0.x1 + ehw), y0 = Math.max(0, k0.y0 - ehh), y1 = Math.min(H - 1, k0.y1 + ehh);
+      let a = 0, ink = 0;
+      for (let v = y0; v <= y1; v++) for (let u = x0; u <= x1; u++) {
+        const q3 = v * W + u;
+        if (O[q3]) {
+          a++;
+          if (R[q3]) ink++;
+        }
+      }
+      hc.push({ x0, x1, y0, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, a, ink, cx: k0.cx, cy: k0.cy });
+    }
+    const headArea = Math.PI / 4 * 1.25 * S * S, heads = [], headComp = /* @__PURE__ */ new Set();
+    for (let k = 1; k < hc.length; k++) {
+      const c = hc[k];
+      if (c.a < 0.3 * headArea || c.a > 2.4 * headArea || c.h > 1.5 * S || c.w > 2.4 * S || c.w < 0.8 * S || c.h < 0.55 * S) continue;
+      if (c.cy < LINE(0) - 5.5 * S || c.cy > LINE(4) + 5.5 * S) continue;
+      {
+        let a = Math.round(c.cx), b = a;
+        const r = Math.round(c.cy) * W;
+        while (a > 0 && R[r + a - 1]) a--;
+        while (b < W - 1 && R[r + b + 1]) b++;
+        if (b - a > 2.6 * S) continue;
+      }
+      if (c.w < 1.05 * S) {
+        let upLeft = false, right = false;
+        for (let u = Math.max(0, c.x0 - 2); u <= c.x0 + 0.3 * S; u++) {
+          let v = c.y0 + 2;
+          while (v > 0 && R[(v - 1) * W + u]) v--;
+          if (c.y0 - v >= 0.9 * S && vr[(c.y0 + 2) * W + u] >= 1.5 * S) upLeft = true;
+        }
+        for (let u = Math.round(c.x1 - 0.3 * S); u <= Math.min(W - 1, c.x1 + 2); u++) if (vr[Math.round(c.cy) * W + u] >= 1.5 * S) right = true;
+        if (upLeft && !right) continue;
+      }
+      let en = 0, ei = 0;
+      for (let v = Math.round(c.cy - 0.4 * S); v <= Math.round(c.cy + 0.4 * S); v++) for (let u = Math.round(c.cx - 0.5 * S); u <= Math.round(c.cx + 0.5 * S); u++) {
+        if (u < 0 || v < 0 || u >= W || v >= H) continue;
+        const dx = (u - c.cx) / (0.5 * S), dy = (v - c.cy) / (0.4 * S);
+        if (dx * dx + dy * dy > 1) continue;
+        en++;
+        if (R[v * W + u]) ei++;
+      }
+      heads.push({ ...c, hollow: ei / Math.max(1, en) < 0.78, pos: (() => {
+        const u = Math.min(W - 1, Math.max(0, Math.round(c.cx))), sp = (LY[4][u] - LY[0][u]) / 4;
+        return Math.round((LY[4][u] - c.cy) / (sp / 2));
+      })(), comp: full[Math.round(c.cy) * W + Math.round(c.cx)] || 0 });
+    }
+    for (const hd of heads) {
+      if (!hd.comp) {
+        for (let v = hd.y0; v <= hd.y1 && !hd.comp; v++) for (let u = hd.x0; u <= hd.x1; u++) if (full[v * W + u]) {
+          hd.comp = full[v * W + u];
+          break;
+        }
+      }
+      if (hd.comp) headComp.add(hd.comp);
+    }
+    const bars = [];
+    {
+      const cols = [];
+      for (let u = Math.max(0, xL - 2); u <= Math.min(W - 1, xR + 2); u++) {
+        let v0 = LINE(0) + 1;
+        if (!Rd[v0 * W + u] && !Rd[(v0 - 2) * W + u]) continue;
+        if (!Rd[v0 * W + u]) v0 -= 2;
+        while (v0 > 0 && Rd[(v0 - 1) * W + u]) v0--;
+        let v1 = v0;
+        while (v1 < H && Rd[v1 * W + u]) v1++;
+        if (v0 > LINE(0) + 0.3 * S || v1 < LINE(4) - 0.3 * S) continue;
+        if (!((v0 >= LINE(0) - 0.45 * S || v0 <= Math.max(bd.own0[u] + 2, LINE(0) - 3.2 * S)) && (v1 <= LINE(4) + 0.45 * S || v1 >= Math.min(bd.own1[u] - 2, LINE(4) + 3.2 * S)))) continue;
+        let c = null;
+        for (let k = -2; k <= 2 && !c; k++) {
+          const uu = u + k;
+          if (uu < 0 || uu >= W) continue;
+          c = fc[full[LINE(2) * W + uu]] || fc[full[(LINE(1) + 2) * W + uu]] || null;
+        }
+        if (!c || headComp.has(c.id)) continue;
+        cols.push({ u, c });
+      }
+      for (const { u, c } of cols) {
+        const l = bars[bars.length - 1];
+        if (l && u - l.x1 <= 1) {
+          l.x1 = u;
+          continue;
+        }
+        bars.push({ x: u, x1: u, comp: c.w <= 0.9 * S ? c.id : 0 });
+      }
+      for (let i = bars.length - 1; i >= 0; i--) {
+        if (bars[i].x1 - bars[i].x > 0.7 * S + 4) bars.splice(i, 1);
+        else {
+          bars[i].x += 2;
+          bars[i].x1 -= 2;
+        }
+      }
+      for (let i = bars.length - 1; i > 0; i--) if (bars[i].x - bars[i - 1].x1 <= 0.6 * S) {
+        bars[i - 1].x1 = bars[i].x1;
+        bars.splice(i, 1);
+      }
+    }
+    const barComp = new Set(bars.map((b) => b.comp).filter(Boolean));
+    const used = /* @__PURE__ */ new Set();
+    const free = (k) => k && !headComp.has(k) && !barComp.has(k);
+    const rTop = Math.max(0, Math.round(LINE(0) - 2.6 * S)), rBot = Math.min(H - 1, Math.round(LINE(4) + 2.6 * S)), atStaff = (k) => {
+      const c = fc[k];
+      return c && c.y1 >= LINE(0) - 0.4 * S && c.y0 <= LINE(4) + 0.4 * S;
+    }, colInk = (u) => {
+      let c = 0;
+      for (let v = rTop; v <= rBot; v++) {
+        const q3 = v * W + u;
+        if (Rl[q3] && atStaff(full[q3])) c++;
+      }
+      return c;
+    };
+    const longCol = (u) => bars.some((b) => u >= b.x - 3 && u <= b.x1 + 3);
+    let clef = null, clefEnd = xL + 0.5 * S, cs = Math.max(0, xL - Math.round(0.5 * S));
+    {
+      const fb = bars.find((b) => b.x < xL + 2.5 * S);
+      if (fb) cs = Math.max(cs, fb.x1 + 4);
+    }
+    {
+      let u = cs, start2 = -1, end = -1, gap = 0;
+      for (; u < Math.min(W, xL + 6 * S); u++) {
+        const ink = colInk(u) > 1 && !longCol(u);
+        if (ink) {
+          if (start2 < 0) start2 = u;
+          end = u;
+          gap = 0;
+        } else if (start2 >= 0 && ++gap > 0.22 * S) {
+          if (end - start2 >= 1.2 * S) break;
+          start2 = -1;
+          gap = 0;
+        }
+      }
+      if (start2 >= 0) cs = start2;
+      else end = cs;
+      if (end - cs > 3.2 * S) {
+        let e2 = cs;
+        for (const c of fc) if (c && c.x0 >= cs - 2 && c.x0 <= cs + 0.8 * S && c.y1 >= LINE(0) - 0.5 * S && c.y0 <= LINE(4) + 0.5 * S && c.h > S && !barComp.has(c.id) && c.x1 - cs <= 3.2 * S) e2 = Math.max(e2, c.x1);
+        for (const c of fc) if (c && c.x0 > e2 && c.x0 <= e2 + 0.5 * S && c.w < 0.6 * S && c.h < 0.6 * S) e2 = Math.max(e2, c.x1);
+        if (e2 - cs >= 1.2 * S) end = e2;
+      }
+      if (end - cs >= 1.2 * S && end - cs <= 3.6 * S) {
+        let y0 = H, y1 = 0;
+        for (let x = cs; x <= end; x++) {
+          if (longCol(x)) continue;
+          for (let v = rTop; v <= rBot; v++) {
+            const q3 = v * W + x;
+            if (!R[q3]) continue;
+            const c = fc[full[q3]];
+            if (c && c.y1 >= LINE(0) - 0.5 * S && c.y0 <= LINE(4) + 0.5 * S && c.h > 0.5 * S && !(c.w <= 0.7 * S && c.h >= 4 * S)) {
+              if (v < y0) y0 = v;
+              if (v > y1) y1 = v;
+            }
+          }
+        }
+        clefEnd = end;
+        for (const c of fc) if (c && c.x0 >= cs - 2 && c.x1 <= end + 0.7 * S && !headComp.has(c.id) && !barComp.has(c.id)) {
+          used.add(c.id);
+          if (c.w < 0.6 * S && c.h < 0.6 * S) clefEnd = Math.max(clefEnd, c.x1);
+        }
+        if (y0 < LINE(0) - 0.6 * S && y1 > LINE(4) + 0.6 * S) clef = "treble";
+        else if (y1 - y0 >= 2.3 * S && y1 - y0 <= 4.4 * S && y0 > LINE(0) - 1.2 * S && y1 < LINE(4) + 0.5 * S) clef = "bass";
+      }
+    }
+    let fifths = 0, keyEnd = clefEnd, timeEnd = clefEnd;
+    const ks = [];
+    {
+      const cand = fc.filter((c) => c && free(c.id) && c.x0 > clefEnd - 0.2 * S && c.x0 < clefEnd + 12 * S && c.y1 > LINE(0) - 2 * S && c.y0 < LINE(4) + S && c.h >= 1.4 * S).sort((a, b) => a.x0 - b.x0);
+      let last = clefEnd;
+      for (const c of cand) {
+        if (c.x0 - last > (ks.length ? 1.6 : 2.2) * S) break;
+        let kind = accKind(c, full, R, W);
+        if (!kind && ks.length && c.h >= 1.8 * S && c.h <= 3.4 * S && c.w >= 0.4 * S && c.w <= 1.3 * S) kind = ks[0];
+        if (!kind || kind === "natural") break;
+        if (heads.some((hd) => hd.cx > c.x0 - 0.3 * S && hd.cx < c.x1 + 1.2 * S && !(hd.cx < c.x1 && hd.cx > c.x0))) break;
+        ks.push(kind);
+        used.add(c.id);
+        last = c.x1;
+        keyEnd = c.x1;
+      }
+      const sharp = ks.filter((k) => k === "sharp").length, flat = ks.length - sharp;
+      fifths = Math.min(7, ks.length) * (sharp >= flat ? 1 : -1);
+      if (!ks.length) fifths = 0;
+      timeEnd = keyEnd;
+      const dig = fc.filter((c) => c && !barComp.has(c.id) && !used.has(c.id) && c.x0 > keyEnd - 0.2 * S && c.x0 < keyEnd + 3 * S && c.h >= 1.2 * S && c.h <= 4.4 * S && c.w >= 0.7 * S && c.w <= 2.2 * S && c.a >= 0.3 * c.w * c.h && c.y0 > LINE(0) - 0.8 * S && c.y1 < LINE(4) + 0.8 * S);
+      if (dig.length && Math.min(...dig.map((c) => c.y0)) < LINE(1) && Math.max(...dig.map((c) => c.y1)) > LINE(3)) {
+        const x0 = Math.min(...dig.map((c) => c.x0)), grp = dig.filter((c) => c.x0 < x0 + 1.5 * S);
+        {
+          const gx1 = Math.max(...grp.map((c) => c.x1));
+          for (const c of dig) if (!grp.includes(c) && c.x0 < gx1 - 0.2 * S) grp.push(c);
+        }
+        if (Math.min(...grp.map((c) => c.y0)) < LINE(1) && Math.max(...grp.map((c) => c.y1)) > LINE(3)) {
+          for (const c of grp) used.add(c.id);
+          timeEnd = Math.max(...grp.map((c) => c.x1));
+        }
+      }
+    }
+    const noteStart = Math.max(keyEnd, timeEnd) + 0.2 * S;
+    const ev2 = [];
+    for (const hd of heads) {
+      if (hd.cx < noteStart) continue;
+      let best = 0, sx = -1, top = 0, bot = 0;
+      const ry0 = Math.round(hd.cy - 0.35 * S), ry1 = Math.round(hd.cy + 0.35 * S);
+      for (const [ua, ub] of [[hd.x0 - 0.25 * S, hd.x0 + 0.35 * S], [hd.x1 - 0.35 * S, hd.x1 + 0.25 * S]]) for (let u = Math.max(0, Math.round(ua)); u <= Math.min(W - 1, Math.round(ub)); u++) {
+        if (bars.some((b) => u >= b.x - 1 && u <= b.x1 + 1)) continue;
+        for (let v = ry0; v <= ry1; v++) {
+          const q3 = v * W + u;
+          if (R[q3] && vr[q3] > best) {
+            best = vr[q3];
+            sx = u;
+            let t0 = v;
+            while (t0 > 0 && R[(t0 - 1) * W + u]) t0--;
+            top = t0;
+            bot = t0 + vr[q3] - 1;
+          }
+        }
+      }
+      const stem = best >= 2.3 * S;
+      let dur = hd.hollow ? stem ? 2 : 4 : 1, up = true, tip = 0, beams = 0;
+      if (stem) {
+        let v = Math.round(hd.cy);
+        up = (top + bot) / 2 < hd.cy;
+        tip = up ? top : bot;
+        hd.sx = sx;
+        hd.up = up;
+        void v;
+        if (!hd.hollow) {
+          let cnt = 0;
+          for (const off of [0.45, -0.45, 0.7, -0.7]) {
+            const u = Math.round(sx + off * S);
+            if (u < 0 || u >= W) continue;
+            let runs = 0, inRun = 0, len = 0;
+            const y0 = up ? tip - 2 : tip - 2.2 * S, y1 = up ? tip + 2.2 * S : tip + 2;
+            for (let y = Math.max(0, Math.round(y0)); y <= Math.min(H - 1, Math.round(y1)); y++) {
+              const b = R[y * W + u] && full[y * W + u] === hd.comp;
+              if (b) {
+                inRun = 1;
+                len++;
+              } else if (inRun) {
+                if (len >= 0.18 * S && len <= 1.1 * S) runs++;
+                inRun = 0;
+                len = 0;
+              }
+            }
+            if (inRun && len >= 0.18 * S && len <= 1.1 * S) runs++;
+            cnt = Math.max(cnt, runs);
+          }
+          beams = Math.min(3, cnt);
+          if (beams) dur = beams >= 2 ? 0.25 : 0.5;
+        }
+      }
+      {
+        const da = Math.round(hd.cx + 0.75 * S), db = Math.round(hd.cx + 1.9 * S), dy0 = Math.round(hd.cy - 0.75 * S), dy1 = Math.round(hd.cy + 0.75 * S);
+        for (const c of fc) {
+          if (!c || c.x0 <= da || c.x1 >= db || c.y0 <= dy0 || c.y1 >= dy1) continue;
+          if (c.h >= 0.2 * S && c.h <= 0.6 * S && c.w >= 0.2 * S && c.w <= 0.6 * S && c.a >= 0.5 * c.w * c.h) {
+            dur *= 1.5;
+            used.add(c.id);
+            break;
+          }
+        }
+      }
+      ev2.push({ type: "note", x: hd.cx, cx: hd.cx, cy: hd.cy, pos: hd.pos, dur, sx: hd.sx, up: hd.up, stem, tip: stem ? up ? top : bot : null, hollow: hd.hollow, comp: hd.comp, alt: null, x0: hd.x0 });
+    }
+    for (let i = ev2.length - 1; i >= 0; i--) {
+      const a = ev2[i];
+      if (a.type !== "note" || !a.stem) continue;
+      const far = a.up ? a.tip : a.tip;
+      if (ev2.some((b) => b !== a && b.type === "note" && Math.abs(b.cy - far) < 0.8 * S && Math.abs((b.up ? b.x0 + 0 : b.x0) - a.sx) < 1.6 * S && Math.abs(b.cx - a.sx) < 1.3 * S && b.stem && b.sx != null && Math.abs(b.sx - a.sx) <= 3)) ev2.splice(i, 1);
+    }
+    for (const n of ev2) {
+      if (n.type !== "note") continue;
+      let bestC = null, bestKind = null;
+      for (const c of fc) {
+        if (!c || !free(c.id) || used.has(c.id) || c.x1 > n.x0 + 0.15 * S || c.x1 < n.x0 - 1.7 * S || c.h < 1.6 * S || c.h > 3.8 * S) continue;
+        const kind = accKind(c, full, R, W);
+        if (!kind) continue;
+        const mid = (c.y0 + c.y1) / 2, ok = kind === "flat" ? c.y1 - n.cy > 0.1 * S && c.y1 - n.cy < 1 * S : Math.abs(mid - n.cy) < 0.45 * S;
+        if (!ok) continue;
+        if (!bestC || c.x1 > bestC.x1) {
+          bestC = c;
+          bestKind = kind;
+        }
+      }
+      if (bestC) {
+        n.alt = bestKind === "sharp" ? 1 : bestKind === "flat" ? -1 : 0;
+        used.add(bestC.id);
+        continue;
+      }
+      const x0 = Math.max(0, Math.round(n.x0 - 1.8 * S)), x1 = Math.round(n.x0 + 0.1 * S), y0 = Math.max(0, Math.round(n.cy - 2.2 * S)), y1 = Math.min(H - 1, Math.round(n.cy + 1.9 * S)), cw2 = x1 - x0 + 1, ch = y1 - y0 + 1;
+      if (cw2 < 4) continue;
+      const crop = new Uint8Array(cw2 * ch);
+      for (let v = 0; v < ch; v++) for (let u = 0; u < cw2; u++) {
+        const X = x0 + u, Y = y0 + v;
+        if (!R[Y * W + X]) continue;
+        if (heads.some((hd) => {
+          const dx = (X - hd.cx) / (0.62 * S), dy = (Y - hd.cy) / (0.5 * S);
+          return dx * dx + dy * dy <= 1;
+        })) continue;
+        crop[v * cw2 + u] = 1;
+      }
+      const { L: cl, comps: cc } = label(crop, cw2, ch);
+      let bk = null, bx = -1;
+      for (const c of cc) {
+        if (!c || c.h < 1.6 * S || c.h > 3.8 * S || c.x0 === 0) continue;
+        const kind = accKind(c, cl, crop, cw2);
+        if (!kind) continue;
+        const mid = y0 + (c.y0 + c.y1) / 2, yb = y0 + c.y1;
+        const ok = kind === "flat" ? yb - n.cy > 0.1 * S && yb - n.cy < 1 * S : Math.abs(mid - n.cy) < 0.45 * S;
+        if (ok && c.x1 > bx) {
+          bx = c.x1;
+          bk = kind;
+        }
+      }
+      if (bk) n.alt = bk === "sharp" ? 1 : bk === "flat" ? -1 : 0;
+    }
+    for (const c of fc) {
+      if (!c || !free(c.id) || used.has(c.id) || c.x0 < noteStart || c.x1 > xR) continue;
+      const r = restKind(c, full, R, W);
+      if (r) ev2.push({ type: "rest", x: c.cx, dur: r });
+    }
+    for (const b of bars) ev2.push({ type: "bar", x: b.x });
+    ev2.sort((a, b) => a.x - b.x);
+    return { clef, fifths, ks, events: ev2, xL, xR, bars: bars.length };
+  }
+  function accKind(c, full, R, W) {
+    const hS = c.h / S, wS = c.w / S;
+    if (hS < 1.6 || hS > 3.8 || wS < 0.35 || wS > 1.45) return null;
+    const vr = [];
+    for (let u = c.x0; u <= c.x1; u++) {
+      let best = 0, run = 0, top = -1, bt = -1, rt = -1;
+      for (let v = c.y0; v <= c.y1; v++) {
+        if (full[v * W + u] === c.id) {
+          if (!run) top = v;
+          run++;
+          if (run > best) {
+            best = run;
+            bt = top;
+            rt = v;
+          }
+        } else run = 0;
+      }
+      vr.push({ u, best, top: bt, bot: rt });
+    }
+    const strokes = [];
+    for (const s of vr) {
+      if (s.best < 0.55 * c.h) continue;
+      const l = strokes[strokes.length - 1];
+      if (l && s.u - l.u1 <= 1) {
+        l.u1 = s.u;
+        if (s.best > l.best) Object.assign(l, { best: s.best, top: s.top, bot: s.bot });
+      } else strokes.push({ u0: s.u, u1: s.u, best: s.best, top: s.top, bot: s.bot });
+    }
+    let sy = 0, ry = 0, rn = 0;
+    const sr = strokes.length ? strokes[0].u1 + 1 : c.x0 + c.w / 2;
+    for (let v = c.y0; v <= c.y1; v++) for (let u = c.x0; u <= c.x1; u++) if (full[v * W + u] === c.id) {
+      sy += v;
+      if (u > sr) {
+        ry += v;
+        rn++;
+      }
+    }
+    const comy = (sy / c.a - c.y0) / c.h, fill2 = c.a / (c.w * c.h), rcomy = rn ? (ry / rn - c.y0) / c.h : 0;
+    if (strokes.length === 1 && (comy > 0.55 || rcomy > 0.62) && strokes[0].u0 - c.x0 < 0.35 * c.w && hS <= 3.1) return "flat";
+    if (strokes.length >= 2) {
+      const a = strokes[0], b = strokes[strokes.length - 1], dTop = (b.top - a.top) / c.h, dBot = (b.bot - a.bot) / c.h;
+      if (dTop > 0.18 && dBot > 0.18 && wS < 0.85) return "natural";
+      if (wS >= 0.6 && fill2 > 0.25) return "sharp";
+      return wS < 0.8 ? "natural" : "sharp";
+    }
+    return null;
+  }
+  function restKind(c, full, R, W) {
+    const hS = c.h / S, wS = c.w / S, fill2 = c.a / (c.w * c.h);
+    if (hS >= 0.35 && hS <= 0.7 && wS >= 0.9 && wS <= 1.7 && fill2 > 0.8) {
+      if (Math.abs(c.y0 - LINE(1)) < 0.25 * S) return -1;
+      if (Math.abs(c.y1 - LINE(2)) < 0.25 * S) return 2;
+      return 0;
+    }
+    if (hS >= 2.2 && hS <= 3.3 && wS >= 0.55 && wS <= 1.25 && c.y0 > LINE(0) - 0.6 * S && c.y1 < LINE(4) + 0.6 * S && fill2 > 0.25 && fill2 < 0.6) return 1;
+    if (hS >= 1.3 && hS <= 2.3 && wS >= 0.65 && wS <= 1.3 && c.y0 > LINE(0) - 0.3 * S && c.y1 < LINE(4) + 0.3 * S && fill2 > 0.2 && fill2 < 0.55) {
+      let tl = 0, br = 0;
+      for (let v = c.y0; v <= c.y1; v++) for (let u = c.x0; u <= c.x1; u++) if (full[v * W + u] === c.id) {
+        if (v < c.y0 + c.h * 0.4 && u < c.x0 + c.w * 0.5) tl++;
+        if (v > c.y0 + c.h * 0.6 && u < c.x0 + c.w * 0.5) br++;
+      }
+      if (tl > 2 * br) return 0.5;
+    }
+    return 0;
+  }
+  function stepOf(pos, clef) {
+    return clef === "bass" ? pos - 10 : pos + 2;
+  }
+  function keyAlt(fifths) {
+    const a = [0, 0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < Math.abs(fifths); i++) a[(fifths > 0 ? SHARPS : FLATS)[i]] = fifths > 0 ? 1 : -1;
+    return a;
+  }
+  function staffNotes(r, clef) {
+    const ka = keyAlt(r.fifths), out = [];
+    let mem = {}, barSum = 0;
+    const barSums = [];
+    for (let i = 0; i < r.events.length; i++) {
+      const e = r.events[i];
+      if (e.type === "bar") {
+        mem = {};
+        barSums.push(barSum);
+        barSum = 0;
+        out.push({ bar: true });
+        continue;
+      }
+      if (e.type === "rest") {
+        out.push({ rest: true, dur: e.dur });
+        if (e.dur > 0) barSum += e.dur;
+        continue;
+      }
+      const step = stepOf(e.pos, clef), letter = (step % 7 + 7) % 7;
+      let alt;
+      if (e.alt != null) {
+        alt = e.alt;
+        mem[step] = alt;
+      } else alt = step in mem ? mem[step] : ka[letter];
+      const prev = out[out.length - 1];
+      const chord = prev && !prev.rest && !prev.bar && (e.stem && prev.sx != null && Math.abs(prev.sx - e.sx) <= 0.35 * S && prev.comp === e.comp || !e.stem && !prev.stem && Math.abs(prev.x - e.x) < 0.5 * S);
+      const n = { step, alt, dur: e.dur, x: e.x, sx: e.sx, stem: e.stem, comp: e.comp, chord: !!chord };
+      if (chord) n.dur = prev.dur;
+      else barSum += e.dur;
+      out.push(n);
+    }
+    barSums.push(barSum);
+    return { notes: out, barSums };
+  }
+  function recognize(img, opts = {}) {
+    const t0 = Date.now(), P = prepare2(img), staves = findStaves(P);
+    if (!staves.length) throw new Error("Ich finde auf dem Bild keine Notenzeilen. Fotografiere das Blatt gerade von oben, hell und scharf.");
+    const res = staves.map((st, k) => readStaff(band(P, staves, k), P.t, opts));
+    res.forEach((r, i) => {
+      if (!r.clef) {
+        const o = res[i - 2] || res[i + 2] || res[i - 1] || res[i + 1];
+        r.clef = o && o.clef || "treble";
+        r.guessClef = true;
+      }
+    });
+    const votes = {};
+    for (const r of res) votes[r.fifths] = (votes[r.fifths] || 0) + 1;
+    const fifths = +Object.keys(votes).sort((a, b) => votes[b] - votes[a] || Math.abs(b) - Math.abs(a))[0];
+    for (const r of res) r.fifths = fifths;
+    const grand = res.length >= 2 && res.length % 2 === 0 && res.every((r, i) => r.clef === (i % 2 ? "bass" : "treble"));
+    const groups = grand ? [{ label: "Obere Zeile \xB7 rechte Hand", idx: res.map((_, i) => i).filter((i) => i % 2 === 0) }, { label: "Untere Zeile \xB7 linke Hand", idx: res.map((_, i) => i).filter((i) => i % 2 === 1) }] : [{ label: "Melodie", idx: res.map((_, i) => i) }];
+    const voices = [];
+    for (const gr of groups) {
+      const clefs = gr.idx.map((i) => res[i].clef), clef = clefs.filter((c) => c === "bass").length > clefs.length / 2 ? "bass" : "treble", seq = [], sums = [];
+      for (const i of gr.idx) {
+        const sn = staffNotes(res[i], res[i].clef);
+        seq.push(...sn.notes);
+        sums.push(...sn.barSums.filter((s) => s > EPS2));
+      }
+      const cnt = {};
+      for (const s of sums) {
+        const k = Math.round(s * 4) / 4;
+        cnt[k] = (cnt[k] || 0) + 1;
+      }
+      let num2 = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || 4;
+      if (![2, 3, 4, 5, 6].includes(num2)) num2 = 4;
+      const events = [];
+      let on = 0, lastOn = 0;
+      for (const n of seq) {
+        if (n.bar) continue;
+        if (n.rest) {
+          on += n.dur < 0 ? num2 : n.dur;
+          continue;
+        }
+        if (n.chord) {
+          events.push(ev(n, lastOn));
+          continue;
+        }
+        lastOn = on;
+        events.push(ev(n, on));
+        on += n.dur;
+      }
+      const first = sums.length ? sums[0] : 0, pickup = first > EPS2 && first < num2 - EPS2 && sums.length > 1 ? first : 0;
+      if (events.length) voices.push({ label: gr.label, clef, num: num2, den: 4, bpm: 80, pickup, count: new Set(events.map((e) => e.on)).size, chords: hasChords2(events), events, fifths });
+    }
+    if (!voices.length) throw new Error("Ich habe Notenzeilen gefunden, aber keine Noten darin erkannt. Ist das Foto scharf und hell genug?");
+    return { title: "", voices, info: { ms: Date.now() - t0, staves: res.length, angle: P.angle, scale: P.scale, fifths, clefs: res.map((r) => r.clef), grand, perStaff: res.map((r) => ({ clef: r.clef, fifths: r.fifths, n: r.events.filter((e) => e.type === "note").length, bars: r.bars })) } };
+  }
+  function ev(n, on) {
+    const st = n.step, letter = (st % 7 + 7) % 7, oct = Math.floor(st / 7) + 4;
+    return { on, dur: n.dur, step: st, alt: n.alt, midi: 12 * (oct + 1) + SEMI4[letter] + n.alt, tieStop: false, tieStart: false };
+  }
+  function hasChords2(events) {
+    const seen = /* @__PURE__ */ new Set();
+    for (const e of events) {
+      if (seen.has(e.on)) return true;
+      seen.add(e.on);
+    }
+    return false;
+  }
+  function turn(img, dir) {
+    const { w, h, g } = img, o = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const nx = dir > 0 ? h - 1 - y : y, ny = dir > 0 ? x : w - 1 - x;
+      o[ny * h + nx] = g[y * w + x];
+    }
+    return { w: h, h: w, g: o };
+  }
+  function recognizePhoto(img) {
+    let first;
+    try {
+      return recognize(img);
+    } catch (e) {
+      first = e;
+    }
+    for (const d of [1, -1]) {
+      try {
+        const r = recognize(turn(img, d));
+        r.info.turned = d;
+        return r;
+      } catch (e) {
+      }
+    }
+    throw first;
+  }
+  var S, SEMI4, SHARPS, FLATS, EPS2, NOISE, isDark, V0, HB, LINE;
+  var init_omr = __esm({
+    "src/omr.js"() {
+      S = 18;
+      SEMI4 = [0, 2, 4, 5, 7, 9, 11];
+      SHARPS = [3, 0, 4, 1, 5, 2, 6];
+      FLATS = [6, 2, 5, 1, 4, 0, 3];
+      EPS2 = 1e-6;
+      NOISE = 10;
+      isDark = (g, m) => m - g > Math.max(NOISE, 0.12 * m);
+      V0 = 6 * S;
+      HB = 16 * S;
+      LINE = (i) => V0 + i * S;
+    }
+  });
+
   // src/pieceui.js
   function pieceSongLevel(piece, mode, bpm) {
     const song2 = toSong(piece);
@@ -4075,17 +5344,20 @@ window.NB_ROOT="../";
     app.backdrop("abend");
     app.screen(`<div class="maphead"><div><small class="kicker">Liederbuch \xB7 Eigenes St\xFCck</small><h2>Neues St\xFCck</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
     <p class="lead">Hol dir die Noten deines St\xFCcks ins Spiel. Danach kannst du sie <b>der Reihe nach spielen</b> oder dich <b>kreuz und quer abfragen</b> lassen.</p>${msg ? `<p class="note warn" role="alert" id="pcErr">${esc(msg)}</p>` : ""}
-    <div class="songmodes two">
-      <div class="card"><h3>Noten-Datei laden</h3><p>Aus einem Notenprogramm wie MuseScore: <b>Datei \u2192 Exportieren \u2192 MusicXML</b> (oder MIDI). Die Noten kommen fehlerfrei an.</p><button class="btn go" data-act="file">Datei ausw\xE4hlen</button><input type="file" id="pcFile" hidden></div>
+    <div class="songmodes">
+      <div class="card"><h3>Foto vom Notenblatt</h3><p>Fotografiere eine Seite <b>gerade von oben</b>, hell und scharf. Gedruckte Noten klappen am besten. Danach pr\xFCfst du, ob alles stimmt.</p><button class="btn go" data-act="photo">Foto machen oder w\xE4hlen</button><input type="file" id="pcPhoto" accept="image/*" hidden></div>
+      <div class="card"><h3>Noten-Datei laden</h3><p>Aus einem Notenprogramm wie MuseScore: <b>Datei \u2192 Exportieren \u2192 MusicXML</b> (oder MIDI). Die Noten kommen fehlerfrei an.</p><button class="btn" data-act="file">Datei ausw\xE4hlen</button><input type="file" id="pcFile" hidden></div>
       <div class="card"><h3>Selbst eintippen</h3><p>Tippe die Noten ab, wie sie auf deinem Blatt stehen \u2013 Note f\xFCr Note.</p><button class="btn" data-act="type">Noten eintippen</button></div>
-    </div><p class="muted">Immer eine Stimme: Bei Klaviernoten w\xE4hlst du die rechte oder die linke Hand. Ein Foto oder PDF kann das Spiel noch nicht lesen.</p>`, {
+    </div><p class="muted">Immer eine Stimme: Bei Klaviernoten w\xE4hlst du die rechte oder die linke Hand.</p>`, {
       back: () => songBook(app),
       type: () => pieceEditor(app, cleanPiece({ title: "", clef: "treble", notes: [] }), () => pieceNew(app), true),
-      file: () => document.getElementById("pcFile").click()
+      file: () => document.getElementById("pcFile").click(),
+      photo: () => document.getElementById("pcPhoto").click()
     }, "wide");
-    document.getElementById("pcFile").addEventListener("change", async (ev) => {
-      const f = ev.target.files && ev.target.files[0];
+    document.getElementById("pcFile").addEventListener("change", async (ev2) => {
+      const f = ev2.target.files && ev2.target.files[0];
       if (!f) return;
+      if (/^image\//.test(f.type)) return piecePhoto(app, f);
       try {
         const score = await readScoreFile(new Uint8Array(await f.arrayBuffer()), INSTR.shift);
         track("stueck/datei");
@@ -4094,17 +5366,51 @@ window.NB_ROOT="../";
         pieceNew(app, e.message || "Diese Datei kann ich nicht lesen.");
       }
     });
+    document.getElementById("pcPhoto").addEventListener("change", (ev2) => {
+      const f = ev2.target.files && ev2.target.files[0];
+      if (f) piecePhoto(app, f);
+    });
   }
-  function pieceVoices(app, score, fileName) {
+  async function piecePhoto(app, file) {
+    app.screen(`<div class="center"><small class="kicker">Eigenes St\xFCck \xB7 Foto</small><h2>Ich lese die Noten \u2026</h2><p class="lead">Notenlinien suchen, Schl\xFCssel und Vorzeichen erkennen, Note f\xFCr Note lesen. Das dauert ein paar Sekunden.</p><div class="spinner" aria-hidden="true"></div></div>`, {}, "wide");
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
+    let url = "";
+    try {
+      url = URL.createObjectURL(file);
+      const img = new Image();
+      img.src = url;
+      try {
+        await img.decode();
+      } catch (e) {
+        throw new Error("Dieses Bild kann der Browser nicht \xF6ffnen. Nimm bitte ein Foto als JPG oder PNG (beim iPhone: Kamera-Einstellungen \u2192 Formate \u2192 \u201EMaximale Kompatibilit\xE4t\u201C).");
+      }
+      const f = Math.min(1, 3e3 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * f)), h = Math.max(1, Math.round(img.naturalHeight * f)), c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, w, h);
+      x.drawImage(img, 0, 0, w, h);
+      const t0 = performance.now(), score = recognizePhoto({ w, h, g: toGray(x.getImageData(0, 0, w, h).data, w, h) });
+      track("stueck/foto");
+      track("stueck/foto-ms/" + (performance.now() - t0 < 2e3 ? "unter2s" : performance.now() - t0 < 5e3 ? "unter5s" : "laenger"));
+      pieceVoices(app, score, "", url);
+    } catch (e) {
+      if (url) URL.revokeObjectURL(url);
+      track("stueck/foto-fehler");
+      pieceNew(app, e.message || "Auf diesem Foto kann ich keine Noten lesen.");
+    }
+  }
+  function pieceVoices(app, score, fileName, photo = "") {
     let pick = "top";
     const title2 = (score.title || fileName || "").slice(0, 40);
     const open = (v) => {
       const line2 = lineOf(v, pick);
       if (!noteCount(line2)) return pieceNew(app, "In dieser Stimme liegen keine Noten im spielbaren Bereich.");
       if (isGuitar()) line2.clef = "treble";
-      pieceEditor(app, { ...line2, title: title2 }, () => score.voices.length > 1 || v.chords ? render() : pieceNew(app), true, v.chords ? pick : null, v.count > line2.notes.filter((n) => n.key).length + 5 && line2.notes.length >= MAX_NOTES);
+      pieceEditor(app, { ...line2, title: title2, photo }, () => score.voices.length > 1 || v.chords ? render() : pieceNew(app), true, v.chords ? pick : null, v.count > line2.notes.filter((n) => n.key).length + 5 && line2.notes.length >= MAX_NOTES);
     };
-    const render = () => app.screen(`<div class="maphead"><div><small class="kicker">Eigenes St\xFCck \xB7 ${esc(title2 || "Datei")}</small><h2>Welche Stimme?</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
+    const render = () => app.screen(`<div class="maphead"><div><small class="kicker">Eigenes St\xFCck \xB7 ${esc(title2 || (photo ? "Foto" : "Datei"))}</small><h2>Welche Stimme?</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
     <p class="lead">Das Spiel \xFCbt immer <b>eine Stimme</b>. W\xE4hle, was du spielst.</p>
     <div class="col voices">${score.voices.map((v, i) => `<button class="btn opt" data-act="voice" data-i="${i}"><b>${esc(v.label)}</b><small>${v.count} Noten \xB7 ${v.clef === "bass" ? "Bassschl\xFCssel" : "Violinschl\xFCssel"}${v.chords ? " \xB7 mit Akkorden" : ""}</small></button>`).join("")}</div>
     ${score.voices.some((v) => v.chords) ? `<h3 class="segq">Bei mehreren Noten gleichzeitig nehme ich \u2026</h3><div class="segrow c2"><button class="btn opt seg ${pick === "top" ? "sel" : ""}" data-act="pick" data-v="top" aria-pressed="${pick === "top"}"><b>die oberste Note</b><small>meist die Melodie</small></button><button class="btn opt seg ${pick === "bottom" ? "sel" : ""}" data-act="pick" data-v="bottom" aria-pressed="${pick === "bottom"}"><b>die unterste Note</b><small>meist der Bass</small></button></div>` : ""}`, {
@@ -4125,6 +5431,7 @@ window.NB_ROOT="../";
     const cur = () => st.notes[st.sel] || null, $ = (id) => document.getElementById(id);
     app.backdrop("abend");
     app.screen(`<div class="maphead"><div><small class="kicker">Eigenes St\xFCck</small><h2>${isNew ? "Stimmen die Noten?" : "Noten bearbeiten"}</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
+    ${piece.photo ? `<p class="note">Vom Foto gelesen. <b>Vergleiche Note f\xFCr Note mit deinem Blatt</b> \u2013 auch die Vorzeichen. Beim Lesen kann ich mich irren. Eine Note antippen, dann mit <b>h\xF6her</b>, <b>tiefer</b>, \u266F und \u266D verbessern.</p><details class="pcphoto"><summary>Foto zum Vergleichen zeigen</summary><img src="${esc(piece.photo)}" alt="Dein Foto vom Notenblatt"></details>` : ""}
     ${reduced || cut ? `<p class="note">${reduced ? `Bei Akkorden steht hier nur die <b>${reduced === "top" ? "oberste" : "unterste"}</b> Note. ` : ""}${cut ? `Das St\xFCck ist sehr lang \u2013 hier steht nur der Anfang (${MAX_NOTES} Noten und Pausen).` : ""}</p>` : ""}
     <div class="pced"><div class="pcleft"><p class="muted" id="pcHelp"></p><div class="pcstrip" id="pcStrip" tabindex="0" aria-label="Die Noten des St\xFCcks"></div></div><div class="pcctl">
     <div class="pcrow"><span class="pclab">Neue Note</span><div class="pcbtns" role="group" aria-label="Note anh\xE4ngen">${LETTERS2.map((l, i) => `<button class="btn sm let" data-act="add" data-l="${i}">${l}</button>`).join("")}<button class="btn sm" data-act="addrest">Pause</button></div></div>
@@ -4272,9 +5579,9 @@ window.NB_ROOT="../";
         strip2.scrollLeft = Math.max(0, want);
       }
     };
-    strip2.addEventListener("click", (ev) => {
+    strip2.addEventListener("click", (ev2) => {
       if (!cv2) return;
-      const r = cv2.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width * cv2.width, fy = (ev.clientY - r.top) / r.height * cv2.height + top, i = Math.floor((fx - X0 + 1) / SLOT);
+      const r = cv2.getBoundingClientRect(), fx = (ev2.clientX - r.left) / r.width * cv2.width, fy = (ev2.clientY - r.top) / r.height * cv2.height + top, i = Math.floor((fx - X0 + 1) / SLOT);
       if (i < 0 || i >= st.notes.length) return;
       if (i !== st.sel) {
         st.sel = i;
@@ -4472,6 +5779,7 @@ window.NB_ROOT="../";
       init_songui();
       init_training();
       init_stats();
+      init_omr();
       SLOT = 22;
       X0 = 40;
       freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -6482,7 +7790,7 @@ window.NB_ROOT="../";
   });
 
   // src/text.js
-  function label(t, text, x, y, o = {}) {
+  function label2(t, text, x, y, o = {}) {
     const size = o.size || 22;
     t.font = `${o.weight || 700} ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
     t.textAlign = o.align || "center";
@@ -6841,9 +8149,9 @@ window.NB_ROOT="../";
             const y = yOfPos(pl.pos) + 2.2;
             if (style === "solid") {
               if (pl.note) noteLabel(tx, pl.note, sx, y, { size: 19, color: "#FFFFFF", stroke: C.K });
-              else label(tx, "Start", sx, y, { size: 17, color: "#FFFFFF", stroke: C.K });
+              else label2(tx, "Start", sx, y, { size: 17, color: "#FFFFFF", stroke: C.K });
             } else if (style === "dashed" && this.hint) noteLabel(tx, pl.note, sx, y - 2, { size: 22, color: light ? C.CREAM : C.K });
-            else if (style === "ghost") label(tx, "?", sx, y - 2, { size: 22, color: "#FFFFFF", stroke: "rgba(38,54,75,.5)" });
+            else if (style === "ghost") label2(tx, "?", sx, y - 2, { size: 22, color: "#FFFFFF", stroke: "rgba(38,54,75,.5)" });
           }
         }
       };
@@ -7253,9 +8561,9 @@ window.NB_ROOT="../";
     const pegLine = "Der Pegasus fliegt dir ab jetzt im Spiel hinterher.";
     app.screen(
       one ? `<div class="petcard"><small class="kicker">Neues Tier freigeschaltet</small><h2>${peg ? "Der Pegasus" : esc(petName(one))}</h2><span data-pet="${one}" data-size="192"></span><p class="lead">Du hast \u201E${esc(peg ? WORLDS[PEGASUS_WORLD].name : lv ? lv.title : "")}\u201C geschafft!</p>
-    <p>${peg ? pegLine : "Dieses Tier wohnt jetzt in deiner Sammlung."}</p>${peg ? '<p class="muted">In deiner Sammlung kannst du jederzeit einen anderen Begleiter w\xE4hlen.</p>' : ""}
+    <p>${peg ? pegLine : "Dieses Tier wohnt jetzt in deiner Sammlung."} <span class="tip">Auf der Karte unter <b>Sammlung</b> w\xE4hlst du deinen <b>Begleiter</b> und einen <b>Hut</b> f\xFCr deine Figur.</span></p>
     <div class="row">${peg ? "" : '<button class="btn" data-act="take">Als Begleiter mitnehmen</button>'}<button class="btn go big" data-act="ok">Weiter</button></div></div>` : `<div class="petcard"><small class="kicker">Neue Tiere freigeschaltet</small><h2>${ids.length} neue Tiere</h2><div class="petrow">${ids.map((id) => `<span class="crcard pet"><span data-pet="${id}" data-size="72"></span><b>${esc(petName(id))}</b></span>`).join("")}</div>
-    <p>${peg ? pegLine + " " : ""}Alle Tiere wohnen jetzt in deiner Sammlung \u2013 dort kannst du deinen Begleiter w\xE4hlen.</p><div class="row"><button class="btn go big" data-act="ok">Weiter</button></div></div>`,
+    <p>${peg ? pegLine + " " : ""}Alle Tiere wohnen jetzt in deiner <b>Sammlung</b> \u2013 dort w\xE4hlst du <b>Begleiter</b> und <b>Hut</b>.</p><div class="row"><button class="btn go big" data-act="ok">Weiter</button></div></div>`,
       { ok: then, take: () => {
         p.buddy = one;
         app.save();
@@ -7393,8 +8701,8 @@ window.NB_ROOT="../";
     <div class="calib"><div class="dots">${[0, 1, 2].map((i) => `<i class="${i < cents.length ? "on" : ""}"></i>`).join("")}</div><p id="calMsg" role="status">${last}</p><div class="meter big" id="calMeter" aria-hidden="true">${"<i></i>".repeat(12)}</div></div>
     <div class="row"><button class="btn quiet" data-act="skip">Ohne Einstimmen weiter</button></div>`, { skip: () => finish(true) });
     app.calib = {
-      onNote(midi, ev) {
-        const dev = (midi - tuneMidi) * 100 + (ev ? ev.cents : 0);
+      onNote(midi, ev2) {
+        const dev = (midi - tuneMidi) * 100 + (ev2 ? ev2.cents : 0);
         if (Math.abs(dev) <= 80) {
           cents.push(dev);
           peaks.push(peak);
@@ -7487,9 +8795,14 @@ window.NB_ROOT="../";
   }
   function result(app, level, res) {
     const p = app.profile, nx = nextLevel(level), lastOfWorld = !nx || nx.world !== level.world, canNext = nx && levelUnlocked(p, nx);
+    const tipNow = res.freed.length && (p.tipColl || 0) < 3;
+    if (tipNow) {
+      p.tipColl = (p.tipColl || 0) + 1;
+      app.save();
+    }
     const best = res.bestTime ? `<p>Deine Zeit: <b>${fmtTime(res.time)}</b>${res.newBest ? " \u2013 neue Bestzeit!" : ` \xB7 Bestzeit ${fmtTime(res.bestTime)}`}</p>` : res.score != null ? `<p>${res.newBest ? "Neuer Rekord!" : `Dein Rekord: <b>${res.bestScore}</b> Punkte`}</p>` : "";
     app.screen(`<h2>${res.stars === 3 ? "Meisterhaft!" : res.stars === 2 ? "Stark gespielt!" : "Geschafft!"}</h2>${stars(res.stars, "huge pop")}<p>${res.line}</p>${best}
-    ${res.freed.length ? `<div class="freed"><p>Neu in deiner Sammlung:</p><div class="row tight">${res.freed.map((n) => `<span class="crcard"><span data-cr="${n.key}"></span><b>${nameHtml(n)}</b></span>`).join("")}</div></div>` : ""}
+    ${res.freed.length ? `<div class="freed"><p>Neu in deiner Sammlung:</p><div class="row tight">${res.freed.map((n) => `<span class="crcard"><span data-cr="${n.key}"></span><b>${nameHtml(n)}</b></span>`).join("")}</div>${tipNow ? '<p class="muted tip">Auf der Karte unter <b>Sammlung</b> w\xE4hlst du deinen <b>Begleiter</b> und einen <b>Hut</b> f\xFCr deine Figur.</p>' : ""}</div>` : ""}
     <div class="row"><button class="btn" data-act="map">Karte</button><button class="btn" data-act="again">Nochmal</button>${canNext || lastOfWorld && res.firstClear ? '<button class="btn go" data-act="next">Weiter</button>' : ""}</div>`, {
       map: () => map(app),
       again: () => levelCard(app, level),
@@ -7626,7 +8939,7 @@ window.NB_ROOT="../";
   }
   function settings(app, msg = "") {
     const p = app.profile, mic = { on: "an", off: "noch nicht eingeschaltet", denied: "nicht erlaubt", unsupported: "hier nicht verf\xFCgbar" }[app.audio.micState];
-    const tg = (act, on, label2, hint) => `<button class="toggle ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label2}</b><small>${hint}</small></span></button>`;
+    const tg = (act, on, label3, hint) => `<button class="toggle ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label3}</b><small>${hint}</small></span></button>`;
     app.screen(`<div class="maphead"><h2>Einstellungen</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="setgrid">
     <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, "Texte automatisch vorlesen", "Geschichte und Aufgaben werden vorgelesen (Stimme des Ger\xE4ts)") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
     <div class="card"><h3>Mikrofon</h3><p>Mikrofon: <b>${mic}</b></p><p>Kammerton: <b>${Math.round(p.a4 * 10) / 10} Hz</b></p><button class="btn sm" data-act="cal">Mikrofon testen und ${INSTR.name} einstimmen</button> <button class="btn sm" data-act="lvl">Nur Pegel anpassen</button><p class="muted">Pegel: ${(app.state.micGain || 1) > 1.2 ? `${String(app.state.micGain).replace(".", ",")}-fach verst\xE4rkt` : "normal"} (gilt f\xFCr dieses Ger\xE4t)</p><h3>Einstieg</h3><button class="btn sm" data-act="place">Einstufung machen</button> <button class="btn sm" data-act="info">Info und Datenschutz</button></div>
@@ -7636,12 +8949,12 @@ window.NB_ROOT="../";
     ${standalone() ? "" : `<div class="card" id="instCard"><h3>Als App aufs Ger\xE4t</h3>${window.__install ? '<p>Lege die Notenbr\xFCcke wie eine App auf deinen Startbildschirm \u2013 mit eigenem Symbol und im Vollbild.</p><button class="btn sm go" data-act="inst">Jetzt installieren</button>' : `<p>${isApple() ? "<b>iPad und iPhone:</b> In Safari auf <b>Teilen</b> tippen (K\xE4stchen mit Pfeil) und dann <b>\u201EZum Home-Bildschirm\u201C</b> w\xE4hlen." : "<b>Android und Computer:</b> Im Browser-Men\xFC <b>\u201EApp installieren\u201C</b> oder <b>\u201EZum Startbildschirm hinzuf\xFCgen\u201C</b> w\xE4hlen."}</p>`}<p class="muted">Auf iPad und iPhone beginnt die App mit leerem Spielstand. Nimm deinen Stand vorher mit dem Kurzcode oder dem QR-Code mit.</p></div>`}
     <div class="card"><h3>Profil und Vollversion</h3>${tg("unlock", p.unlockAll, "Alle Level freischalten", "Zum gezielten \xDCben einzelner Noten")}<button class="btn sm ${app._del ? "danger" : ""}" data-act="del">${app._del ? "Wirklich l\xF6schen? Nochmal tippen" : "Dieses Profil l\xF6schen"}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString("de-DE")}` : "Freigeschaltet" : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? "" : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}${CONFIG.payments ? `<p><a href="${CONFIG.root}kuendigen/" target="_blank" rel="noopener">Abo k\xFCndigen</a></p>` : ""}` : ""}</div></div><p class="note" role="status">${msg}</p>`, {
       inst: async () => {
-        const ev = window.__install;
-        if (!ev) return settings(app);
+        const ev2 = window.__install;
+        if (!ev2) return settings(app);
         window.__install = null;
         try {
-          ev.prompt();
-          await ev.userChoice;
+          ev2.prompt();
+          await ev2.userChoice;
         } catch (e) {
         }
         settings(app);
@@ -7805,7 +9118,7 @@ window.NB_ROOT="../";
     if (what) track("kaufseite/wegen/" + what.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-").replace(/[äöüß]/g, (c) => ({ \u00E4: "ae", \u00F6: "oe", \u00FC: "ue", \u00DF: "ss" })[c]));
     once(app.profile, "7-kaufseite-gesehen");
     const p = app.profile, a = p && p.acct, open = CONFIG.payments, again = () => paywall(app, level, "", what), n = LEVELS.length;
-    const buy = (label2, act) => open ? `<button class="btn go" data-act="${act}">${label2}</button>` : `<button class="btn" disabled>${label2}</button>`;
+    const buy = (label3, act) => open ? `<button class="btn go" data-act="${act}">${label3}</button>` : `<button class="btn" disabled>${label3}</button>`;
     const pay = async (plan) => {
       const err = (t) => {
         document.getElementById("kerr").textContent = t;
@@ -7825,6 +9138,7 @@ window.NB_ROOT="../";
     };
     app.screen(`<div class="maphead"><div><small class="kicker">F\xFCr Eltern</small><h2>Weiterspielen mit der Vollversion</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
     <p class="lead pwl">${what ? `<b>${esc(what)}</b> geh\xF6rt zur Vollversion.` : app.freeLeft ? `Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft \u2013 super!`} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschl\xFCssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene St\xFCcke und freies Training.</p>
+    ${a ? "" : `<div class="pwstep"><span><b>1.</b> Konto anlegen (kostenlos) \u2013 <b>2.</b> Abo w\xE4hlen</span><button class="btn sm go" data-act="acct">Konto anlegen</button></div>`}
     <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth.replace(" ", "&nbsp;")}</p><p class="small">pro Monat, monatlich k\xFCndbar</p>${buy("Abo starten", "month")}</div>
     <div class="card best"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear.replace(" ", "&nbsp;")}</p><p class="small">pro Jahr \u2013 nur ${(parseFloat(CONFIG.priceYear.replace(",", ".")) / 12).toFixed(2).replace(".", ",")}&nbsp;\u20AC im Monat</p>${buy("Abo starten", "year")}</div></div>
     <p class="muted small">${open ? `${esc(CONFIG.vatNote)}. Das Abo verl\xE4ngert sich automatisch um einen Monat bzw. ein Jahr, bis du k\xFCndigst \u2013 jederzeit online, auch ohne Anmeldung. Mit der Bestellung stimmst du den AGB zu. ` : `Der Kauf ist noch nicht freigeschaltet. `}${a ? `Angemeldet als <b>${esc(a.name)}</b>.` : "Zum Abo geh\xF6rt ein Konto, damit es auf jedem Ger\xE4t gilt."}</p>
@@ -7834,6 +9148,10 @@ window.NB_ROOT="../";
       back: () => map(app),
       month: () => pay("month"),
       year: () => pay("year"),
+      acct: () => {
+        track("kaufseite/konto-knopf");
+        accountScreen(app, again, again, "Zum Weiterspielen brauchst du ein Konto. Danach w\xE4hlst du das Abo.");
+      },
       code: (e) => {
         const b = document.getElementById("codeBox");
         b.hidden = !b.hidden;
@@ -7846,11 +9164,11 @@ window.NB_ROOT="../";
         }, v = document.getElementById("keyIn").value.trim();
         if (!v) return err("Bitte gib deinen Code ein.");
         try {
+          if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, "", what), "Ein Code geh\xF6rt zu einem Konto. Lege es an oder melde dich an \u2013 danach gibst du den Code nochmal ein.");
           if (/NBK/i.test(v)) {
             await app.activate(v);
             return notice(app, "Vollversion freigeschaltet", "Alle Welten sind jetzt offen. Viel Spa\xDF!");
           }
-          if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, "", what), "Ein Code geh\xF6rt zu einem Konto. Lege es an oder melde dich an \u2013 danach gibst du den Code nochmal ein.");
           const r = await redeem(app, p, v);
           if (!r.ok) return err(r.error || "Das hat nicht geklappt.");
           track("freigeschaltet-code");
@@ -7946,7 +9264,7 @@ window.NB_ROOT="../";
       };
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.21 \xB7 04.12.2026";
+      VERSION = "2.22 \xB7 06.12.2026";
     }
   });
 
@@ -8009,7 +9327,7 @@ window.NB_ROOT="../";
       if (!document.getElementById(token)) return;
       app.screen(
         `<div class="petcard"><small class="kicker">Aus dem Ei geschl\xFCpft</small><h2 id="hName">${esc(petName(id))}</h2><span class="hatchpet" data-pet="${id}" data-size="${before.tier >= 5 ? 240 : before.tier >= 3 ? 200 : 150}"></span><p class="lead">${esc(petName(id))} ist geschl\xFCpft und geh\xF6rt jetzt dir!</p>
-      <p id="hNext">${next ? `Im Nest liegt schon das n\xE4chste Ei. Es ist gr\xF6\xDFer und braucht <b>${days(next.days)}</b>.` : `Das war das letzte Ei \u2013 du hast alle ${EGGS.length} Tiere ausgebr\xFCtet!`}</p><p class="muted">${line(raw)}</p>
+      <p id="hNext">${next ? `Im Nest liegt schon das n\xE4chste Ei. Es ist gr\xF6\xDFer und braucht <b>${days(next.days)}</b>.` : `Das war das letzte Ei \u2013 du hast alle ${EGGS.length} Tiere ausgebr\xFCtet!`}</p><p class="muted">${line(raw)}</p><p class="muted tip">Auf der Karte unter <b>Sammlung</b> w\xE4hlst du deinen <b>Begleiter</b> und einen <b>Hut</b> f\xFCr deine Figur.</p>
       <div class="row"><button class="btn" data-act="take">Als Begleiter mitnehmen</button><button class="btn go big" data-act="ok">Weiter</button></div></div>`,
         { ok: () => map(app), take: () => {
           p.buddy = id;
@@ -8337,11 +9655,11 @@ window.NB_ROOT="../";
       drawClef(ctx2, this.clef, 6, line2);
       this.app.drawBuddy(ctx2, this, 20, 36, this.t, 0);
       this.parts.draw(ctx2, cam);
-      label(tx, String(song2.num || song2.meter), 40, yOfPos(6), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
-      label(tx, String(song2.den || 4), 40, yOfPos(2), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
+      label2(tx, String(song2.num || song2.meter), 40, yOfPos(6), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
+      label2(tx, String(song2.den || 4), 40, yOfPos(2), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
       if (this.mode !== "step" && this.beat < 0) {
         const n = Math.floor((this.beat + this.lead) / this.pulse + 1e-6) + 1;
-        label(tx, String(Math.max(1, n)), VIEW_W * 0.55, yOfPos(4), { size: 150, color: "#FFFFFF", stroke: C.K });
+        label2(tx, String(Math.max(1, n)), VIEW_W * 0.55, yOfPos(4), { size: 150, color: "#FFFFFF", stroke: C.K });
       }
     }
   };
@@ -8612,10 +9930,10 @@ window.NB_ROOT="../";
       }
       this.right.appendChild(kb);
     }
-    key(midi, cls, label2) {
+    key(midi, cls, label3) {
       const k = document.createElement("button");
       k.className = cls;
-      k.innerHTML = label2 ? `<span>${label2}</span>` : "";
+      k.innerHTML = label3 ? `<span>${label3}</span>` : "";
       k.setAttribute("aria-label", "Taste " + noteOfMidi(midi).key);
       k.tabIndex = -1;
       k.addEventListener("pointerdown", (e) => {
@@ -8886,7 +10204,7 @@ window.NB_ROOT="../";
       drawClef(ctx2, this.clef, 6, line2);
       this.app.drawBuddy(ctx2, this, 18, 38, this.t, this.freeze > 0 ? 0 : Math.abs(Math.sin(this.t * 4)) * 2);
       this.parts.draw(ctx2);
-      label(tx, "Tor", GATE - 9, yOfPos(12.6), { size: 18, color: "#FFFFFF", stroke: C.RED });
+      label2(tx, "Tor", GATE - 9, yOfPos(12.6), { size: 18, color: "#FFFFFF", stroke: C.RED });
     }
   };
 
@@ -9074,7 +10392,7 @@ window.NB_ROOT="../";
             ctx2.globalAlpha = 1;
           }
         }
-        if (tk.word) label(tx, tk.word[i], x, 126, { size: 30, color: i < this.placed.length ? "#B4EB6B" : "#FFFFFF", stroke: C.K });
+        if (tk.word) label2(tx, tk.word[i], x, 126, { size: 30, color: i < this.placed.length ? "#B4EB6B" : "#FFFFFF", stroke: C.K });
       }
       this.app.drawBuddy(ctx2, this, 18, 38, this.t, Math.abs(Math.sin(this.t * 4)) * 2);
       this.parts.draw(ctx2);
@@ -9274,7 +10592,7 @@ window.NB_ROOT="../";
       this.app.drawBuddy(ctx2, this, 72, 46, this.t, Math.sin(this.hop * Math.PI) * 7);
       if (this.count > 0) {
         const n = Math.ceil(this.count);
-        label(tx, String(n), NOTE_X + 10, yOfPos(4), { size: 150 + 40 * (this.count - Math.floor(this.count)), color: "#FFFFFF", stroke: C.K });
+        label2(tx, String(n), NOTE_X + 10, yOfPos(4), { size: 150 + 40 * (this.count - Math.floor(this.count)), color: "#FFFFFF", stroke: C.K });
         return;
       }
       const off = (1 - this.slide) * (1 - this.slide) * (NEXT_X - NOTE_X), sh = this.shake > 0 ? Math.round(Math.sin(this.shake * 60) * 1.5) : 0, x = q(NOTE_X + off) + sh, y = yOfPos(c.pos);
@@ -10039,15 +11357,15 @@ window.NB_ROOT="../";
       this.last = ts;
       const sc = this.scene;
       if (!this.paused || this.calib) {
-        const ev = this.audio.poll(ts), sink = this.calib || (this.$("screen").hidden ? sc : null);
-        if (ev && sink && sink.onNote && (this.calib || this.listening)) sink.onNote(ev.midi + INSTR.shift, ev);
+        const ev2 = this.audio.poll(ts), sink = this.calib || (this.$("screen").hidden ? sc : null);
+        if (ev2 && sink && sink.onNote && (this.calib || this.listening)) sink.onNote(ev2.midi + INSTR.shift, ev2);
         if (this.calib) this.calib.level(this.audio.level);
         else if (sc && sc.isLevel && sc.onNote) {
           const h = this.listening ? this.audio.heard : null;
           this.panel.setLevel(this.listening ? this.audio.level : 0);
           this.panel.setHeard(h ? h.midi + INSTR.shift : null);
         }
-        if (ev) {
+        if (ev2) {
           this.lastAct = ts;
           this.lvHeard = ts;
         }

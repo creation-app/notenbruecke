@@ -51,7 +51,7 @@ function hatch(app, before, r, raw) {
   setTimeout(() => {
     if (!document.getElementById(token)) return; // inzwischen woanders
     app.screen(`<div class="petcard"><small class="kicker">Aus dem Ei geschlüpft</small><h2 id="hName">${esc(petName(id))}</h2><span class="hatchpet" data-pet="${id}" data-size="${before.tier >= 5 ? 240 : before.tier >= 3 ? 200 : 150}"></span><p class="lead">${esc(petName(id))} ist geschlüpft und gehört jetzt dir!</p>
-      <p id="hNext">${next ? `Im Nest liegt schon das nächste Ei. Es ist größer und braucht <b>${days(next.days)}</b>.` : `Das war das letzte Ei – du hast alle ${EGGS.length} Tiere ausgebrütet!`}</p><p class="muted">${line(raw)}</p>
+      <p id="hNext">${next ? `Im Nest liegt schon das nächste Ei. Es ist größer und braucht <b>${days(next.days)}</b>.` : `Das war das letzte Ei – du hast alle ${EGGS.length} Tiere ausgebrütet!`}</p><p class="muted">${line(raw)}</p><p class="muted tip">Auf der Karte unter <b>Sammlung</b> wählst du deinen <b>Begleiter</b> und einen <b>Hut</b> für deine Figur.</p>
       <div class="row"><button class="btn" data-act="take">Als Begleiter mitnehmen</button><button class="btn go big" data-act="ok">Weiter</button></div></div>`,
     { ok: () => map(app), take: () => { p.buddy = id; app.save(); app.refreshLook(); app.audio.sfx('ok'); map(app); } });
     app.audio.fanfare(3);
