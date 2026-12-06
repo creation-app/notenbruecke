@@ -3,7 +3,7 @@ const KEY = 'notenbruecke.v1';
 let memory = null; // Ausweichspeicher, falls localStorage fehlt
 
 export function newProfile(name, hero = 0, mode = 'abenteuer') {
-  return { id: Math.random().toString(36).slice(2, 10), name: String(name).slice(0, 14), hero, mode, levels: {}, notes: {}, conf: {},
+  return { id: Math.random().toString(36).slice(2, 10), name: String(name).slice(0, 20), hero, mode, levels: {}, notes: {}, conf: {},
     creatures: [], days: {}, a4: 440, keys: false, unlockAll: false, regenBest: 0, seenIntro: false };
 }
 export function emptyState() { return { v: 1, profiles: [], current: null }; }

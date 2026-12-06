@@ -1505,7 +1505,7 @@ window.NB_ROOT="../";
   function newProfile(name, hero = 0, mode = "abenteuer") {
     return {
       id: Math.random().toString(36).slice(2, 10),
-      name: String(name).slice(0, 14),
+      name: String(name).slice(0, 20),
       hero,
       mode,
       levels: {},
@@ -8344,7 +8344,7 @@ window.NB_ROOT="../";
   function newProf(app, withAccount) {
     let hero = 0, mode = "abenteuer", instr = "klavier";
     const render = () => app.screen(`<h2>Neues Profil</h2>${withAccount ? '<p class="note">Erst dein Profil, im n\xE4chsten Schritt dein Konto.</p>' : ""}<div class="fld">Mein Instrument<div class="row instr">${INSTRUMENTS.map((i) => `<button class="btn opt ${instr === i.id ? "sel" : ""}" data-act="instr" data-v="${i.id}" aria-pressed="${instr === i.id}"><b>${i.name}</b></button>`).join("")}</div></div>
-    <label class="fld">Dein Name<input id="pname" maxlength="14" autocomplete="off" value="${esc(app._pn || "")}"></label>
+    <label class="fld">Dein Name<input id="pname" maxlength="20" autocomplete="off" value="${esc(app._pn || "")}"></label>
     <div class="fld">Deine Figur<div class="heroes">${HEROES.map((h, i) => `<button class="hpick ${i === hero ? "sel" : ""}" data-act="hero" data-i="${i}" aria-label="Figur ${h.name}"><span data-hero="${i}" data-size="60"></span></button>`).join("")}</div></div>
     <div class="fld">So m\xF6chte ich spielen<div class="row"><button class="btn opt ${mode === "abenteuer" ? "sel" : ""}" data-act="mode" data-m="abenteuer"><b>Abenteuer</b><small>Mit mehr Tipps und ohne Zeitdruck</small></button>
     <button class="btn opt ${mode === "profi" ? "sel" : ""}" data-act="mode" data-m="profi"><b>Profi</b><small>Mit Stoppuhr, Serien und weniger Tipps</small></button></div></div>
@@ -8396,7 +8396,7 @@ window.NB_ROOT="../";
   }
   function importScreen(app, back) {
     app.screen(`<h2>Spielstand-Code eingeben</h2><p>Tippe deinen Kurzcode ein (12 Zeichen) oder f\xFCge einen Spielstand-Link ein.</p><textarea id="codeIn" rows="3" spellcheck="false" autocapitalize="characters" aria-label="Spielstand-Code"></textarea>
-    <label class="fld">Dein Name (nur beim Kurzcode n\xF6tig)<input id="codeName" maxlength="14" autocomplete="off"></label><p class="err" id="cerr" role="alert"></p>
+    <label class="fld">Dein Name (nur beim Kurzcode n\xF6tig)<input id="codeName" maxlength="20" autocomplete="off"></label><p class="err" id="cerr" role="alert"></p>
     <div class="row"><button class="btn" data-act="back">Zur\xFCck</button><button class="btn go" data-act="ok">Laden</button></div>`, {
       back: () => (back || profiles)(app),
       ok: async () => {
@@ -8410,7 +8410,7 @@ window.NB_ROOT="../";
             p = importShort(raw, { klavier: idsOf(SETS.klavier), gitarre: idsOf(SETS.gitarre) });
             const nm = document.getElementById("codeName").value.trim();
             if (!nm) throw new Error("Bitte gib noch deinen Namen ein.");
-            p.name = nm.slice(0, 14);
+            p.name = nm.slice(0, 20);
             SETS[p.instr || "klavier"].levels.forEach((l) => {
               if (p.levels[l.id] && l.type !== "regen") l.notes.forEach((k) => {
                 if (!p.creatures.includes(k)) p.creatures.push(k);
@@ -9278,7 +9278,7 @@ window.NB_ROOT="../";
       };
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.23 \xB7 06.12.2026";
+      VERSION = "2.24 \xB7 06.12.2026";
     }
   });
 

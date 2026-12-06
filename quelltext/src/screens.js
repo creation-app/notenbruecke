@@ -84,7 +84,7 @@ export function accountNews(app, then) {
 function newProf(app, withAccount) {
   let hero = 0, mode = 'abenteuer', instr = 'klavier';
   const render = () => app.screen(`<h2>Neues Profil</h2>${withAccount ? '<p class="note">Erst dein Profil, im nächsten Schritt dein Konto.</p>' : ''}<div class="fld">Mein Instrument<div class="row instr">${INSTRUMENTS.map(i => `<button class="btn opt ${instr === i.id ? 'sel' : ''}" data-act="instr" data-v="${i.id}" aria-pressed="${instr === i.id}"><b>${i.name}</b></button>`).join('')}</div></div>
-    <label class="fld">Dein Name<input id="pname" maxlength="14" autocomplete="off" value="${esc(app._pn || '')}"></label>
+    <label class="fld">Dein Name<input id="pname" maxlength="20" autocomplete="off" value="${esc(app._pn || '')}"></label>
     <div class="fld">Deine Figur<div class="heroes">${HEROES.map((h, i) => `<button class="hpick ${i === hero ? 'sel' : ''}" data-act="hero" data-i="${i}" aria-label="Figur ${h.name}"><span data-hero="${i}" data-size="60"></span></button>`).join('')}</div></div>
     <div class="fld">So möchte ich spielen<div class="row"><button class="btn opt ${mode === 'abenteuer' ? 'sel' : ''}" data-act="mode" data-m="abenteuer"><b>Abenteuer</b><small>Mit mehr Tipps und ohne Zeitdruck</small></button>
     <button class="btn opt ${mode === 'profi' ? 'sel' : ''}" data-act="mode" data-m="profi"><b>Profi</b><small>Mit Stoppuhr, Serien und weniger Tipps</small></button></div></div>
@@ -97,10 +97,10 @@ function newProf(app, withAccount) {
 }
 function importScreen(app, back) {
   app.screen(`<h2>Spielstand-Code eingeben</h2><p>Tippe deinen Kurzcode ein (12 Zeichen) oder füge einen Spielstand-Link ein.</p><textarea id="codeIn" rows="3" spellcheck="false" autocapitalize="characters" aria-label="Spielstand-Code"></textarea>
-    <label class="fld">Dein Name (nur beim Kurzcode nötig)<input id="codeName" maxlength="14" autocomplete="off"></label><p class="err" id="cerr" role="alert"></p>
+    <label class="fld">Dein Name (nur beim Kurzcode nötig)<input id="codeName" maxlength="20" autocomplete="off"></label><p class="err" id="cerr" role="alert"></p>
     <div class="row"><button class="btn" data-act="back">Zurück</button><button class="btn go" data-act="ok">Laden</button></div>`, { back: () => (back || profiles)(app),
     ok: async () => { try { const raw = document.getElementById('codeIn').value.trim(); let p; const link = /#s=([A-Za-z0-9_-]+)/.exec(raw);
-      if (link) p = await importPayload(link[1]); else if (/^NB1\./.test(raw)) p = importCode(raw); else { p = importShort(raw, { klavier: idsOf(SETS.klavier), gitarre: idsOf(SETS.gitarre) }); const nm = document.getElementById('codeName').value.trim(); if (!nm) throw new Error('Bitte gib noch deinen Namen ein.'); p.name = nm.slice(0, 14);
+      if (link) p = await importPayload(link[1]); else if (/^NB1\./.test(raw)) p = importCode(raw); else { p = importShort(raw, { klavier: idsOf(SETS.klavier), gitarre: idsOf(SETS.gitarre) }); const nm = document.getElementById('codeName').value.trim(); if (!nm) throw new Error('Bitte gib noch deinen Namen ein.'); p.name = nm.slice(0, 20);
         SETS[p.instr || 'klavier'].levels.forEach(l => { if (p.levels[l.id] && l.type !== 'regen') l.notes.forEach(k => { if (!p.creatures.includes(k)) p.creatures.push(k); p.notes[k] = p.notes[k] || { box: 2, seen: 1, ok: 1 }; }); }); p.seenWorld = { 0: 1, 1: 1, 2: 1, 3: 1, g0: 1, g1: 1, g2: 1, g3: 1 }; p.calibrated = false; }
       const i = app.state.profiles.findIndex(q => q.id === p.id); if (i >= 0) app.state.profiles[i] = p; else app.state.profiles.push(p);
       app.state.current = p.id; app.save(); app.applyProfile(); map(app); } catch (e) { document.getElementById('cerr').textContent = e.message; } } });
@@ -394,7 +394,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.23 · 06.12.2026';
+export const VERSION = '2.24 · 06.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">
