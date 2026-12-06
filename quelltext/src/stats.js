@@ -34,7 +34,14 @@ export function deviceInfo() {
 
 // ---------- Weg der Spieler: jeder Schritt wird pro Profil genau einmal gezählt ----------
 /** Zählt einen Meilenstein, wenn dieses Profil ihn zum ersten Mal erreicht. Gibt true zurück, wenn neu. */
-export function once(p, key) { if (!p) return false; const e = p.ev = p.ev && typeof p.ev === 'object' ? p.ev : {}; if (e[key]) return false; e[key] = Date.now(); track('weg/' + key); return true; }
+export function once(p, key) { if (!p) return false; const e = p.ev = p.ev && typeof p.ev === 'object' ? p.ev : {}; if (e[key]) return false; e[key] = Date.now(); track('weg/' + key); if (SRC) track(`quelle/${SRC}/${key}`); return true; }
+// ---------- Woher kommen die Spieler? (Werbung mit ?utm_source=instagram&utm_content=reel2) ----------
+// Nur die erste Herkunft des Geräts wird gemerkt (ohne Kennung), damit man sieht, welche Anzeige zu Spielern und Käufen führt.
+const clean = v => String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+export let SRC = '';
+try { const q = new URLSearchParams(location.search), s = clean(q.get('utm_source')), c = clean(q.get('utm_content') || q.get('utm_campaign'));
+  const now = s ? s + (c ? '-' + c : '') : ''; SRC = localStorage.getItem('notenbruecke.quelle') || '';
+  if (now && !SRC) { SRC = now; localStorage.setItem('notenbruecke.quelle', SRC); } if (now) track(`quelle/${now}/besuch`); } catch (e) { /* ohne Speicher: ohne Herkunft */ }
 const DAY_MS = 86400000, toDay = k => { const [y, m, d] = String(k).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1).getTime(); };
 /** Wann das Profil angelegt wurde (ältere Profile: erster Übungstag). */
 export function createdAt(p, now = Date.now()) { if (!p.created) { const ds = Object.keys(p.days || {}).filter(k => /^\d{4}-\d\d-\d\d$/.test(k)).sort(); p.created = ds.length ? toDay(ds[0]) : now; } return p.created; }

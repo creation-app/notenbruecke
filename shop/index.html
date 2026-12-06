@@ -1831,6 +1831,7 @@ window.NB_ROOT="../";
     if (e[key]) return false;
     e[key] = Date.now();
     track("weg/" + key);
+    if (SRC) track(`quelle/${SRC}/${key}`);
     return true;
   }
   function createdAt(p, now = Date.now()) {
@@ -1870,7 +1871,7 @@ window.NB_ROOT="../";
     } catch (e) {
     }
   }
-  var sent, queue, timer, ctx, FLUSH_MS, MAX_N, evKey, DAY_MS, toDay, problems, seenErr;
+  var sent, queue, timer, ctx, FLUSH_MS, MAX_N, evKey, clean, SRC, DAY_MS, toDay, problems, seenErr;
   var init_stats = __esm({
     "src/stats.js"() {
       init_config();
@@ -1884,6 +1885,19 @@ window.NB_ROOT="../";
       MAX_N = 600;
       evKey = (k) => String(k).replace(/[A-Z]/g, (c) => c.toLowerCase() + "_");
       hooks.note = (key, firstTry) => track(`note/${ctx.instr === "gitarre" ? "g" : "k"}/${evKey(key)}/${firstTry ? "ok" : "falsch"}`);
+      clean = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24);
+      SRC = "";
+      try {
+        const q3 = new URLSearchParams(location.search), s = clean(q3.get("utm_source")), c = clean(q3.get("utm_content") || q3.get("utm_campaign"));
+        const now = s ? s + (c ? "-" + c : "") : "";
+        SRC = localStorage.getItem("notenbruecke.quelle") || "";
+        if (now && !SRC) {
+          SRC = now;
+          localStorage.setItem("notenbruecke.quelle", SRC);
+        }
+        if (now) track(`quelle/${now}/besuch`);
+      } catch (e) {
+      }
       DAY_MS = 864e5;
       toDay = (k) => {
         const [y, m, d] = String(k).split("-").map(Number);
@@ -9264,7 +9278,7 @@ window.NB_ROOT="../";
       };
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.22 \xB7 06.12.2026";
+      VERSION = "2.23 \xB7 06.12.2026";
     }
   });
 
