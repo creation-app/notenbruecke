@@ -5,7 +5,7 @@ name: Server veröffentlichen
 on:
   push:
     branches: [main]
-    paths: ['server/src/**', 'server/schema.sql', 'server/wrangler.toml', '.github/workflows/server.yml']
+    paths: ['server/src/**', 'server/schema.sql', 'server/once/**', 'server/wrangler.toml', '.github/workflows/server.yml']
   workflow_dispatch:
 concurrency: { group: server, cancel-in-progress: false }
 permissions: { contents: write }
@@ -70,6 +70,12 @@ jobs:
       - name: Tabellen anlegen (bestehende Daten bleiben erhalten)
         if: steps.da.outputs.ok == 'ja'
         run: npx wrangler d1 execute notenbruecke --remote --file schema.sql -y
+      - name: Einmalige Aufgaben (jede läuft nur einmal – die Datenbank merkt sich das)
+        if: steps.da.outputs.ok == 'ja'
+        run: |
+          for f in once/*.sql; do [ -e "$f" ] || continue; echo "– $f"; npx wrangler d1 execute notenbruecke --remote --file "$f" -y > /dev/null; done
+          n=$(npx wrangler d1 execute notenbruecke --remote --json --command "SELECT COUNT(*) AS n FROM access WHERE source = 'geschenk-30-tage'" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s)[0].results[0].n))}catch(e){process.stdout.write("?")}})')
+          echo "Konten mit 30 geschenkten Tagen: $n"; echo "### Konten mit 30 geschenkten Tagen: $n" >> $GITHUB_STEP_SUMMARY
       - name: Worker veröffentlichen
         if: steps.da.outputs.ok == 'ja'
         run: |
