@@ -13,7 +13,7 @@ import { takePending } from './pieceui.js';
 import { feedbackScreen, feedbackBar, feedbackHandlers } from './feedback.js';
 import { ANBIETER as ANB } from './anbieter.mjs';
 import { canSpeak, germanVoices, setVoiceName, voiceName, speak } from './speak.js';
-import { accountsOn, ago, pull, redeem, checkout } from './account.js';
+import { accountsOn, ago, pull, redeem, checkout, subState, refreshBilling } from './account.js';
 import { weakNotes, WEAK_MIN, boardDisc } from './training.js';
 import { INSTR, INSTRUMENTS, isGuitar } from './instrument.js';
 import { SETS, LEVEL_SET, SKIP_KEY } from './levels.js';
@@ -289,10 +289,23 @@ export function board(app) {
     <table class="board"><thead><tr><th>Platz</th><th>Name</th><th>Sterne</th><th>Notenwesen</th><th>Notenregen-Rekord</th><th>Training (Noten pro Minute)</th><th>Endlos-Rekord</th><th>Tage in Folge</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.p.id === app.profile.id ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(r.p.name)}</td><td>${r.s}</td><td>${r.p.creatures.length}</td><td>${r.p.regenBest || '–'}</td><td>${(r.p.train && Math.max((r.p.train['play-treble-time'] || {}).best || 0, (r.p.train['play-gall-time'] || {}).best || 0)) || '–'}</td><td>${endlessTop(r.p) || '–'}</td><td>${streak(r.p)}</td></tr>`).join('')}</tbody></table>
     <p class="muted">Die Liste zeigt alle Profile, die auf diesem Gerät spielen. Training: 60 Sekunden am Instrument (Klavier: Violinschlüssel, Gitarre: alle Saiten).</p>`, { back: () => map(app) }, 'wide');
 }
+const day = t => new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+/** Einstellungen, Kauf-Fassung: Stand der Vollversion. „Abo kündigen“ steht hier nur bei einem laufenden, noch nicht gekündigten Abo;
+ *  der gesetzliche Kündigungsbutton (§ 312k BGB) bleibt unabhängig davon in der Fußzeile und auf jeder Rechtsseite erreichbar. */
+function planCard(app) {
+  const p = app.profile, s = subState(p), plan = s && (s.plan === 'year' ? 'Jahres-Abo' : 'Monats-Abo'); let body;
+  if (s && !s.cancel) body = `<p><b>${plan} aktiv.</b> Alle Welten und Spielarten sind offen.</p><p class="muted">${s.until ? `Verlängert sich automatisch am ${day(s.until)}, wenn du nicht vorher kündigst.` : 'Verlängert sich automatisch, wenn du nicht kündigst.'}</p><a class="btn sm" href="${CONFIG.root}kuendigen/" target="_blank" rel="noopener">Abo kündigen</a>`;
+  else if (s) body = `<p><b>${plan} gekündigt.</b> Du kannst die Vollversion bis zum ${day(s.until || app.accessUntil)} weiter nutzen.</p><p class="muted">Danach geht es mit den freien Leveln weiter. Dein Spielstand bleibt erhalten.</p>`;
+  else if (app.licensed) body = `<p><b>Vollversion freigeschaltet</b>${isFinite(app.accessUntil) ? ` bis zum ${day(app.accessUntil)}` : ''}.</p>${p.acct && p.acct.sub === null || !p.acct ? `<p class="muted">${isFinite(app.accessUntil) ? 'Das ist kein Abo: Der Zugang endet von selbst, du musst nichts kündigen.' : 'Dauerhaft freigeschaltet, ohne Abo.'}</p>${isFinite(app.accessUntil) && CONFIG.payments ? '<button class="btn sm" data-act="buy">Abo ansehen</button>' : ''}` : ''}`;
+  else body = `<p>Du spielst die kostenlose Probe: noch <b>${app.freeLeft} von ${CONFIG.freeCount}</b> freien Leveln.</p><p class="muted">Ein Abo ist nicht abgeschlossen.</p><button class="btn sm go" data-act="buy">Vollversion ansehen</button>`;
+  return `<div class="card"><h3>Vollversion</h3>${body}</div>`;
+}
 /** Läuft das Spiel schon als installierte App (eigenes Fenster)? */
 export const standalone = () => !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
 const isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export function settings(app, msg = '') {
+  const p0 = app.profile; if (CONFIG.shop && CONFIG.payments && p0 && p0.acct && !(app._billAt > Date.now() - 60e3)) { app._billAt = Date.now(); const before = JSON.stringify(p0.acct.sub);
+    refreshBilling(app, p0).then(() => { if (app.profile === p0 && p0.acct && JSON.stringify(p0.acct.sub) !== before && document.querySelector('#screen [data-act="cal"]')) settings(app, msg); }); } // Abo-Stand frisch holen, z. B. nach einer Kündigung in einem anderen Tab
   const p = app.profile, mic = { on: 'an', off: 'noch nicht eingeschaltet', denied: 'nicht erlaubt', unsupported: 'hier nicht verfügbar' }[app.audio.micState];
   const tg = (act, on, label, hint) => `<button class="toggle ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label}</b><small>${hint}</small></span></button>`;
   app.screen(`<div class="maphead"><h2>Einstellungen</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="setgrid">
@@ -302,7 +315,8 @@ export function settings(app, msg = '') {
     ${CONFIG.apiUrl ? `<div class="card"><h3>Feedback und Wünsche</h3><p>Was gefällt dir, was fehlt dir? Deine Wünsche entscheiden mit, was als Nächstes gebaut wird.</p><button class="btn sm go" data-act="fb">Feedback geben</button> <button class="btn sm" data-act="fbprob">Problem melden</button></div>` : ''}
     <div class="card"><h3>Spielstand mitnehmen</h3><p>Dein Kurzcode zum Aufschreiben:</p><p class="shortcode" aria-label="Kurzcode">${exportShort(p, worldIds(), LEVEL_SET)}</p><p class="muted">Der Kurzcode merkt sich, wie weit du bist. Alles (Name, Sterne, Übungspass) steckt im QR-Code.</p><button class="btn sm" data-act="exp">QR-Code und Link</button> <button class="btn sm" data-act="imp">Code eingeben</button></div>
     ${standalone() ? '' : `<div class="card" id="instCard"><h3>Als App aufs Gerät</h3>${window.__install ? '<p>Lege die Notenbrücke wie eine App auf deinen Startbildschirm – mit eigenem Symbol und im Vollbild.</p><button class="btn sm go" data-act="inst">Jetzt installieren</button>' : `<p>${isApple() ? '<b>iPad und iPhone:</b> In Safari auf <b>Teilen</b> tippen (Kästchen mit Pfeil) und dann <b>„Zum Home-Bildschirm“</b> wählen.' : '<b>Android und Computer:</b> Im Browser-Menü <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.'}</p>`}<p class="muted">Auf iPad und iPhone beginnt die App mit leerem Spielstand. Nimm deinen Stand vorher mit dem Kurzcode oder dem QR-Code mit.</p></div>`}
-    <div class="card"><h3>Profil und Vollversion</h3>${tg('unlock', p.unlockAll, 'Alle Level freischalten', 'Zum gezielten Üben einzelner Noten')}<button class="btn sm ${app._del ? 'danger' : ''}" data-act="del">${app._del ? 'Wirklich löschen? Nochmal tippen' : 'Dieses Profil löschen'}</button>${CONFIG.shop ? `<h3>Vollversion</h3><p>${app.licensed ? (isFinite(app.accessUntil) ? `Zugang bis ${new Date(app.accessUntil).toLocaleDateString('de-DE')}` : 'Freigeschaltet') : `Noch nicht freigeschaltet. Noch ${app.freeLeft} von ${CONFIG.freeCount} freien Leveln.`}</p>${app.licensed ? '' : '<button class="btn sm" data-act="buy">Vollversion ansehen</button>'}${CONFIG.payments ? `<p><a href="${CONFIG.root}kuendigen/" target="_blank" rel="noopener">Abo kündigen</a></p>` : ''}` : ''}</div></div><p class="note" role="status">${msg}</p>`, {
+    <div class="card"><h3>Profil</h3>${tg('unlock', p.unlockAll, 'Alle Level öffnen', 'Ohne feste Reihenfolge, zum gezielten Üben einzelner Noten')}<button class="btn sm ${app._del ? 'danger' : ''}" data-act="del">${app._del ? 'Wirklich löschen? Nochmal tippen' : 'Dieses Profil löschen'}</button></div>
+    ${CONFIG.shop ? planCard(app) : ''}</div>${CONFIG.shop && CONFIG.payments ? legalLinks() : ''}<p class="note" role="status">${msg}</p>`, {
     inst: async () => { const ev = window.__install; if (!ev) return settings(app); window.__install = null; try { ev.prompt(); await ev.userChoice; } catch (e) { /* abgebrochen */ } settings(app); },
     fb: () => feedbackScreen(app, { back: () => settings(app) }), fbprob: () => feedbackScreen(app, { mode: 'problem', back: () => settings(app) }),
     read: () => { p.read = !p.read; app.save(); settings(app); },
@@ -366,7 +380,7 @@ export function paywall(app, level, msg = '', what = '', autoPlan = null) {
     if (!(p && p.acct)) return accountScreen(app, again, () => paywall(app, level, '', what, plan), 'Für das Abo brauchst du ein Konto. Danach geht es direkt weiter zur Bezahlung.');
     err('Einen Moment …'); const r = await checkout(app, app.profile, plan); if (!r.ok || !r.url) return err(r.error || 'Das hat nicht geklappt.'); track('kaufklick-' + (plan === 'year' ? 'jahr' : 'monat')); once(app.profile, '8b-zur-bezahlseite'); app.save(); flushStats(); location.href = r.url; };
   app.screen(`<div class="maphead"><div><small class="kicker">Für Eltern</small><h2>Weiterspielen mit der Vollversion</h2></div><button class="btn sm" data-act="back">Zurück</button></div>
-    <p class="lead pwl">${what ? `<b>${esc(what)}</b> gehört zur Vollversion.` : (app.freeLeft ? `Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft – super!`)} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschlüssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene Stücke und freies Training.</p>
+    <p class="lead pwl">${app.licensed && isFinite(app.accessUntil) ? `Deine Vollversion ist bis zum ${day(app.accessUntil)} freigeschaltet. Mit einem Abo geht es danach ohne Unterbrechung weiter.` : what ? `<b>${esc(what)}</b> gehört zur Vollversion.` : (app.freeLeft ? `Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft – super!`)} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschlüssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene Stücke und freies Training.</p>
     ${a ? '' : `<div class="pwstep"><span><b>1.</b> Konto anlegen (kostenlos) – <b>2.</b> Abo wählen</span><button class="btn sm go" data-act="acct">Konto anlegen</button></div>`}
     <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth.replace(' ', '&nbsp;')}</p><p class="small">pro Monat, monatlich kündbar</p>${buy('Abo starten', 'month')}</div>
     <div class="card best"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear.replace(' ', '&nbsp;')}</p><p class="small">pro Jahr – nur ${(parseFloat(CONFIG.priceYear.replace(',', '.')) / 12).toFixed(2).replace('.', ',')}&nbsp;€ im Monat</p>${buy('Abo starten', 'year')}</div></div>
@@ -395,7 +409,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.25 · 06.12.2026';
+export const VERSION = '2.26 · 09.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">

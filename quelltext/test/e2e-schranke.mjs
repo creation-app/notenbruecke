@@ -31,7 +31,7 @@ ok(!(await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h10'))))
 // Zugang bleibt nach Neuladen, läuft ab, wird beim Start vom Server aufgefrischt
 await page.reload(); await wait(700); ok(await page.evaluate(() => __nb.licensed), 'Zugang bleibt nach Neuladen');
 await page.evaluate(() => { __nb.profile.acct.until = Date.now() - 1000; __nb.save(); }); ok(!(await st()).lic && await page.evaluate(() => __nb.locked(__levels.find(l => l.id === 'h10'))), 'Abgelaufener Zugang sperrt wieder');
-await page.evaluate(() => __screens.settings(__nb)); await wait(150); ok((await page.textContent('#screen')).includes('Noch nicht freigeschaltet'), 'Einstellungen zeigen den Stand');
+await page.evaluate(() => __screens.settings(__nb)); await wait(150); ok((await page.textContent('#screen')).includes('kostenlose Probe'), 'Einstellungen zeigen den Stand');
 // Ein neues Profil (oder gelöschte Browserdaten) bekommt keine anderen Level frei.
 { const r = await page.evaluate(() => { const st = __nb.state, old = st.current; st.profiles.push({ id: 'neu12345', name: 'Max', hero: 0, mode: 'abenteuer', levels: {}, notes: {}, conf: {}, creatures: [], days: {}, a4: 440, keys: false, unlockAll: false, regenBest: 0, seenIntro: true }); st.current = 'neu12345';
     const res = { free: __nb.freeLeft, h6: __nb.locked(__levels.find(l => l.id === 'h6')), h1: __nb.locked(__levels.find(l => l.id === 'h1')), h5: __nb.locked(__levels.find(l => l.id === 'h5')) }; st.current = old; return res; });
