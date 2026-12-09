@@ -27,6 +27,8 @@ async function stripe(env, path, body) {
   const r = await fetch((env.STRIPE_API || 'https://api.stripe.com') + path, { method: 'POST', headers: { Authorization: 'Bearer ' + env.STRIPE_KEY, 'Content-Type': 'application/x-www-form-urlencoded' }, body: form(body).join('&') });
   const j = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, j };
 }
+/** E-Mail-Adresse gekürzt zeigen (m•••@gmail.com), damit die Kündigungsseite sagt, wohin die Bestätigung ging, ohne die ganze Adresse preiszugeben. */
+const maskMail = m => { const [u, d] = String(m || '').split('@'); return d ? u.slice(0, 1) + '•••@' + d : ''; };
 /** E-Mail verschicken (optional): entweder über ein Google-Apps-Script mit dem Gmail-Konto des Anbieters (MAIL_SCRIPT_URL + MAIL_SCRIPT_KEY, gratis) oder über Resend (RESEND_API_KEY + MAIL_FROM, braucht eigene Domain). Ohne beides wird nichts verschickt. */
 async function mail(env, to, subject, text) {
   if (!to) return false;
@@ -187,8 +189,8 @@ export default {
         if (!row || !['active', 'trialing', 'past_due'].includes(row.status)) return fail(404, 'Zu dieser Angabe gibt es kein laufendes Abo. Prüfe die Schreibweise oder schreibe uns eine E-Mail.');
         const r = row.cancel ? { ok: true, j: {} } : await stripe(env, '/v1/subscriptions/' + encodeURIComponent(row.sub), { cancel_at_period_end: 'true' }); if (!r.ok) return fail(502, 'Die Kündigung konnte gerade nicht ausgeführt werden. Bitte versuche es später nochmal oder schreibe uns eine E-Mail.');
         await DB.prepare('UPDATE subs SET cancel = 1, canceled_at = CASE WHEN canceled_at = 0 THEN ? ELSE canceled_at END, updated = ? WHERE user_id = ?').bind(now, now, row.user_id).run();
-        const ref = 'K-' + String(row.sub).slice(-6).toUpperCase(), stamp = new Date(now).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }), text = `Deine Kündigung ist bei uns eingegangen.\n\nVertrag: Abo „Die Notenbrücke“ (${row.plan === 'year' ? 'Jahr' : 'Monat'}), Referenz ${ref}\nErklärt am: ${stamp}\nDas Abo endet am: ${fmtDay(row.period_end)}. Bis dahin kannst du die Vollversion weiter nutzen.\n`;
-        const mailed = await mail(env, row.email, 'Bestätigung deiner Kündigung', text); return json({ ok: true, ref, at: now, stamp, endsAt: row.period_end, plan: row.plan, mailed });
+        const ref = 'K-' + String(row.sub).slice(-6).toUpperCase(), stamp = new Date(now).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }), text = `Hallo,\n\n${row.cancel ? 'dein Abo war bereits gekündigt. Hier noch einmal die Bestätigung:' : 'deine Kündigung ist bei uns eingegangen.'}\n\nVertrag: Abo „Die Notenbrücke“ (${row.plan === 'year' ? 'Jahr' : 'Monat'}), Referenz ${ref}\nErklärt am: ${stamp}\nDas Abo endet am: ${fmtDay(row.period_end)}. Bis dahin kannst du die Vollversion weiter nutzen. Danach wird nichts mehr abgebucht, dein Spielstand bleibt erhalten.\n\nViele Grüße\nDie Notenbrücke · https://notenbruecke.de\n`;
+        const mailed = await mail(env, row.email, 'Bestätigung deiner Kündigung', text); return json({ ok: true, ref, at: now, stamp, endsAt: row.period_end, plan: row.plan, mailed, to: mailed ? maskMail(row.email) : '', already: !!row.cancel });
       }
       if (path === '/api/logout' && req.method === 'POST') { const m = /^Bearer (.+)$/.exec(req.headers.get('Authorization') || ''); if (m) await DB.prepare('DELETE FROM sessions WHERE token = ?').bind(await sha256(m[1])).run(); return json({ ok: true }); }
       if (path === '/api/password' && req.method === 'POST') {
