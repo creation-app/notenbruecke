@@ -6,8 +6,8 @@ export const ANBIETER = {
   ort: '71088 Holzgerlingen',             // PLZ und Ort
   email: 'info.appcreation@gmail.com',           // E-Mail-Adresse für Kontakt, Widerruf und Kündigung
   telefon: '',         // freiwillig
-  ust: 'Kleinunternehmer gemäß § 19 UStG: Es wird keine Umsatzsteuer ausgewiesen.',             // z. B. „Umsatzsteuer-Identifikationsnummer: DE…“ oder „Kleinunternehmer gemäß § 19 UStG, keine Umsatzsteuer ausgewiesen“
-  schlichtung: 'Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.', // oder anpassen
+  ustId: '',           // nur falls vorhanden: Umsatzsteuer-Identifikationsnummer (DE…). Als Kleinunternehmer ohne USt-IdNr. leer lassen, dann steht im Impressum nichts dazu.
+  schlichtung: 'Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.', // steht in den AGB; im Impressum nicht nötig (§ 36 VSBG gilt erst ab mehr als 10 Beschäftigten)
 };
 // Auf true setzen, sobald eine Fachperson die Texte geprüft hat; erst dann verschwindet der Entwurfs-Hinweis auf den Seiten.
 export const GEPRUEFT = true;

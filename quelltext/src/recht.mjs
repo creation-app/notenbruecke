@@ -2,7 +2,7 @@
 // Hinweis: Die Texte sind nach bestem Wissen geschrieben und nicht anwaltlich geprüft; der Anbieter hat entschieden, sie ohne Prüfvermerk zu veröffentlichen.
 import { ANBIETER as A, GEPRUEFT } from './anbieter.mjs';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const missing = () => Object.entries({ name: A.name, strasse: A.strasse, ort: A.ort, email: A.email, ust: A.ust }).filter(([, v]) => !v).map(([k]) => k);
+export const missing = () => Object.entries({ name: A.name, strasse: A.strasse, ort: A.ort, email: A.email }).filter(([, v]) => !v).map(([k]) => k);
 const f = (v, what) => v ? esc(v) : `<mark>[bitte eintragen: ${what}]</mark>`;
 const CSS = `body{font:17px/1.55 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1rem 1.2rem 4rem;color:#1d2a3a;background:#fff8ea}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:1.8rem}a{color:#0b5cad}mark{background:#ffd6d6;color:#900;padding:0 .25em}.draft{background:#ffe9a8;border:2px solid #c99700;padding:.6rem .9rem;border-radius:.4rem}nav{font-size:.9rem;margin-bottom:1rem}label{display:block;margin:.8rem 0}input{font:inherit;padding:.5rem;width:100%;box-sizing:border-box}button{font:inherit;padding:.7rem 1.2rem;background:#ffd95a;border:2px solid #1d2a3a;border-radius:.3rem;cursor:pointer;font-weight:700}.ok{background:#e1f4df;border:2px solid #3b8a35;padding:.8rem 1rem;border-radius:.4rem}.err{color:#a00}`;
 const draft = () => GEPRUEFT ? '' : '<p class="draft"><b>Entwurf.</b> Dieser Text ist noch nicht rechtlich geprüft. Er darf erst veröffentlicht werden, wenn alle roten Platzhalter ausgefüllt sind und eine Fachperson ihn geprüft hat.</p>';
@@ -11,7 +11,7 @@ const page = (title, body, script = '', noDraft = false) => `<!doctype html><htm
 const anschrift = () => `${f(A.name, 'Name')}<br>${f(A.strasse, 'Straße und Hausnummer')}<br>${f(A.ort, 'PLZ und Ort')}`;
 const kontakt = () => `E-Mail: ${f(A.email, 'E-Mail-Adresse')}${A.telefon ? `<br>Telefon: ${esc(A.telefon)}` : ''}`;
 
-const IMPRESSUM = () => `<h2>Angaben nach § 5 DDG</h2><p>${anschrift()}</p><h2>Kontakt</h2><p>${kontakt()}</p><h2>Umsatzsteuer</h2><p>${f(A.ust, 'Umsatzsteuer-Angabe oder Kleinunternehmer-Hinweis')}</p><h2>Verbraucherstreitbeilegung</h2><p>${esc(A.schlichtung)}</p>`;
+const IMPRESSUM = () => `<h2>Angaben nach § 5 DDG</h2><p>${anschrift()}</p><h2>Kontakt</h2><p>${kontakt()}</p>${A.ustId ? `<h2>Umsatzsteuer-ID</h2><p>Umsatzsteuer-Identifikationsnummer nach § 27a UStG: ${esc(A.ustId)}</p>` : ''}`;
 
 const DATENSCHUTZ = () => `<h2>1. Verantwortlicher</h2><p>${anschrift()}<br>${kontakt()}</p>
 <h2>2. Spielen ohne Konto</h2><p>Name, Fortschritt und Übungszeiten bleiben im Browser des Geräts. Das Mikrofon wird nur auf dem Gerät ausgewertet, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder übertragen. Dafür brauchen wir keine Einwilligung zur Datenverarbeitung, weil wir dabei keine personenbezogenen Daten erhalten.</p>
