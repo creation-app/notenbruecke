@@ -3,8 +3,8 @@ import { chromium } from 'playwright'; import path from 'node:path'; const error
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
 const wait = ms => page.waitForTimeout(ms); let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) fails++; };
-const srv = { until: 0, plan: null }; await page.route('**/api/**', async route => { const u = new URL(route.request().url()), j = (o, s = 200) => route.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });
-  if (u.pathname === '/api/access') return j({ until: srv.until }); if (u.pathname === '/api/event') return j({ ok: true });
+const srv = { until: 0, plan: null, sub: null }; await page.route('**/api/**', async route => { const u = new URL(route.request().url()), j = (o, s = 200) => route.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });
+  if (u.pathname === '/api/access') return j({ until: srv.until }); if (u.pathname === '/api/billing') return j({ sub: srv.sub, until: srv.until }); if (u.pathname === '/api/event') return j({ ok: true });
   if (u.pathname === '/api/checkout') { srv.plan = JSON.parse(route.request().postData()).plan; return j({ url: 'https://checkout.stripe.test/pay' }); } return j({}, 404); });
 await page.route('https://checkout.stripe.test/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<h1 id="stripe">Stripe-Attrappe</h1>' }));
 await page.goto('file://' + path.resolve('dist/shop/index.html')); await wait(500); await page.click('#screen [data-act="go"]'); await page.fill('#pname', 'Lena'); await page.click('#screen [data-act="ok"]'); await wait(80); await page.click('#screen [data-act="skip"]'); await wait(200);
@@ -17,5 +17,11 @@ await page.evaluate(() => { __nb.profile.acct = { name: 'Lena', token: 'tok', re
 await Promise.all([page.waitForURL('https://checkout.stripe.test/**'), page.click('[data-act="year"]')]); ok(srv.plan === 'year' && !!(await page.$('#stripe')), 'Jahres-Abo öffnet die Bezahlseite');
 // Rückkehr von Stripe: Zugang kommt erst nach einigen Sekunden an (Webhook)
 await page.goto('file://' + path.resolve('dist/shop/index.html') + '#bezahlt'); await wait(600); ok((await page.textContent('#screen')).includes('Danke'), 'Rückkehrseite bedankt sich'); ok(!(await page.evaluate(() => __nb.licensed)), 'noch nicht freigeschaltet');
-srv.until = Date.now() + 365 * 864e5; await wait(6500); ok(await page.evaluate(() => __nb.licensed), 'Zugang kommt nach dem Webhook an'); await page.evaluate(() => { __config.payments = true; __screens.settings(__nb); }); await wait(150); ok((await page.textContent('#screen')).includes('Abo kündigen'), 'Einstellungen: Abo kündigen');
+const settingsText = async () => { await page.evaluate(() => { __config.payments = true; __nb._billAt = 0; __screens.settings(__nb); }); await wait(400); return page.textContent('#screen'); };
+const kbtn = () => page.$('#screen .card a[href$="kuendigen/"]'), foot = async () => (await page.$$eval('#screen .legal a', as => as.map(a => a.textContent))).includes('Verträge hier kündigen');
+ok(!(await settingsText()).includes('Abo kündigen') && !(await kbtn()), 'Einstellungen ohne Abo: kein „Abo kündigen“'); ok(await foot(), 'Kündigungsbutton (§ 312k) steht trotzdem in der Fußzeile'); await page.screenshot({ path: 'shots/b2-einstellungen-ohne-abo.png' });
+srv.until = Date.now() + 365 * 864e5; srv.sub = { status: 'active', plan: 'year', until: srv.until, cancel: false }; await wait(6500); ok(await page.evaluate(() => __nb.licensed), 'Zugang kommt nach dem Webhook an');
+let st = await settingsText(); ok(st.includes('Jahres-Abo aktiv') && !!(await kbtn()), 'Einstellungen mit laufendem Abo: Abo kündigen'); ok(await foot(), 'Fußzeile auch mit Abo'); await page.screenshot({ path: 'shots/b3-einstellungen-abo.png' });
+srv.sub = { ...srv.sub, cancel: true }; st = await settingsText(); ok(st.includes('gekündigt') && !(await kbtn()), 'Gekündigtes Abo: Ende wird gezeigt, kein zweites Kündigen'); await page.screenshot({ path: 'shots/b4-einstellungen-gekuendigt.png' });
+srv.sub = null; st = await settingsText(); ok(st.includes('kein Abo') && !(await kbtn()), 'Zugang per Code: als „kein Abo“ erklärt');
 ok(errors.length === 0, 'keine Konsolenfehler ' + errors.join(' | ')); await browser.close(); console.log(fails ? fails + ' Fehler' : 'alles gut'); process.exit(fails ? 1 : 0);

@@ -63,7 +63,17 @@ export async function logout(app, p, removeHere) {
 export async function refreshAccess(app, p) {
   if (!accountsOn() || !p || !p.acct || !p.acct.token || p.acct.expired) return;
   const r = await api('/api/access', { token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; p.acct.until = 0; p.acct.err = 'Bitte melde dich neu an.'; quietSave(app); return; } if (!r.ok) return; const u = r.until || 0; if (u !== (p.acct.until || 0)) { p.acct.until = u; quietSave(app); }
+  if (CONFIG.shop && CONFIG.payments) await refreshBilling(app, p);
 }
+/** Abo-Stand des Kontos (läuft, gekündigt, Laufzeit) holen: Die Einstellungen zeigen „Abo kündigen“ nur bei einem laufenden Abo. */
+export async function refreshBilling(app, p) {
+  if (!accountsOn() || !p || !p.acct || !p.acct.token || p.acct.expired) return;
+  const r = await api('/api/billing', { token: p.acct.token }); if (!r.ok) return;
+  const s = r.sub && r.sub.status ? { status: r.sub.status, plan: r.sub.plan === 'year' ? 'year' : 'month', until: +r.sub.until || 0, cancel: !!r.sub.cancel } : null;
+  if (JSON.stringify(s) !== JSON.stringify(p.acct.sub || null)) { p.acct.sub = s; quietSave(app); }
+}
+/** Läuft für dieses Profil ein Abo, das noch nicht gekündigt ist? (Stand vom letzten Abgleich mit dem Server) */
+export const subState = p => { const s = p && p.acct && !p.acct.expired && p.acct.sub; if (!s || !['active', 'trialing', 'past_due'].includes(s.status)) return null; return s; };
 /** Gutschein-Code einlösen. Gibt bei Erfolg { until, days } zurück. */
 export async function redeem(app, p, code) {
   const r = await api('/api/redeem', { body: { code }, token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; quietSave(app); }
