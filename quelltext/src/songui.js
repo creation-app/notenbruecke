@@ -8,10 +8,10 @@ import { pieces } from './piece.js';
 
 export function songLevel(song, mode, bpm) { return { id: 'lied-' + song.id, type: 'song', song, mode, bpm: bpm || song.bpm, title: song.title, theme: 'abend', clef: 'treble', notes: song.keys, fresh: [] }; }
 const played = p => songs().filter(s => songRec(p, s.id).step > 0).length;
-/** Die Leiste auf der Karte. */
-export function songBar(p) {
+/** Die Kachel unten auf der Karte. */
+export function songTile(p) {
   const all = songs(), open = all.filter(s => songOpen(p, s)).length, done = played(p), own = pieces(p).length;
-  return `<button class="dailybar songbar" data-act="songs"><span class="inf" aria-hidden="true">♪</span><span class="dtxt"><b>Liederbuch</b><small>${own ? `${done ? `<b>${done}</b> von ${all.length} Liedern` : 'Lieder'} · <b>${own}</b> ${own === 1 ? 'eigenes Stück' : 'eigene Stücke'}` : done ? `<b>${done}</b> von ${all.length} Liedern gespielt` : open ? `Echte Lieder vom Blatt spielen – ${open === 1 ? '1 Lied ist' : open + ' Lieder sind'} offen` : 'Echte Lieder vom Blatt – lerne noch ein paar Noten'}</small></span><i class="cta">${open ? 'Los!' : 'Ansehen'}</i></button>`;
+  return `<button class="btn play songtile" data-act="songs"><b>Liederbuch</b><small>${done ? `${done} von ${all.length} Liedern${own ? ` · ${own} ${own === 1 ? 'eigenes' : 'eigene'}` : ''}` : open ? `${open === 1 ? '1 Lied' : open + ' Lieder'} zum Spielen` : 'Echte Lieder vom Blatt'}</small></button>`;
 }
 export function songBook(app) {
   if (app.needFull && app.needFull('Das Liederbuch')) return;

@@ -20,8 +20,8 @@ import { SETS, LEVEL_SET, SKIP_KEY } from './levels.js';
 import { track, once, flushStats } from './stats.js';
 import { classify } from './music.js';
 import { dailyBar, dailyCard } from './dailyui.js';
-import { endlessBar, endlessCard } from './endlessui.js';
-import { songBar, songBook } from './songui.js';
+import { endlessTile, endlessCard } from './endlessui.js';
+import { songTile, songBook } from './songui.js';
 import { songs, songRec } from './songs.js';
 import { ENDLESS_TYPES, endlessBest, endlessTop } from './endless.js';
 import { nest } from './daily.js';
@@ -158,6 +158,11 @@ export function petCard(app, ids, then) {
     <p>${peg ? pegLine + ' ' : ''}Alle Tiere wohnen jetzt in deiner <b>Sammlung</b> – dort wählst du <b>Begleiter</b> und <b>Hut</b>.</p><div class="row"><button class="btn go big" data-act="ok">Weiter</button></div></div>`,
     { ok: then, take: () => { p.buddy = one; app.save(); app.refreshLook(); app.audio.sfx('ok'); then(); } });
 }
+/** Eine Welt im Nebel: kurz, und nur bei der nächsten Welt steht, wie viele Level noch fehlen. */
+function fogTab(p, i) {
+  const pv = prevWorld(i), left = WORLDS[i].need - doneCount(p, pv);
+  return `Im Nebel${worldUnlocked(p, pv) && left > 0 ? `<small>noch ${left} Level in „${esc(WORLDS[pv].short)}“</small>` : ''}`;
+}
 export function map(app, world) {
   app.refreshLook();
   const p = app.profile; if (world == null) world = p.lastWorld || 0; if (!worldUnlocked(p, world)) world = 0; p.lastWorld = world; p.seenWorld = p.seenWorld || {};
@@ -171,13 +176,14 @@ export function map(app, world) {
     <div class="nodes masters">${masterLevels(world).map(l => { const c = crownOf(p, l); return `<button class="node master t-${l.type} ${c ? 'done' : ''}" ${mOpen ? '' : 'disabled'} data-act="lvl" data-id="${l.id}"><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!mOpen ? '<small class="lock">noch zu</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : crown(c)}</button>`; }).join('')}</div>`;
   app.screen(`<div class="maphead"><button class="chip" data-act="prof" aria-label="Profil wechseln"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}" data-size="36"></span><b>${esc(p.name)}</b></button>
     <div class="row tight"><span class="pill goal ${today >= goal ? 'ok' : ''}" role="img" aria-label="Tagesziel: ${today} von ${goal} Minuten">Heute geübt: ${Math.min(today, goal)} von ${goal} Minuten<i style="width:${Math.min(100, 100 * today / goal)}%"></i></span><span class="pill">${totalStars(p)} Sterne</span>${kr.any ? `<span class="pill kr">${kr.gold} von ${kr.total} Gold-Kronen</span>` : ''}</div></div>
-    ${first ? '' : `${feedbackBar(p)}<div class="bars">${dailyBar(p)}${endlessBar(p)}${songBar(p)}</div>`}
+    ${first ? '' : `${feedbackBar(p)}${dailyBar(p)}`}
     <h3 class="mapq">${first ? 'Dein Abenteuer beginnt hier: Tippe auf das leuchtende Level!' : 'Wähle eine Welt und dann ein Level:'}</h3>
-    <div class="tabs" role="tablist">${WORLDS.map((w, i) => { const open = worldUnlocked(p, i); return `<button role="tab" aria-selected="${i === world}" class="tab ${i === world ? 'sel' : ''}" ${open ? '' : 'disabled'} data-act="world" data-w="${i}">${open ? esc(w.name) + (worldMastered(p, i) ? ' ' + crown(3, 'mini') : '') : `Noch im Nebel: ${WORLDS[i].need} Level in „${WORLDS[prevWorld(i)].short}“ schaffen`}</button>`; }).join('')}</div>
+    <div class="tabs" role="tablist">${WORLDS.map((w, i) => { const open = worldUnlocked(p, i); return `<button role="tab" aria-selected="${i === world}" class="tab ${i === world ? 'sel' : ''}" ${open ? '' : 'disabled'} data-act="world" data-w="${i}">${open ? esc(w.name) + (worldMastered(p, i) ? ' ' + crown(3, 'mini') : '') : fogTab(p, i)}</button>`; }).join('')}</div>
     ${mOpen ? mBlock + '<h3 class="mapq mq2">Alle Level dieser Welt</h3>' : ''}
     <div class="nodes">${ls.map((l, i) => { const open = levelUnlocked(p, l), rec = p.levels[l.id]; const nx = l === nextL && !app.locked(l); return `<button class="node t-${l.type} ${rec ? 'done' : ''} ${nx ? 'next' : ''}" ${open ? '' : 'disabled'} data-act="lvl" data-id="${l.id}">${nx ? `<span class="go-here">${first ? 'Hier geht’s los!' : 'Weiter'}</span>` : ''}<span class="num">${i + 1}</span><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!open ? '<small class="lock">im Nebel</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`; }).join('')}</div>${mOpen ? '' : mBlock}
-    <nav class="mapnav" aria-label="Bereiche"><button class="btn tr" data-act="train"><b>Freies Training</b><small>Tempo üben, ohne Level</small></button><button class="btn" data-act="coll"><b>Sammlung</b><small>${p.creatures.length} von ${creatureTotal()} Wesen · Hüte</small></button><button class="btn" data-act="pass"><b>Übungspass</b><small>Dein Fortschritt</small></button><button class="btn" data-act="book"><b>Geschichte</b><small>Nachlesen</small></button><button class="btn" data-act="board"><b>Bestenliste</b><small>Auf diesem Gerät</small></button><button class="btn" data-act="set"><b>Einstellungen</b><small>${accountsOn() ? (p.acct ? 'Konto, Ton, Mikro' : 'Ton, Mikro, Konto') : 'Ton, Mikro, Code'}</small></button></nav>`, {
-    prof: () => profiles(app), daily: () => app.needFull('Die Tagesaufgabe') || dailyCard(app), endless: () => app.needFull('Der Endlos-Modus') || endlessCard(app), songs: () => app.needFull('Das Liederbuch') || songBook(app), train: () => app.needFull('Das freie Training') || trainSetup(app), coll: () => collection(app), pass: () => pass(app), board: () => board(app), set: () => settings(app), book: () => storyBook(app, null, () => map(app, world)),
+    <nav class="mapnav" aria-label="Bereiche"><div class="playrow"><button class="btn play tr" data-act="train"><b>Freies Training</b><small>Tempo üben, ohne Level</small></button>${first ? '' : endlessTile(p) + songTile(p)}</div>
+    <div class="morerow"><button class="btn" data-act="coll"><b>Sammlung</b></button><button class="btn" data-act="pass"><b>Übungspass</b></button><button class="btn" data-act="book"><b>Geschichte</b></button><button class="btn" data-act="set" aria-label="Einstellungen: ${accountsOn() ? 'Konto, Ton, Mikro' : 'Ton, Mikro, Code'}"><b>Einstellungen</b></button></div></nav>`, {
+    prof: () => profiles(app), daily: () => app.needFull('Die Tagesaufgabe') || dailyCard(app), endless: () => app.needFull('Der Endlos-Modus') || endlessCard(app), songs: () => app.needFull('Das Liederbuch') || songBook(app), train: () => app.needFull('Das freie Training') || trainSetup(app), coll: () => collection(app), pass: () => pass(app), set: () => settings(app), book: () => storyBook(app, null, () => map(app, world)),
     world: e => map(app, +e.dataset.w), lvl: e => levelCard(app, findLevel(e.dataset.id)), ...feedbackHandlers(app, () => map(app, world)) }, 'wide');
   { const nx = document.querySelector('#screen .node.next'); if (nx && nx.scrollIntoView) nx.scrollIntoView({ block: 'nearest' }); }
   if (CONFIG.shop && !app.licensed) for (const b of document.querySelectorAll('#screen [data-act="daily"], #screen [data-act="endless"], #screen [data-act="songs"], #screen .mapnav [data-act="train"] b')) { const t = b.querySelector ? (b.querySelector('b') || b) : b; if (!t.querySelector('.lockfull')) t.insertAdjacentHTML('beforeend', ' <span class="lockfull">Vollversion</span>'); }
@@ -278,16 +284,16 @@ export function pass(app) {
   const conf = topConfusions(p.conf).filter(c => safeN(c.target) && safeN(c.played));
   app.screen(`<div class="maphead"><h2>Übungspass von ${esc(p.name)}</h2><button class="btn sm" data-act="back">Zurück</button></div>
     <div class="passgrid"><div class="card"><h3>Geübt</h3><p class="bigno" id="passStreak">${streak(p)}<small> ${streak(p) === 1 ? 'Tag' : 'Tage'} in Folge</small></p>${crownCount(p).any ? `<p id="passCrowns"><span class="nw">Meisterprüfungen: <b>${crownCount(p).gold} von ${crownCount(p).total}</b> Gold-Kronen</span></p>` : ''}${ENDLESS_TYPES.some(t => endlessBest(p, t)) ? `<p id="passEndless">Endlos-Rekorde: ${ENDLESS_TYPES.map(t => `<span class="nw">${{ jump: 'Springen', regen: 'Notenregen', bau: 'Brückenbauer' }[t]} <b>${endlessBest(p, t) || '–'}</b></span>`).join(' · ')}</p>` : ''}${songs().some(s => songRec(p, s.id).step) ? `<p id="passSongs"><span class="nw">Liederbuch: <b>${songs().filter(s => songRec(p, s.id).step).length} von ${songs().length}</b> Liedern gespielt</span> <span class="nw">· <b>${songs().filter(s => songRec(p, s.id).tempo).length}</b> im Tempo</span></p>` : ''}<p id="passDays"><span class="nw">Übungstage insgesamt: <b>${practiceDays(p)}</b></span> <span class="nw">${practiced(p, dayKey()) ? '· heute schon geübt' : '· heute noch nicht'}</span></p><p id="passMin"><span class="nw">Letzte 7 Tage: <b>${Math.floor(week / 60)} min</b></span> <span class="nw">· Insgesamt: <b>${Math.floor(total / 60)} min</b></span></p><div class="cal" role="img" aria-label="Übungstage der letzten vier Wochen">${cells.join('')}</div><small class="muted">Die letzten 4 Wochen, heute unten rechts. Ein Tag zählt ab 1 Minute.</small></div>
-    <div class="card"><h3>Fortschritt</h3><p><b>${totalStars(p)}</b> Sterne · <b>${p.creatures.length}</b> von ${creatureTotal()} Notenwesen</p>${WORLDS.map((w, i) => `<p>${esc(w.short)}: ${doneCount(p, i)} von ${levelsOf(i).length} Leveln <span class="bar"><i style="width:${100 * doneCount(p, i) / levelsOf(i).length}%"></i></span></p>`).join('')}</div>
+    <div class="card"><div class="maphead"><h3>Fortschritt</h3>${app.state.profiles.length > 1 ? '<button class="btn sm" data-act="board">Bestenliste</button>' : ''}</div><p><b>${totalStars(p)}</b> Sterne · <b>${p.creatures.length}</b> von ${creatureTotal()} Notenwesen</p>${WORLDS.map((w, i) => `<p>${esc(w.short)}: ${doneCount(p, i)} von ${levelsOf(i).length} Leveln <span class="bar"><i style="width:${100 * doneCount(p, i) / levelsOf(i).length}%"></i></span></p>`).join('')}</div>
     <div class="card"><h3>Diese Noten sitzen sicher <small>(richtig und zügig)</small></h3><div class="tags">${list(sure)}</div><h3>Diese Noten noch üben</h3><div class="tags">${list(weak)}</div>${weakNotes(p).length >= WEAK_MIN ? '<p><button class="btn sm go" data-act="weak">Diese Noten trainieren</button></p>' : ''}</div>
     <div class="card"><h3>Häufige Verwechslungen</h3>${conf.length ? conf.map(c => `<p><b>${nameHtml(N(c.target))}</b> wird oft mit <b>${nameHtml(N(c.played))}</b> verwechselt <span class="muted">(${c.n}×)</span></p>`).join('') : '<p class="muted">Bisher keine auffälligen Verwechslungen.</p>'}</div>
-    <div class="card span2"><div class="maphead"><h3>Training <small>(Tempo und Treffsicherheit)</small></h3><button class="btn sm" data-act="train">Training starten</button></div>${trainCard(p)}</div></div>`, { back: () => map(app), train: () => trainSetup(app, null, () => pass(app)), weak: () => trainSetup(app, { weak: true }, () => pass(app)) }, 'wide');
+    <div class="card span2"><div class="maphead"><h3>Training <small>(Tempo und Treffsicherheit)</small></h3><button class="btn sm" data-act="train">Training starten</button></div>${trainCard(p)}</div></div>`, { back: () => map(app), board: () => board(app), train: () => trainSetup(app, null, () => pass(app)), weak: () => trainSetup(app, { weak: true }, () => pass(app)) }, 'wide');
 }
 export function board(app) {
   const rows = app.state.profiles.map(p => ({ p, s: totalStars(p) })).sort((a, b) => b.s - a.s || b.p.regenBest - a.p.regenBest);
   app.screen(`<div class="maphead"><h2>Bestenliste auf diesem Gerät</h2><button class="btn sm" data-act="back">Zurück</button></div>
     <table class="board"><thead><tr><th>Platz</th><th>Name</th><th>Sterne</th><th>Notenwesen</th><th>Notenregen-Rekord</th><th>Training (Noten pro Minute)</th><th>Endlos-Rekord</th><th>Tage in Folge</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.p.id === app.profile.id ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(r.p.name)}</td><td>${r.s}</td><td>${r.p.creatures.length}</td><td>${r.p.regenBest || '–'}</td><td>${(r.p.train && Math.max((r.p.train['play-treble-time'] || {}).best || 0, (r.p.train['play-gall-time'] || {}).best || 0)) || '–'}</td><td>${endlessTop(r.p) || '–'}</td><td>${streak(r.p)}</td></tr>`).join('')}</tbody></table>
-    <p class="muted">Die Liste zeigt alle Profile, die auf diesem Gerät spielen. Training: 60 Sekunden am Instrument (Klavier: Violinschlüssel, Gitarre: alle Saiten).</p>`, { back: () => map(app) }, 'wide');
+    <p class="muted">Die Liste zeigt alle Profile, die auf diesem Gerät spielen. Training: 60 Sekunden am Instrument (Klavier: Violinschlüssel, Gitarre: alle Saiten).</p>`, { back: () => pass(app) }, 'wide');
 }
 const day = t => new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 /** Einstellungen, Kauf-Fassung: Stand der Vollversion. „Abo kündigen“ steht hier nur bei einem laufenden, noch nicht gekündigten Abo;
@@ -409,7 +415,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.27 · 09.12.2026';
+export const VERSION = '2.29 · 11.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">

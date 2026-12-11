@@ -6,10 +6,10 @@ import { ENDLESS_TYPES, ENDLESS_TITLE, endlessBest, endlessTop, endlessLevel, ne
 import { nameHtml } from './music.js';
 
 const WHAT = () => ({ jump: ['Springen', `Noten ${INSTR.onThe} spielen`], regen: ['Notenregen', 'Namen antippen'], bau: ['Brückenbauer', 'Noten ins System setzen'] });
-/** Die Leiste auf der Karte (neben der Tagesaufgabe). */
-export function endlessBar(p) {
-  const open = dailyOpen(p), top = Math.max(0, ...ENDLESS_TYPES.map(t => endlessBest(p, t)));
-  return `<button class="dailybar endbar" data-act="endless" ${open ? '' : 'disabled'}><span class="inf" aria-hidden="true">∞</span><span class="dtxt"><b>Endlos-Modus</b><small>${!open ? `Öffnet sich nach ${DAILY_MIN_LEVELS} Leveln` : top ? `Drei Leben, immer schneller. Dein Rekord: <b>${top}</b>` : 'Drei Leben, immer schneller. Wie weit kommst du?'}</small></span>${open ? '<i class="cta">Los!</i>' : ''}</button>`;
+/** Die Kachel unten auf der Karte (bei Freies Training und Liederbuch). */
+export function endlessTile(p) {
+  const open = dailyOpen(p), top = endlessTop(p);
+  return `<button class="btn play endtile" data-act="endless" ${open ? '' : 'disabled'}><b>Endlos-Modus</b><small>${!open ? `Öffnet sich nach ${DAILY_MIN_LEVELS} Leveln` : top ? `Dein Rekord: ${top}` : 'Drei Leben, immer schneller'}</small></button>`;
 }
 export function endlessCard(app) {
   if (app.needFull && app.needFull('Der Endlos-Modus')) return;

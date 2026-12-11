@@ -18,7 +18,7 @@ ${note('E', 4, 2, { staff: 1 })}${note('G', 4, 2, { staff: 1, chord: true })}${n
 
 { // ---------- Eintippen: Notennamen, Länge, höher/tiefer, Vorzeichen, Pause, ins Notenbild tippen ----------
   const { page, act } = await start({ width: 1366, height: 768 });
-  ok((await page.textContent('.songbar')).includes('eigene Stücke') || (await page.textContent('.songbar')).includes('Lied'), 'Leiste auf der Karte'); await act('songs'); ok((await txt(page)).includes('Meine Stücke'), 'Liederbuch zeigt „Meine Stücke“'); ok(await fits(page), 'Liederbuch passt');
+  ok((await page.textContent('.songtile')).includes('eigene Stücke') || (await page.textContent('.songtile')).includes('Lied'), 'Kachel auf der Karte'); await act('songs'); ok((await txt(page)).includes('Meine Stücke'), 'Liederbuch zeigt „Meine Stücke“'); ok(await fits(page), 'Liederbuch passt');
   await act('newpiece'); ok((await txt(page)).includes('Noten-Datei laden') && (await txt(page)).includes('Selbst eintippen'), 'zwei Wege'); ok(await fits(page), 'Neues Stück passt'); await page.screenshot({ path: 'shots/st1-neu.png' }); await act('type');
   ok((await page.textContent('#pcHelp')).includes('Notennamen'), 'leerer Editor erklärt den Anfang'); await act('ok'); ok((await page.textContent('#pcErr2')).includes('noch keine Note'), 'leer speichern geht nicht');
   const st = () => page.evaluate(() => { const sel = [...document.querySelectorAll('#screen [data-act="dur"].sel')].map(x => x.dataset.v); return { help: document.getElementById('pcHelp').textContent, count: document.getElementById('pcCount').textContent, dur: sel, dot: document.querySelector('#screen [data-act="dot"]').classList.contains('sel'), w: document.querySelector('#pcStrip canvas').width }; });

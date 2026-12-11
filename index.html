@@ -164,7 +164,10 @@ textarea{width:100%;font:16px/1.3 ui-monospace,monospace;border:4px solid var(--
 .pill{background:var(--k);color:var(--ye);padding:8px 12px;font-weight:700}
 .tabs{display:flex;gap:8px;margin-bottom:14px}.tab{flex:1;min-height:52px;background:#E8D7B5;border:4px solid var(--k);font-weight:700;font-size:20px}.tab.sel{background:var(--k);color:var(--cream)}.tab:disabled{opacity:.6;font-size:16px;font-weight:400}
 .mapq{margin:2px 0 8px;font-size:21px}
-.mapnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:16px;padding-top:14px;border-top:4px solid var(--k)}.mapnav .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:64px;padding:8px 10px;font-size:20px;background:#DDEBF7;min-width:0}.mapnav small{font-weight:400;font-size:15px}.mapnav .btn.tr{background:var(--ye)}
+.mapnav{margin-top:16px;padding-top:14px;border-top:4px solid var(--k);display:flex;flex-direction:column;gap:10px}.mapnav .btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:8px 12px;font-size:20px;background:#DDEBF7;min-width:0}.mapnav small{font-weight:400;font-size:15px;line-height:1.2}
+.playrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}.playrow .btn{min-height:66px;border-left-width:12px}.playrow .btn.tr{background:var(--ye)}.playrow .endtile{background:#E6ECFB;border-left-color:#3A2F8F}.playrow .songtile{background:#FCE9EF;border-left-color:#B93A3A}.playrow .btn:disabled{background:#F1ECE0;border-left-color:var(--k)}
+.morerow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.morerow .btn{min-height:46px;padding:6px 10px;font-size:18px;background:#fff;align-items:center;text-align:center}
+.tab small{display:block;font-size:14px;line-height:1.15}
 .sheet.split{display:flex;flex-direction:column;overflow:hidden}.sheet.split>.sbody{flex:1 1 auto;min-height:0;overflow:auto;margin:0 -10px;padding:0 10px 6px}.sheet.split>.mapnav,.sheet.split>.stick{flex:none}.row.stick{margin-top:12px}.sheet.split>.mapnav{margin-top:10px}
 .segq{margin:12px 0 6px;font-size:21px}.segrow{display:grid;gap:10px}.segrow.c2{grid-template-columns:1fr 1fr}.segrow.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.btn.seg{min-height:66px;padding:8px 14px;font-size:22px;min-width:0;background:#fff}.btn.seg small{font-size:16px}.btn.seg.sel{background:var(--ye);box-shadow:4px 4px 0 var(--k),inset 0 0 0 3px var(--k)}
 .trnums{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0;text-align:center}.trnums>div{background:#fff;border:4px solid var(--k);padding:10px}.trnums .bigno{font-size:54px;margin:6px 0}.trstars{display:flex;align-items:center;gap:14px;margin:8px 0}
@@ -229,7 +232,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 #stage.port #sndBtn{top:10px;right:10px}
 #stage.port .tabs{display:grid;grid-template-columns:1fr 1fr}#stage.port .tab{min-height:56px}
 #stage.port .nodes{grid-template-columns:repeat(3,minmax(0,1fr))}#stage.port.phone .nodes{grid-template-columns:repeat(2,minmax(0,1fr))}
-#stage.port .mapnav{grid-template-columns:repeat(3,minmax(0,1fr))}#stage.port.phone .mapnav{gap:8px}#stage.port.phone .mapnav .btn{padding:6px 8px;font-size:18px;min-height:58px}#stage.port.phone .mapnav small{font-size:13px}
+#stage.port.phone .mapnav{gap:8px}#stage.port.phone .playrow,#stage.port.phone .morerow{gap:8px}#stage.port.phone .playrow .btn{min-height:72px;padding:6px 8px;font-size:17px;border-left-width:8px}#stage.port.phone .playrow small{display:none}#stage.port.phone .morerow{grid-template-columns:1fr 1fr}#stage.port.phone .morerow .btn{min-height:66px;font-size:16px;padding:4px 6px}#stage.phone:not(.port) .mapnav{margin-top:8px;padding-top:8px;gap:6px;flex-direction:row}#stage.phone:not(.port) .playrow{flex:3}#stage.phone:not(.port) .morerow{flex:4}#stage.phone:not(.port) .playrow,#stage.phone:not(.port) .morerow{gap:6px}#stage.phone:not(.port) .mapnav .btn{min-height:68px;padding:2px 6px;font-size:16px;border-left-width:4px;align-items:center;text-align:center;overflow-wrap:anywhere;hyphens:auto}#stage.phone:not(.port) .playrow small{display:none}#stage.phone:not(.port) .dailybar{min-height:68px}
 #stage.port .segrow.c4{grid-template-columns:1fr 1fr}#stage.port .passgrid,#stage.port .setgrid{grid-template-columns:minmax(0,1fr)}#stage.port .card.span2{grid-column:auto}
 #stage.port .collwrap{flex-direction:column-reverse}#stage.port .crdetail{width:auto;align-self:stretch}#stage.phone .crdetail,#stage.port .crdetail{position:static}#stage.port .place{flex-direction:column;gap:8px}#stage.port .place p{min-width:0}#stage.phone:not(.port) .place{margin:2px 0 8px}#stage.phone:not(.port) .place .staffpic{width:158px;height:180px}#stage.phone:not(.port) #screen .answers.small .btn.ans{min-height:62px;font-size:30px}#stage.port.phone .place{flex-direction:row;align-items:flex-start;gap:12px;margin:4px 0 8px}#stage.port.phone .place .staffpic{width:168px;height:192px;flex:none}#stage.port.phone .place .muted{font-size:15px;line-height:1.25;margin:4px 0 0}#stage.port.phone .place .note{margin:6px 0}#stage.port #screen .answers.small{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}#stage.port #screen .answers.small .btn.ans{min-width:0;width:auto;min-height:66px;font-size:30px;padding:0}#stage.port .heroes{flex-wrap:wrap}
 #stage.port .board{display:block;overflow-x:auto;font-size:18px}#stage.port .board th,#stage.port .board td{padding:6px 8px}#stage.port .trow{flex-wrap:wrap}
@@ -3977,9 +3980,9 @@ window.NB_ROOT="";
   function songLevel(song2, mode, bpm) {
     return { id: "lied-" + song2.id, type: "song", song: song2, mode, bpm: bpm || song2.bpm, title: song2.title, theme: "abend", clef: "treble", notes: song2.keys, fresh: [] };
   }
-  function songBar(p) {
+  function songTile(p) {
     const all = songs(), open = all.filter((s) => songOpen(p, s)).length, done = played(p), own = pieces(p).length;
-    return `<button class="dailybar songbar" data-act="songs"><span class="inf" aria-hidden="true">\u266A</span><span class="dtxt"><b>Liederbuch</b><small>${own ? `${done ? `<b>${done}</b> von ${all.length} Liedern` : "Lieder"} \xB7 <b>${own}</b> ${own === 1 ? "eigenes St\xFCck" : "eigene St\xFCcke"}` : done ? `<b>${done}</b> von ${all.length} Liedern gespielt` : open ? `Echte Lieder vom Blatt spielen \u2013 ${open === 1 ? "1 Lied ist" : open + " Lieder sind"} offen` : "Echte Lieder vom Blatt \u2013 lerne noch ein paar Noten"}</small></span><i class="cta">${open ? "Los!" : "Ansehen"}</i></button>`;
+    return `<button class="btn play songtile" data-act="songs"><b>Liederbuch</b><small>${done ? `${done} von ${all.length} Liedern${own ? ` \xB7 ${own} ${own === 1 ? "eigenes" : "eigene"}` : ""}` : open ? `${open === 1 ? "1 Lied" : open + " Lieder"} zum Spielen` : "Echte Lieder vom Blatt"}</small></button>`;
   }
   function songBook(app) {
     if (app.needFull && app.needFull("Das Liederbuch")) return;
@@ -6160,9 +6163,9 @@ window.NB_ROOT="";
   });
 
   // src/endlessui.js
-  function endlessBar(p) {
-    const open = dailyOpen(p), top = Math.max(0, ...ENDLESS_TYPES.map((t) => endlessBest(p, t)));
-    return `<button class="dailybar endbar" data-act="endless" ${open ? "" : "disabled"}><span class="inf" aria-hidden="true">\u221E</span><span class="dtxt"><b>Endlos-Modus</b><small>${!open ? `\xD6ffnet sich nach ${DAILY_MIN_LEVELS} Leveln` : top ? `Drei Leben, immer schneller. Dein Rekord: <b>${top}</b>` : "Drei Leben, immer schneller. Wie weit kommst du?"}</small></span>${open ? '<i class="cta">Los!</i>' : ""}</button>`;
+  function endlessTile(p) {
+    const open = dailyOpen(p), top = endlessTop(p);
+    return `<button class="btn play endtile" data-act="endless" ${open ? "" : "disabled"}><b>Endlos-Modus</b><small>${!open ? `\xD6ffnet sich nach ${DAILY_MIN_LEVELS} Leveln` : top ? `Dein Rekord: ${top}` : "Drei Leben, immer schneller"}</small></button>`;
   }
   function endlessCard(app) {
     if (app.needFull && app.needFull("Der Endlos-Modus")) return;
@@ -8624,6 +8627,10 @@ window.NB_ROOT="";
       } }
     );
   }
+  function fogTab(p, i) {
+    const pv = prevWorld(i), left = WORLDS[i].need - doneCount(p, pv);
+    return `Im Nebel${worldUnlocked(p, pv) && left > 0 ? `<small>noch ${left} Level in \u201E${esc(WORLDS[pv].short)}\u201C</small>` : ""}`;
+  }
   function map(app, world) {
     app.refreshLook();
     const p = app.profile;
@@ -8659,11 +8666,11 @@ window.NB_ROOT="";
     }).join("")}</div>`;
     app.screen(`<div class="maphead"><button class="chip" data-act="prof" aria-label="Profil wechseln"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}" data-size="36"></span><b>${esc(p.name)}</b></button>
     <div class="row tight"><span class="pill goal ${today >= goal ? "ok" : ""}" role="img" aria-label="Tagesziel: ${today} von ${goal} Minuten">Heute ge\xFCbt: ${Math.min(today, goal)} von ${goal} Minuten<i style="width:${Math.min(100, 100 * today / goal)}%"></i></span><span class="pill">${totalStars(p)} Sterne</span>${kr.any ? `<span class="pill kr">${kr.gold} von ${kr.total} Gold-Kronen</span>` : ""}</div></div>
-    ${first ? "" : `${feedbackBar(p)}<div class="bars">${dailyBar(p)}${endlessBar(p)}${songBar(p)}</div>`}
+    ${first ? "" : `${feedbackBar(p)}${dailyBar(p)}`}
     <h3 class="mapq">${first ? "Dein Abenteuer beginnt hier: Tippe auf das leuchtende Level!" : "W\xE4hle eine Welt und dann ein Level:"}</h3>
     <div class="tabs" role="tablist">${WORLDS.map((w, i) => {
       const open = worldUnlocked(p, i);
-      return `<button role="tab" aria-selected="${i === world}" class="tab ${i === world ? "sel" : ""}" ${open ? "" : "disabled"} data-act="world" data-w="${i}">${open ? esc(w.name) + (worldMastered(p, i) ? " " + crown(3, "mini") : "") : `Noch im Nebel: ${WORLDS[i].need} Level in \u201E${WORLDS[prevWorld(i)].short}\u201C schaffen`}</button>`;
+      return `<button role="tab" aria-selected="${i === world}" class="tab ${i === world ? "sel" : ""}" ${open ? "" : "disabled"} data-act="world" data-w="${i}">${open ? esc(w.name) + (worldMastered(p, i) ? " " + crown(3, "mini") : "") : fogTab(p, i)}</button>`;
     }).join("")}</div>
     ${mOpen ? mBlock + '<h3 class="mapq mq2">Alle Level dieser Welt</h3>' : ""}
     <div class="nodes">${ls.map((l, i) => {
@@ -8671,7 +8678,8 @@ window.NB_ROOT="";
       const nx = l === nextL && !app.locked(l);
       return `<button class="node t-${l.type} ${rec ? "done" : ""} ${nx ? "next" : ""}" ${open ? "" : "disabled"} data-act="lvl" data-id="${l.id}">${nx ? `<span class="go-here">${first ? "Hier geht\u2019s los!" : "Weiter"}</span>` : ""}<span class="num">${i + 1}</span><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!open ? '<small class="lock">im Nebel</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`;
     }).join("")}</div>${mOpen ? "" : mBlock}
-    <nav class="mapnav" aria-label="Bereiche"><button class="btn tr" data-act="train"><b>Freies Training</b><small>Tempo \xFCben, ohne Level</small></button><button class="btn" data-act="coll"><b>Sammlung</b><small>${p.creatures.length} von ${creatureTotal()} Wesen \xB7 H\xFCte</small></button><button class="btn" data-act="pass"><b>\xDCbungspass</b><small>Dein Fortschritt</small></button><button class="btn" data-act="book"><b>Geschichte</b><small>Nachlesen</small></button><button class="btn" data-act="board"><b>Bestenliste</b><small>Auf diesem Ger\xE4t</small></button><button class="btn" data-act="set"><b>Einstellungen</b><small>${accountsOn() ? p.acct ? "Konto, Ton, Mikro" : "Ton, Mikro, Konto" : "Ton, Mikro, Code"}</small></button></nav>`, {
+    <nav class="mapnav" aria-label="Bereiche"><div class="playrow"><button class="btn play tr" data-act="train"><b>Freies Training</b><small>Tempo \xFCben, ohne Level</small></button>${first ? "" : endlessTile(p) + songTile(p)}</div>
+    <div class="morerow"><button class="btn" data-act="coll"><b>Sammlung</b></button><button class="btn" data-act="pass"><b>\xDCbungspass</b></button><button class="btn" data-act="book"><b>Geschichte</b></button><button class="btn" data-act="set" aria-label="Einstellungen: ${accountsOn() ? "Konto, Ton, Mikro" : "Ton, Mikro, Code"}"><b>Einstellungen</b></button></div></nav>`, {
       prof: () => profiles(app),
       daily: () => app.needFull("Die Tagesaufgabe") || dailyCard(app),
       endless: () => app.needFull("Der Endlos-Modus") || endlessCard(app),
@@ -8679,7 +8687,6 @@ window.NB_ROOT="";
       train: () => app.needFull("Das freie Training") || trainSetup(app),
       coll: () => collection(app),
       pass: () => pass(app),
-      board: () => board(app),
       set: () => settings(app),
       book: () => storyBook(app, null, () => map(app, world)),
       world: (e) => map(app, +e.dataset.w),
@@ -8977,16 +8984,16 @@ window.NB_ROOT="";
     const conf = topConfusions(p.conf).filter((c) => safeN(c.target) && safeN(c.played));
     app.screen(`<div class="maphead"><h2>\xDCbungspass von ${esc(p.name)}</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div>
     <div class="passgrid"><div class="card"><h3>Ge\xFCbt</h3><p class="bigno" id="passStreak">${streak(p)}<small> ${streak(p) === 1 ? "Tag" : "Tage"} in Folge</small></p>${crownCount(p).any ? `<p id="passCrowns"><span class="nw">Meisterpr\xFCfungen: <b>${crownCount(p).gold} von ${crownCount(p).total}</b> Gold-Kronen</span></p>` : ""}${ENDLESS_TYPES.some((t) => endlessBest(p, t)) ? `<p id="passEndless">Endlos-Rekorde: ${ENDLESS_TYPES.map((t) => `<span class="nw">${{ jump: "Springen", regen: "Notenregen", bau: "Br\xFCckenbauer" }[t]} <b>${endlessBest(p, t) || "\u2013"}</b></span>`).join(" \xB7 ")}</p>` : ""}${songs().some((s) => songRec(p, s.id).step) ? `<p id="passSongs"><span class="nw">Liederbuch: <b>${songs().filter((s) => songRec(p, s.id).step).length} von ${songs().length}</b> Liedern gespielt</span> <span class="nw">\xB7 <b>${songs().filter((s) => songRec(p, s.id).tempo).length}</b> im Tempo</span></p>` : ""}<p id="passDays"><span class="nw">\xDCbungstage insgesamt: <b>${practiceDays(p)}</b></span> <span class="nw">${practiced(p, dayKey()) ? "\xB7 heute schon ge\xFCbt" : "\xB7 heute noch nicht"}</span></p><p id="passMin"><span class="nw">Letzte 7 Tage: <b>${Math.floor(week / 60)} min</b></span> <span class="nw">\xB7 Insgesamt: <b>${Math.floor(total / 60)} min</b></span></p><div class="cal" role="img" aria-label="\xDCbungstage der letzten vier Wochen">${cells.join("")}</div><small class="muted">Die letzten 4 Wochen, heute unten rechts. Ein Tag z\xE4hlt ab 1 Minute.</small></div>
-    <div class="card"><h3>Fortschritt</h3><p><b>${totalStars(p)}</b> Sterne \xB7 <b>${p.creatures.length}</b> von ${creatureTotal()} Notenwesen</p>${WORLDS.map((w, i) => `<p>${esc(w.short)}: ${doneCount(p, i)} von ${levelsOf(i).length} Leveln <span class="bar"><i style="width:${100 * doneCount(p, i) / levelsOf(i).length}%"></i></span></p>`).join("")}</div>
+    <div class="card"><div class="maphead"><h3>Fortschritt</h3>${app.state.profiles.length > 1 ? '<button class="btn sm" data-act="board">Bestenliste</button>' : ""}</div><p><b>${totalStars(p)}</b> Sterne \xB7 <b>${p.creatures.length}</b> von ${creatureTotal()} Notenwesen</p>${WORLDS.map((w, i) => `<p>${esc(w.short)}: ${doneCount(p, i)} von ${levelsOf(i).length} Leveln <span class="bar"><i style="width:${100 * doneCount(p, i) / levelsOf(i).length}%"></i></span></p>`).join("")}</div>
     <div class="card"><h3>Diese Noten sitzen sicher <small>(richtig und z\xFCgig)</small></h3><div class="tags">${list(sure)}</div><h3>Diese Noten noch \xFCben</h3><div class="tags">${list(weak)}</div>${weakNotes(p).length >= WEAK_MIN ? '<p><button class="btn sm go" data-act="weak">Diese Noten trainieren</button></p>' : ""}</div>
     <div class="card"><h3>H\xE4ufige Verwechslungen</h3>${conf.length ? conf.map((c) => `<p><b>${nameHtml(N(c.target))}</b> wird oft mit <b>${nameHtml(N(c.played))}</b> verwechselt <span class="muted">(${c.n}\xD7)</span></p>`).join("") : '<p class="muted">Bisher keine auff\xE4lligen Verwechslungen.</p>'}</div>
-    <div class="card span2"><div class="maphead"><h3>Training <small>(Tempo und Treffsicherheit)</small></h3><button class="btn sm" data-act="train">Training starten</button></div>${trainCard(p)}</div></div>`, { back: () => map(app), train: () => trainSetup(app, null, () => pass(app)), weak: () => trainSetup(app, { weak: true }, () => pass(app)) }, "wide");
+    <div class="card span2"><div class="maphead"><h3>Training <small>(Tempo und Treffsicherheit)</small></h3><button class="btn sm" data-act="train">Training starten</button></div>${trainCard(p)}</div></div>`, { back: () => map(app), board: () => board(app), train: () => trainSetup(app, null, () => pass(app)), weak: () => trainSetup(app, { weak: true }, () => pass(app)) }, "wide");
   }
   function board(app) {
     const rows = app.state.profiles.map((p) => ({ p, s: totalStars(p) })).sort((a, b) => b.s - a.s || b.p.regenBest - a.p.regenBest);
     app.screen(`<div class="maphead"><h2>Bestenliste auf diesem Ger\xE4t</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div>
     <table class="board"><thead><tr><th>Platz</th><th>Name</th><th>Sterne</th><th>Notenwesen</th><th>Notenregen-Rekord</th><th>Training (Noten pro Minute)</th><th>Endlos-Rekord</th><th>Tage in Folge</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.p.id === app.profile.id ? "me" : ""}"><td>${i + 1}.</td><td>${esc(r.p.name)}</td><td>${r.s}</td><td>${r.p.creatures.length}</td><td>${r.p.regenBest || "\u2013"}</td><td>${r.p.train && Math.max((r.p.train["play-treble-time"] || {}).best || 0, (r.p.train["play-gall-time"] || {}).best || 0) || "\u2013"}</td><td>${endlessTop(r.p) || "\u2013"}</td><td>${streak(r.p)}</td></tr>`).join("")}</tbody></table>
-    <p class="muted">Die Liste zeigt alle Profile, die auf diesem Ger\xE4t spielen. Training: 60 Sekunden am Instrument (Klavier: Violinschl\xFCssel, Gitarre: alle Saiten).</p>`, { back: () => map(app) }, "wide");
+    <p class="muted">Die Liste zeigt alle Profile, die auf diesem Ger\xE4t spielen. Training: 60 Sekunden am Instrument (Klavier: Violinschl\xFCssel, Gitarre: alle Saiten).</p>`, { back: () => pass(app) }, "wide");
   }
   function planCard(app) {
     const p = app.profile, s = subState(p), plan = s && (s.plan === "year" ? "Jahres-Abo" : "Monats-Abo");
@@ -9342,7 +9349,7 @@ window.NB_ROOT="";
       day = (t) => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.27 \xB7 09.12.2026";
+      VERSION = "2.29 \xB7 11.12.2026";
     }
   });
 
