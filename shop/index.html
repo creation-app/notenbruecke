@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Die Notenbrücke</title>
-<meta name="description" content="Die Notenbrücke: ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre. Lies die Note, spiel sie auf deinem Instrument, und die Brücke wächst.">
+<meta name="description" content="Die Notenbrücke: ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre. Lies die Note, spiel sie auf deinem Instrument, und die Brücke wächst. Mit musikpädagogischem Fachwissen entwickelt.">
 <meta name="theme-color" content="#26364B">
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light only">
@@ -116,7 +116,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 #screen.low .sheet{max-width:1100px}
 .title .logo{font-family:"Press Start 2P",monospace;font-size:64px;line-height:1.25;color:var(--cream);text-shadow:6px 6px 0 var(--k),-3px 0 0 var(--k),3px 0 0 var(--k),0 -3px 0 var(--k)}
 .title{display:flex;flex-direction:column;align-items:center}
-.title .sub{font-size:30px;font-weight:700;color:var(--k);margin:14px 0 26px;letter-spacing:.5px}
+.title .sub{font-size:30px;font-weight:700;color:var(--k);margin:14px 0 26px;letter-spacing:.5px}.title .sub:has(+.cred){margin-bottom:6px}.title .cred{font-size:17px;font-weight:700;color:var(--k);background:rgba(255,250,235,.8);padding:3px 12px;margin:0 auto 22px;width:fit-content}
 .tmain{display:flex;flex-direction:column;align-items:center;gap:16px}.tmain .btn:not(.big){min-width:300px}
 .tacc{margin-top:26px;padding:10px 18px 14px;background:rgba(253,240,213,.92);border:4px solid var(--k);min-width:420px}.tacc p{margin:0 0 8px;font-size:21px}.tacc .row{justify-content:center;gap:14px;margin:0;flex-wrap:wrap}
 .news{text-align:left}.news h2{margin:4px 0 10px}ul.plus{list-style:none;padding:0;margin:0 0 14px}ul.plus li{position:relative;padding:8px 0 8px 46px;font-size:24px;line-height:1.3}ul.plus li::before{content:'';position:absolute;left:4px;top:11px;width:26px;height:26px;background:var(--g1);border:4px solid var(--k);box-sizing:border-box}ul.plus li::after{content:'';position:absolute;left:13px;top:13px;width:7px;height:13px;border:solid var(--k);border-width:0 4px 4px 0;transform:rotate(40deg)}.news .row{justify-content:flex-end}
@@ -227,7 +227,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 #stage.port #screen,#stage.port #screen.wide{padding:78px 14px 14px}#stage.port.phone #screen,#stage.port.phone #screen.wide{padding:54px 8px 8px}#stage.port #screen.clear{padding-top:14px}
 #stage.port .sheet{max-height:calc(var(--H) * 1px - 92px);padding:22px}#stage.port #screen.wide .sheet{height:calc(var(--H) * 1px - 92px);max-width:none}
 #stage.port.phone .sheet{max-height:calc(var(--H) * 1px / 1.45 - 62px);padding:14px 16px}#stage.port.phone #screen.wide .sheet{height:calc(var(--H) * 1px / 1.45 - 62px)}
-#stage.port.phone .maphead h2{font-size:.82em;overflow-wrap:anywhere}#stage.port .title .logo{font-size:48px}#stage.port.phone .title .logo{font-size:32px}#stage.port .title .sub{font-size:24px;margin:10px 0 20px}#stage.port .tacc{min-width:0;width:100%;max-width:460px}#stage.phone:not(.port) .title .logo{font-size:50px;line-height:1.15}#stage.phone:not(.port) .title .sub{font-size:24px;margin:6px 0 12px}#stage.phone:not(.port) .tmain{flex-direction:row;align-items:center;gap:18px}#stage.phone:not(.port) .tmain .btn:not(.big){min-width:0;min-height:76px}#stage.phone:not(.port) .tacc{margin-top:14px;padding:8px 14px;display:flex;align-items:center;gap:16px;min-width:0}#stage.phone:not(.port) .tacc p{margin:0}#stage.phone:not(.port) .tlink{margin-top:4px;padding:8px 14px}
+#stage.port.phone .maphead h2{font-size:.82em;overflow-wrap:anywhere}#stage.port .title .logo{font-size:48px}#stage.port.phone .title .logo{font-size:32px}#stage.port .title .sub{font-size:24px;margin:10px 0 20px}#stage.port .tacc{min-width:0;width:100%;max-width:460px}#stage.phone:not(.port) .title .logo{font-size:50px;line-height:1.15}#stage.phone:not(.port) .title .sub{font-size:24px;margin:6px 0 12px}#stage.phone:not(.port) .title .cred{display:none}#stage.port.phone .title .cred{font-size:15px}#stage.phone:not(.port) .tmain{flex-direction:row;align-items:center;gap:18px}#stage.phone:not(.port) .tmain .btn:not(.big){min-width:0;min-height:76px}#stage.phone:not(.port) .tacc{margin-top:14px;padding:8px 14px;display:flex;align-items:center;gap:16px;min-width:0}#stage.phone:not(.port) .tacc p{margin:0}#stage.phone:not(.port) .tlink{margin-top:4px;padding:8px 14px}
 #stage.port .maphead:has(.row){flex-wrap:wrap}#stage.port .maphead .row{flex-wrap:wrap;margin-top:0}#stage.port .maphead>h2,#stage.port .maphead>div:not(.row){min-width:0;flex:1}#stage.port .maphead>.btn{flex:none}
 #stage.port #sndBtn{top:10px;right:10px}
 #stage.port .tabs{display:grid;grid-template-columns:1fr 1fr}#stage.port .tab{min-height:56px}
@@ -8294,7 +8294,7 @@ window.NB_ROOT="../";
       app.audio.startMusic();
     };
     const acc = !accountsOn() ? "" : `<div class="tacc"><p>${signed.length ? `Angemeldet als <b>${signed.map((p) => esc(p.acct.name)).join(", ")}</b>` : "Auf jedem Ger\xE4t weiterspielen"}</p><div class="row">${signed.length && !free.length ? "" : '<button class="btn sm" data-act="reg">Konto erstellen</button>'}<button class="btn sm" data-act="acc">${signed.length ? "Anderes Konto anmelden" : "Anmelden"}</button></div></div>`;
-    app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBR\xDCCKE</div><p class="sub">Ein Abenteuer auf f\xFCnf Linien</p>
+    app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBR\xDCCKE</div><p class="sub">Ein Abenteuer auf f\xFCnf Linien</p><p class="cred">Mit musikp\xE4dagogischem Fachwissen entwickelt</p>
     <div class="tmain"><button class="btn big" data-act="go">${has ? "Weiterspielen" : "Neues Spiel"}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ""}</div>${acc}
     <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, {
       acc: () => {
@@ -9286,7 +9286,7 @@ window.NB_ROOT="../";
   }
   function about(app, back) {
     app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="book">
-    <h3>Die Notenbr\xFCcke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre. Version ${VERSION}${CONFIG.shop ? "" : " \xB7 Test-Fassung"}.</p>
+    <h3>Die Notenbr\xFCcke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre, entwickelt von ${esc(ANBIETER.name)} mit musikp\xE4dagogischem Fachwissen. Version ${VERSION}${CONFIG.shop ? "" : " \xB7 Test-Fassung"}.</p>
     <h3>Datenschutz in K\xFCrze</h3><p><b>Mikrofon:</b> Das Spiel wertet den Ton direkt auf diesem Ger\xE4t aus, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder \xFCbertragen.</p>
     <p><b>Spielst\xE4nde ohne Konto:</b> Name, Fortschritt und \xDCbungszeiten liegen nur im Browser dieses Ger\xE4ts. Sie verlassen das Ger\xE4t nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
     <p><b>Eigene St\xFCcke:</b> Eine Noten-Datei, die du l\xE4dst, wird nur auf diesem Ger\xE4t gelesen und nirgendwohin geschickt. Die Noten des St\xFCcks geh\xF6ren danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des St\xFCcks.</p>
