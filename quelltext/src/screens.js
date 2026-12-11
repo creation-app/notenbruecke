@@ -50,7 +50,7 @@ export function title(app) {
   app.backdrop('himmel'); const ps = app.state.profiles, has = ps.length > 0, signed = ps.filter(p => p.acct), free = ps.filter(p => !p.acct);
   const start = () => { app.audio.ensure(); app.musicReady = true; app.audio.startMusic(); };
   const acc = !accountsOn() ? '' : `<div class="tacc"><p>${signed.length ? `Angemeldet als <b>${signed.map(p => esc(p.acct.name)).join(', ')}</b>` : 'Auf jedem Gerät weiterspielen'}</p><div class="row">${signed.length && !free.length ? '' : '<button class="btn sm" data-act="reg">Konto erstellen</button>'}<button class="btn sm" data-act="acc">${signed.length ? 'Anderes Konto anmelden' : 'Anmelden'}</button></div></div>`;
-  app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBRÜCKE</div><p class="sub">Ein Abenteuer auf fünf Linien</p>
+  app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBRÜCKE</div><p class="sub">Ein Abenteuer auf fünf Linien</p><p class="cred">Mit musikpädagogischem Fachwissen entwickelt</p>
     <div class="tmain"><button class="btn big" data-act="go">${has ? 'Weiterspielen' : 'Neues Spiel'}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ''}</div>${acc}
     <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, { acc: () => { app.audio.ensure(); loginForm(app, () => title(app)); },
     reg: () => { start(); if (free.length === 1) { app.state.current = free[0].id; app.save(); app.applyProfile(); registerForm(app, () => title(app)); } else if (free.length > 1) accountFor(app, free); else newProf(app, true); },
@@ -409,11 +409,11 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.27 · 09.12.2026';
+export const VERSION = '2.28 · 11.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">
-    <h3>Die Notenbrücke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre. Version ${VERSION}${CONFIG.shop ? '' : ' · Test-Fassung'}.</p>
+    <h3>Die Notenbrücke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre, entwickelt von ${esc(ANB.name)} mit musikpädagogischem Fachwissen. Version ${VERSION}${CONFIG.shop ? '' : ' · Test-Fassung'}.</p>
     <h3>Datenschutz in Kürze</h3><p><b>Mikrofon:</b> Das Spiel wertet den Ton direkt auf diesem Gerät aus, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder übertragen.</p>
     <p><b>Spielstände ohne Konto:</b> Name, Fortschritt und Übungszeiten liegen nur im Browser dieses Geräts. Sie verlassen das Gerät nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
     <p><b>Eigene Stücke:</b> Eine Noten-Datei, die du lädst, wird nur auf diesem Gerät gelesen und nirgendwohin geschickt. Die Noten des Stücks gehören danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des Stücks.</p>
