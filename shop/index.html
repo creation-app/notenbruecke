@@ -116,7 +116,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 #screen.low .sheet{max-width:1100px}
 .title .logo{font-family:"Press Start 2P",monospace;font-size:64px;line-height:1.25;color:var(--cream);text-shadow:6px 6px 0 var(--k),-3px 0 0 var(--k),3px 0 0 var(--k),0 -3px 0 var(--k)}
 .title{display:flex;flex-direction:column;align-items:center}
-.title .sub{font-size:30px;font-weight:700;color:var(--k);margin:14px 0 26px;letter-spacing:.5px}.title .sub:has(+.cred){margin-bottom:6px}.title .cred{font-size:17px;font-weight:700;color:var(--k);background:rgba(255,250,235,.8);padding:3px 12px;margin:0 auto 22px;width:fit-content}
+.title .sub{font-size:30px;font-weight:700;color:var(--k);margin:14px 0 26px;letter-spacing:.5px}.tsigned{margin:22px 0 0;font-size:19px;color:var(--cream);text-shadow:2px 2px 0 var(--k)}
 .tmain{display:flex;flex-direction:column;align-items:center;gap:16px}.tmain .btn:not(.big){min-width:300px}
 .tacc{margin-top:26px;padding:10px 18px 14px;background:rgba(253,240,213,.92);border:4px solid var(--k);min-width:420px}.tacc p{margin:0 0 8px;font-size:21px}.tacc .row{justify-content:center;gap:14px;margin:0;flex-wrap:wrap}
 .news{text-align:left}.news h2{margin:4px 0 10px}ul.plus{list-style:none;padding:0;margin:0 0 14px}ul.plus li{position:relative;padding:8px 0 8px 46px;font-size:24px;line-height:1.3}ul.plus li::before{content:'';position:absolute;left:4px;top:11px;width:26px;height:26px;background:var(--g1);border:4px solid var(--k);box-sizing:border-box}ul.plus li::after{content:'';position:absolute;left:13px;top:13px;width:7px;height:13px;border:solid var(--k);border-width:0 4px 4px 0;transform:rotate(40deg)}.news .row{justify-content:flex-end}
@@ -8287,29 +8287,19 @@ window.NB_ROOT="../";
   }
   function title(app) {
     app.backdrop("himmel");
-    const ps = app.state.profiles, has = ps.length > 0, signed = ps.filter((p) => p.acct), free = ps.filter((p) => !p.acct);
+    const ps = app.state.profiles, has = ps.length > 0, signed = ps.filter((p) => p.acct);
     const start2 = () => {
       app.audio.ensure();
       app.musicReady = true;
       app.audio.startMusic();
     };
-    const acc = !accountsOn() ? "" : `<div class="tacc"><p>${signed.length ? `Angemeldet als <b>${signed.map((p) => esc(p.acct.name)).join(", ")}</b>` : "Auf jedem Ger\xE4t weiterspielen"}</p><div class="row">${signed.length && !free.length ? "" : '<button class="btn sm" data-act="reg">Konto erstellen</button>'}<button class="btn sm" data-act="acc">${signed.length ? "Anderes Konto anmelden" : "Anmelden"}</button></div></div>`;
-    app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBR\xDCCKE</div><p class="sub">Ein Abenteuer auf f\xFCnf Linien</p><p class="cred">Mit musikp\xE4dagogischem Fachwissen entwickelt</p>
+    const acc = !accountsOn() ? "" : signed.length ? `<p class="tsigned">Angemeldet als <b>${signed.map((p) => esc(p.acct.name)).join(", ")}</b></p>` : '<button class="tlink" data-act="acc">Ich habe schon ein Konto</button>';
+    app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBR\xDCCKE</div><p class="sub">Ein Abenteuer auf f\xFCnf Linien</p>
     <div class="tmain"><button class="btn big" data-act="go">${has ? "Weiterspielen" : "Neues Spiel"}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ""}</div>${acc}
     <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, {
       acc: () => {
         app.audio.ensure();
         loginForm(app, () => title(app));
-      },
-      reg: () => {
-        start2();
-        if (free.length === 1) {
-          app.state.current = free[0].id;
-          app.save();
-          app.applyProfile();
-          registerForm(app, () => title(app));
-        } else if (free.length > 1) accountFor(app, free);
-        else newProf(app, true);
       },
       go: () => {
         start2();
@@ -8327,24 +8317,11 @@ window.NB_ROOT="../";
       info: () => about(app, () => title(app))
     }, "clear");
   }
-  function accountFor(app, list) {
-    app.screen(`<div class="maphead"><h2>F\xFCr wen ist das Konto?</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="plist">${list.map((p) => `<button class="pcard" data-act="pick" data-id="${p.id}"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}"></span><b>${esc(p.name)}</b><small>${totalStars(p)} Sterne</small></button>`).join("")}
-    <button class="pcard new" data-act="new"><span class="plus">+</span><b>Neu</b><small>Neues Profil</small></button></div>`, {
-      back: () => title(app),
-      new: () => newProf(app, true),
-      pick: (e) => {
-        app.state.current = e.dataset.id;
-        app.save();
-        app.applyProfile();
-        registerForm(app, () => accountFor(app, list));
-      }
-    });
-  }
   function profiles(app, to) {
     app.backdrop("himmel");
     app.screen(`<h2>${to === "train" ? "Wer trainiert?" : "Wer spielt?"}</h2><div class="plist">${app.state.profiles.map((p) => `<button class="pcard" data-act="pick" data-id="${p.id}"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}"></span><b>${esc(p.name)}</b><small>${totalStars(p)} Sterne \xB7 ${p.creatures.length} Notenwesen</small></button>`).join("")}
     <button class="pcard new" data-act="new"><span class="plus">+</span><b>Neu</b><small>Neues Profil</small></button></div>
-    <div class="row">${accountsOn() ? '<button class="btn go" data-act="acc">Mit Konto anmelden</button>' : ""}<button class="btn" data-act="code">Spielstand-Code eingeben</button></div>`, {
+    <div class="row">${accountsOn() ? '<button class="btn" data-act="acc">Mit Konto anmelden</button>' : ""}<button class="btn" data-act="code">Spielstand-Code eingeben</button></div>`, {
       pick: (e) => {
         app.state.current = e.dataset.id;
         app.save();
@@ -8366,7 +8343,7 @@ window.NB_ROOT="../";
       p.acctInfo = true;
       app.save();
     };
-    app.screen(`<div class="news"><small class="kicker">Neu in der Notenbr\xFCcke</small><h2>Jetzt gibt es Konten!</h2>
+    app.screen(`<div class="news"><small class="kicker">Tipp</small><h2>Sichere deinen Spielstand</h2>
     <ul class="plus"><li><b>Nichts geht verloren.</b> Dein Spielstand ist online gesichert.</li><li><b>\xDCberall weiterspielen.</b> Auf Handy, Tablet und Computer.</li><li><b>Vollversion auf jedem Ger\xE4t.</b> Abo oder Code gelten \xFCberall, wo du dich anmeldest.</li></ul>
     <p class="muted">Kostenlos. Du brauchst nur einen Benutzernamen und ein Passwort. Alles, was \u201E${esc(p.name)}\u201C bisher erreicht hat, kommt mit.</p>
     <div class="row"><button class="btn" data-act="later">Sp\xE4ter</button><button class="btn go" data-act="reg">Konto erstellen</button></div></div>`, {
@@ -9349,7 +9326,7 @@ window.NB_ROOT="../";
       day = (t) => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.29 \xB7 11.12.2026";
+      VERSION = "2.30 \xB7 11.12.2026";
     }
   });
 

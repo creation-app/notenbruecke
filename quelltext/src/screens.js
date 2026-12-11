@@ -47,34 +47,28 @@ function heroCanvas(i, size = 72, hat = 0) { const c = makeHero(i, hat).idle0; c
 export function fill(root) { root.querySelectorAll('[data-cr]').forEach(e => e.appendChild(crCanvas(e.dataset.cr, e.dataset.locked === '1', +e.dataset.size || 64))); root.querySelectorAll('[data-egg]').forEach(e => { const c = makeEgg(+e.dataset.egg, +e.dataset.warm || 0, e.dataset.locked === '1'), size = +e.dataset.size || 48; c.style.height = size + 'px'; c.style.width = size * c.width / c.height + 'px'; c.className = 'pix'; c.setAttribute('aria-hidden', 'true'); e.appendChild(c); }); root.querySelectorAll('[data-pet]').forEach(e => { const c = makePet(e.dataset.pet, e.dataset.locked === '1')[0], size = +e.dataset.size || 64; c.style.width = size + 'px'; c.style.height = size * c.height / c.width + 'px'; c.className = 'pix'; c.setAttribute('aria-hidden', 'true'); e.appendChild(c); }); root.querySelectorAll('[data-hero]').forEach(e => e.appendChild(heroCanvas(+e.dataset.hero, +e.dataset.size || 72, +e.dataset.hat || 0))); }
 
 export function title(app) {
-  app.backdrop('himmel'); const ps = app.state.profiles, has = ps.length > 0, signed = ps.filter(p => p.acct), free = ps.filter(p => !p.acct);
+  app.backdrop('himmel'); const ps = app.state.profiles, has = ps.length > 0, signed = ps.filter(p => p.acct);
   const start = () => { app.audio.ensure(); app.musicReady = true; app.audio.startMusic(); };
-  const acc = !accountsOn() ? '' : `<div class="tacc"><p>${signed.length ? `Angemeldet als <b>${signed.map(p => esc(p.acct.name)).join(', ')}</b>` : 'Auf jedem Gerät weiterspielen'}</p><div class="row">${signed.length && !free.length ? '' : '<button class="btn sm" data-act="reg">Konto erstellen</button>'}<button class="btn sm" data-act="acc">${signed.length ? 'Anderes Konto anmelden' : 'Anmelden'}</button></div></div>`;
-  app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBRÜCKE</div><p class="sub">Ein Abenteuer auf fünf Linien</p><p class="cred">Mit musikpädagogischem Fachwissen entwickelt</p>
+  // Das Konto drängt sich nicht vor: neue Spieler legen erst ein Profil an, das Konto wird nach dem ersten Fortschritt angeboten (accountNews) und steht in den Einstellungen. Hier nur der Weg zurück zu einem vorhandenen Konto.
+  const acc = !accountsOn() ? '' : signed.length ? `<p class="tsigned">Angemeldet als <b>${signed.map(p => esc(p.acct.name)).join(', ')}</b></p>` : '<button class="tlink" data-act="acc">Ich habe schon ein Konto</button>';
+  app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBRÜCKE</div><p class="sub">Ein Abenteuer auf fünf Linien</p>
     <div class="tmain"><button class="btn big" data-act="go">${has ? 'Weiterspielen' : 'Neues Spiel'}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ''}</div>${acc}
     <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, { acc: () => { app.audio.ensure(); loginForm(app, () => title(app)); },
-    reg: () => { start(); if (free.length === 1) { app.state.current = free[0].id; app.save(); app.applyProfile(); registerForm(app, () => title(app)); } else if (free.length > 1) accountFor(app, free); else newProf(app, true); },
     go: () => { start(); has ? profiles(app) : newProf(app); },
     quick: () => { start(); if (app.state.profiles.length === 1) { app.state.current = app.state.profiles[0].id; app.save(); app.applyProfile(); trainSetup(app); } else profiles(app, 'train'); }, info: () => about(app, () => title(app)) }, 'clear');
-}
-/** Mehrere Profile ohne Konto: erst fragen, für wen das Konto sein soll. */
-function accountFor(app, list) {
-  app.screen(`<div class="maphead"><h2>Für wen ist das Konto?</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="plist">${list.map(p => `<button class="pcard" data-act="pick" data-id="${p.id}"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}"></span><b>${esc(p.name)}</b><small>${totalStars(p)} Sterne</small></button>`).join('')}
-    <button class="pcard new" data-act="new"><span class="plus">+</span><b>Neu</b><small>Neues Profil</small></button></div>`, {
-    back: () => title(app), new: () => newProf(app, true), pick: e => { app.state.current = e.dataset.id; app.save(); app.applyProfile(); registerForm(app, () => accountFor(app, list)); } });
 }
 export function profiles(app, to) {
   app.backdrop('himmel');
   app.screen(`<h2>${to === 'train' ? 'Wer trainiert?' : 'Wer spielt?'}</h2><div class="plist">${app.state.profiles.map(p => `<button class="pcard" data-act="pick" data-id="${p.id}"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}"></span><b>${esc(p.name)}</b><small>${totalStars(p)} Sterne · ${p.creatures.length} Notenwesen</small></button>`).join('')}
     <button class="pcard new" data-act="new"><span class="plus">+</span><b>Neu</b><small>Neues Profil</small></button></div>
-    <div class="row">${accountsOn() ? '<button class="btn go" data-act="acc">Mit Konto anmelden</button>' : ''}<button class="btn" data-act="code">Spielstand-Code eingeben</button></div>`, {
+    <div class="row">${accountsOn() ? '<button class="btn" data-act="acc">Mit Konto anmelden</button>' : ''}<button class="btn" data-act="code">Spielstand-Code eingeben</button></div>`, {
     pick: e => { app.state.current = e.dataset.id; app.save(); app.applyProfile(); pull(app, app.profile); const go = () => (to === 'train' ? trainSetup(app) : map(app)); accountNewsDue(app.profile) ? accountNews(app, go) : go(); }, new: () => newProf(app), code: () => importScreen(app), acc: () => loginForm(app, () => profiles(app, to)) });
 }
 /** Einmaliger Hinweis für alle, die schon spielen und noch kein Konto haben. */
 export function accountNewsDue(p) { return accountsOn() && !!p && !p.acct && !p.acctInfo && (Object.keys(p.levels || {}).length > 0 || !!p.train || (p.skip || p.skipG || []).some(Boolean)); }
 export function accountNews(app, then) {
   const p = app.profile, seen = () => { p.acctInfo = true; app.save(); };
-  app.screen(`<div class="news"><small class="kicker">Neu in der Notenbrücke</small><h2>Jetzt gibt es Konten!</h2>
+  app.screen(`<div class="news"><small class="kicker">Tipp</small><h2>Sichere deinen Spielstand</h2>
     <ul class="plus"><li><b>Nichts geht verloren.</b> Dein Spielstand ist online gesichert.</li><li><b>Überall weiterspielen.</b> Auf Handy, Tablet und Computer.</li><li><b>Vollversion auf jedem Gerät.</b> Abo oder Code gelten überall, wo du dich anmeldest.</li></ul>
     <p class="muted">Kostenlos. Du brauchst nur einen Benutzernamen und ein Passwort. Alles, was „${esc(p.name)}“ bisher erreicht hat, kommt mit.</p>
     <div class="row"><button class="btn" data-act="later">Später</button><button class="btn go" data-act="reg">Konto erstellen</button></div></div>`, {
@@ -415,7 +409,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.29 · 11.12.2026';
+export const VERSION = '2.30 · 11.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">
