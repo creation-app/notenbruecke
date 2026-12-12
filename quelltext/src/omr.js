@@ -150,7 +150,8 @@ function findStaves(P) {
     for (let y = 0; y < h; y++) { const r = y * w; hist.fill(0); for (let x = x0; x < x1; x++) hist[D[r + x]]++; let c = 0, k = 0; while (k < 255 && c + hist[k] <= n / 2) { c += hist[k]; k++; } pr[y] = k; }
     const sorted = Array.from(pr).sort((a, b) => a - b), top = Math.min(60, sorted[Math.floor(h * 0.995)]), thr = Math.max(5, 0.7 * NOISE, 0.3 * top);
     const lines = []; let y = 0;
-    while (y < h) { if (pr[y] < thr) { y++; continue; } let sw = 0, sy = 0; const y0 = y; while (y < h && pr[y] >= thr * 0.6) { sw += pr[y]; sy += pr[y] * y; y++; } if (y - y0 <= Math.max(3, 0.4 * S)) lines.push({ y: sy / sw, p: sw, th: y - y0 }); }
+    while (y < h) { if (pr[y] < thr) { y++; continue; } let sw = 0, sy = 0, pk = 0; const y0 = y; while (y < h && pr[y] >= thr * 0.6) { sw += pr[y]; sy += pr[y] * y; pk = Math.max(pk, pr[y]); y++; } let half = 0; for (let k = y0; k < y; k++) if (pr[k] >= pk / 2) half++; // unscharfe Fotos: Linien sind breit verwischt, darum die Breite auf halber Höhe nehmen
+      if (half <= Math.max(3, 0.4 * S) && y - y0 <= 0.75 * S) lines.push({ y: sy / sw, p: sw, th: half }); }
     const found = []; let i = 0;
     while (i + 4 < lines.length) {
       const ok = k => { if (k + 4 >= lines.length) return 0; const ys = lines.slice(k, k + 5).map(l => l.y), d = []; for (let j = 0; j < 4; j++) d.push(ys[j + 1] - ys[j]);
@@ -290,7 +291,15 @@ function readStaff(bd, t, opts = {}) {
   // Generalvorzeichen: Kreuze oder Bes gleich hinter dem Schlüssel
   let fifths = 0, keyEnd = clefEnd, timeEnd = clefEnd; const ks = [];
   { const cand = fc.filter(c => c && free(c.id) && c.x0 > clefEnd - 0.2 * S && c.x0 < clefEnd + 12 * S && c.y1 > LINE(0) - 2 * S && c.y0 < LINE(4) + S && c.h >= 1.4 * S).sort((a, b) => a.x0 - b.x0); let last = clefEnd;
-    for (const c of cand) { if (c.x0 - last > (ks.length ? 1.6 : 2.2) * S) break; let kind = accKind(c, full, R, W); if (!kind && ks.length && c.h >= 1.8 * S && c.h <= 3.4 * S && c.w >= 0.4 * S && c.w <= 1.3 * S) kind = ks[0]; /* unscharf, aber an der Stelle der Vorzeichen: wie die anderen */ if (!kind || kind === 'natural') break; if (heads.some(hd => hd.cx > c.x0 - 0.3 * S && hd.cx < c.x1 + 1.2 * S && !(hd.cx < c.x1 && hd.cx > c.x0))) break; ks.push(kind); used.add(c.id); last = c.x1; keyEnd = c.x1; }
+    // Abstand von Zeichen zu Zeichen (gedruckt etwa 1,1 Linienabstände). Auf unscharfen Fotos fließen eng stehende Zeichen manchmal zusammen oder fallen weg:
+    // Eine Lücke von genau zwei, drei Abständen heißt dann, dass dazwischen Zeichen gleicher Art stehen.
+    const PITCH = 1.15 * S, accLike = c => c.h >= 1.8 * S && c.h <= 3.4 * S && c.w >= 0.4 * S && c.w <= 1.3 * S; let lastX0 = null;
+    for (let ci = 0; ci < cand.length; ci++) { const c = cand[ci]; if (c.x0 - last > (ks.length ? 1.6 : 2.6) * S && !(ks.length && c.x0 - lastX0 < 4 * PITCH + 0.5 * S)) break; let kind = accKind(c, full, R, W);
+      if (!kind && accLike(c)) { if (ks.length) kind = ks[0]; /* unscharf, aber an der Stelle der Vorzeichen: wie die anderen */ else { const nx = cand[ci + 1]; const k2 = nx && nx.x0 - c.x1 < 1.6 * S ? accKind(nx, full, R, W) : null; if (k2 === 'sharp' || k2 === 'flat') kind = k2; } }
+      if (!kind || kind === 'natural') break; if (ks.length && kind !== ks[0]) break; const nextAcc = cand.find(o => o !== c && o.x0 > c.x1 - 0.2 * S && o.x0 - c.x1 < 3 * S && accLike(o) && accKind(o, full, R, W) === kind);
+      if (heads.some(hd => hd.cx > c.x0 - 0.3 * S && hd.cx < c.x1 + 1.2 * S && !(nextAcc && hd.cx < nextAcc.x1 + 0.2 * S) && !(hd.cx < c.x1 && hd.cx > c.x0))) break; // „Köpfe“ zwischen zwei Vorzeichen sind verwischte Vorzeichen
+      if (ks.length) { const steps = Math.round((c.x0 - lastX0) / PITCH); for (let k = 1; k < steps && ks.length < 6; k++) ks.push(kind); }
+      ks.push(kind); used.add(c.id); last = c.x1; lastX0 = c.x0; keyEnd = c.x1; }
     const sharp = ks.filter(k => k === 'sharp').length, flat = ks.length - sharp; fifths = Math.min(7, ks.length) * (sharp >= flat ? 1 : -1); if (!ks.length) fifths = 0;
     // Taktangabe: zwei Ziffern übereinander (oben und unten in der Zeile) – überspringen
     timeEnd = keyEnd; const dig = fc.filter(c => c && !barComp.has(c.id) && !used.has(c.id) && c.x0 > keyEnd - 0.2 * S && c.x0 < keyEnd + 3 * S && c.h >= 1.2 * S && c.h <= 4.4 * S && c.w >= 0.7 * S && c.w <= 2.2 * S && c.a >= 0.3 * c.w * c.h && c.y0 > LINE(0) - 0.8 * S && c.y1 < LINE(4) + 0.8 * S);
@@ -369,7 +378,7 @@ function staffNotes(r, clef) {
     const step = stepOf(e.pos, clef), letter = ((step % 7) + 7) % 7; let alt; if (e.alt != null) { alt = e.alt; mem[step] = alt; } else alt = step in mem ? mem[step] : ka[letter];
     const prev = out[out.length - 1]; // Akkord: gleicher Hals oder (ohne Hals) gleiche Stelle
     const chord = prev && !prev.rest && !prev.bar && ((e.stem && prev.sx != null && Math.abs(prev.sx - e.sx) <= 0.35 * S && prev.comp === e.comp) || (!e.stem && !prev.stem && Math.abs(prev.x - e.x) < 0.5 * S));
-    const n = { step, alt, dur: e.dur, x: e.x, sx: e.sx, stem: e.stem, comp: e.comp, chord: !!chord };
+    const n = { step, alt, clef, dur: e.dur, x: e.x, sx: e.sx, stem: e.stem, comp: e.comp, chord: !!chord };
     if (chord) n.dur = prev.dur; else barSum += e.dur; out.push(n); }
   barSums.push(barSum);
   return { notes: out, barSums };
@@ -385,13 +394,19 @@ export function recognize(img, opts = {}) {
   const votes = {}; for (const r of res) votes[r.fifths] = (votes[r.fifths] || 0) + 1; const fifths = +Object.keys(votes).sort((a, b) => votes[b] - votes[a] || Math.abs(b) - Math.abs(a))[0]; // Gleichstand: übersehen ist wahrscheinlicher als erfunden
   for (const r of res) r.fifths = fifths; // Tonartwechsel mitten im Stück sind bei Übestücken selten
   // Klaviersystem: Violin/Bass im Wechsel → zwei Stimmen (rechte und linke Hand)
-  const grand = res.length >= 2 && res.length % 2 === 0 && res.every((r, i) => r.clef === (i % 2 ? 'bass' : 'treble'));
-  const groups = grand ? [{ label: 'Obere Zeile · rechte Hand', idx: res.map((_, i) => i).filter(i => i % 2 === 0) }, { label: 'Untere Zeile · linke Hand', idx: res.map((_, i) => i).filter(i => i % 2 === 1) }] : [{ label: 'Melodie', idx: res.map((_, i) => i) }];
-  const voices = [];
+  // (auch wenn das Foto mitten im System endet oder ein Schlüssel einmal nicht erkannt wurde)
+  const all = res.map((_, i) => i), sure = all.filter(i => !res[i].guessClef), fit = sure.filter(i => res[i].clef === (i % 2 ? 'bass' : 'treble')).length;
+  const grand = res.length >= 2 && sure.some(i => res[i].clef === 'bass') && sure.some(i => res[i].clef === 'treble') && fit >= Math.max(2, 0.75 * sure.length);
+  // Sonst nie Violin- und Bassschlüssel-Zeilen in eine Stimme mischen: Die tiefen Noten säßen sonst mit vielen Hilfslinien unter dem Violinsystem.
+  const mixed = !grand && res.some(r => r.clef === 'bass') && res.some(r => r.clef === 'treble');
+  const groups = grand ? [{ label: 'Obere Zeile · rechte Hand', idx: all.filter(i => i % 2 === 0) }, { label: 'Untere Zeile · linke Hand', idx: all.filter(i => i % 2 === 1) }]
+    : mixed ? [{ label: 'Zeilen im Violinschlüssel', idx: all.filter(i => res[i].clef === 'treble') }, { label: 'Zeilen im Bassschlüssel', idx: all.filter(i => res[i].clef === 'bass') }] : [{ label: 'Melodie', idx: all }];
+  const voices = [], allSums = grand ? res.flatMap(r => staffNotes(r, r.clef).barSums.filter(x => x > EPS)) : []; // Klaviersystem: beide Hände haben dieselbe Taktart
   for (const gr of groups) { const clefs = gr.idx.map(i => res[i].clef), clef = clefs.filter(c => c === 'bass').length > clefs.length / 2 ? 'bass' : 'treble', seq = [], sums = [];
     for (const i of gr.idx) { const sn = staffNotes(res[i], res[i].clef); seq.push(...sn.notes); sums.push(...sn.barSums.filter(s => s > EPS)); }
     // Taktart: die häufigste Taktlänge
-    const cnt = {}; for (const s of sums) { const k = Math.round(s * 4) / 4; cnt[k] = (cnt[k] || 0) + 1; } let num = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || 4; if (![2, 3, 4, 5, 6].includes(num)) num = 4;
+    const cnt = {}; for (const s of (grand ? allSums : sums)) { const k = Math.round(s * 4) / 4; cnt[k] = (cnt[k] || 0) + 1; } const near = n => Object.keys(cnt).reduce((a, k) => a + (Math.abs(+k - n) <= 0.25 ? cnt[k] : 0), 0); // Fotos verzählen sich bei Notenwerten: um die üblichen Taktarten herum zählen
+    let num = 4; for (const n of [3, 2, 6]) if (near(n) > near(num)) num = n; if (near(5) >= 1.5 * Math.max(1, near(num))) num = 5;
     const events = []; let on = 0, lastOn = 0;
     for (const n of seq) { if (n.bar) continue; if (n.rest) { on += n.dur < 0 ? num : n.dur; continue; } if (n.chord) { events.push(ev(n, lastOn)); continue; } lastOn = on; events.push(ev(n, on)); on += n.dur; }
     const first = sums.length ? sums[0] : 0, pickup = first > EPS && first < num - EPS && sums.length > 1 ? first : 0;
@@ -399,7 +414,7 @@ export function recognize(img, opts = {}) {
   if (!voices.length) throw new Error('Ich habe Notenzeilen gefunden, aber keine Noten darin erkannt. Ist das Foto scharf und hell genug?');
   return { title: '', voices, info: { ms: Date.now() - t0, staves: res.length, angle: P.angle, scale: P.scale, fifths, clefs: res.map(r => r.clef), grand, perStaff: res.map(r => ({ clef: r.clef, fifths: r.fifths, n: r.events.filter(e => e.type === 'note').length, bars: r.bars })) } };
 }
-function ev(n, on) { const st = n.step, letter = ((st % 7) + 7) % 7, oct = Math.floor(st / 7) + 4; return { on, dur: n.dur, step: st, alt: n.alt, midi: 12 * (oct + 1) + SEMI[letter] + n.alt, tieStop: false, tieStart: false }; }
+function ev(n, on) { const st = n.step, letter = ((st % 7) + 7) % 7, oct = Math.floor(st / 7) + 4; return { on, dur: n.dur, step: st, alt: n.alt, midi: 12 * (oct + 1) + SEMI[letter] + n.alt, clef: n.clef, tieStop: false, tieStart: false }; }
 function hasChords(events) { const seen = new Set(); for (const e of events) { if (seen.has(e.on)) return true; seen.add(e.on); } return false; }
 
 /** Bild um 90° drehen (dir = 1: im Uhrzeigersinn). */

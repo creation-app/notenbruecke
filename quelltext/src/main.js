@@ -4,6 +4,7 @@ import * as LV from './levels.js';
 import * as DU from './dailyui.js';
 import * as PU from './pieceui.js';
 import { pieceById, decodePiece } from './piece.js';
+import * as PC from './piece.js';
 import * as EU from './endlessui.js';
 import * as SU from './songui.js';
 import { SongScene } from './song.js';
@@ -228,5 +229,5 @@ class App {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) window.addEventListener('load', () => { navigator.serviceWorker.register((CONFIG.root || './') + 'sw.js').catch(() => {}); });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__install = e; });
 window.addEventListener('appinstalled', () => { window.__install = null; });
-const start = () => { window.__flush = flushStats; window.__umzug = UZ; window.__nb = new App(); window.__levels = LEVELS; window.__lv = LV; window.__mu = MU; window.__gfx = G; window.__screens = S; window.__config = CONFIG; window.__train = TU; window.__acc = ACC; window.__setInstr = setInstr; window.__flushStats = flushStats; };
+const start = () => { window.__flush = flushStats; window.__umzug = UZ; window.__nb = new App(); window.__levels = LEVELS; window.__lv = LV; window.__mu = MU; window.__gfx = G; window.__screens = S; window.__config = CONFIG; window.__train = TU; window.__acc = ACC; window.__pc = PC; window.__pu = PU; window.__setInstr = setInstr; window.__flushStats = flushStats; };
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(start, start); else start();
