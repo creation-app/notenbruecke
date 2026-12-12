@@ -1,5 +1,7 @@
 import { build } from 'esbuild'; import fs from 'node:fs';
-const r = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', minify: process.argv.includes('--min'), write: false, target: 'es2019' });
+// Vorlesen: fertige Aufnahmen (static/vorlesen/<schlüssel>.mp3, siehe tools/vorlesetexte.mjs). Das Spiel kennt nur die Schlüssel, die es wirklich gibt.
+const CLIPS = fs.existsSync('static/vorlesen') ? fs.readdirSync('static/vorlesen').filter(f => /^[0-9a-f]{8}\.mp3$/.test(f)).map(f => f.slice(0, 8)).sort() : [];
+const r = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', minify: process.argv.includes('--min'), write: false, target: 'es2019', define: { NB_CLIPS: JSON.stringify(CLIPS) } });
 const font = (pkg, file, fam, w) => `@font-face{font-family:"${fam}";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/${pkg}/files/${file}`).toString('base64')}) format("woff2")}`;
 const fonts = [font('atkinson-hyperlegible', 'atkinson-hyperlegible-latin-400-normal.woff2', 'Atkinson Hyperlegible', 400), font('atkinson-hyperlegible', 'atkinson-hyperlegible-latin-700-normal.woff2', 'Atkinson Hyperlegible', 700), font('press-start-2p', 'press-start-2p-latin-400-normal.woff2', 'Press Start 2P', 400)].join('\n');
 const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
@@ -9,6 +11,7 @@ const page = (shop, root = shop ? '../' : '') => fs.readFileSync('src/index.temp
 fs.mkdirSync('dist/shop', { recursive: true }); fs.writeFileSync('dist/notenbruecke.html', page(false)); fs.writeFileSync('dist/index.html', page(true, '')); fs.writeFileSync('dist/shop/index.html', page(true));
 // Installierbar: Manifest, Symbole und Service Worker liegen neben der Seite.
 fs.mkdirSync('dist/icons', { recursive: true }); for (const f of fs.readdirSync('static/icons')) fs.copyFileSync('static/icons/' + f, 'dist/icons/' + f);
+fs.mkdirSync('dist/vorlesen', { recursive: true }); for (const k of CLIPS) fs.copyFileSync(`static/vorlesen/${k}.mp3`, `dist/vorlesen/${k}.mp3`);
 fs.copyFileSync('static/sw.js', 'dist/sw.js'); fs.copyFileSync('static/manifest.webmanifest', 'dist/manifest.webmanifest'); fs.copyFileSync('static/manifest.shop.webmanifest', 'dist/shop/manifest.webmanifest');
 // Lehrer-Seite (eigene kleine Seite, gleiche Server-Adresse wie das Spiel)
 const api = (fs.readFileSync('src/config.js', 'utf8').match(/API_URL = '([^']*)'/) || [])[1] || '';
@@ -18,4 +21,5 @@ fs.mkdirSync('dist/lehrer', { recursive: true }); fs.writeFileSync('dist/lehrer/
 import { pages, missing } from './src/recht.mjs'; import { GEPRUEFT } from './src/anbieter.mjs';
 for (const [dir, html] of Object.entries(pages(api))) { fs.mkdirSync('dist/' + dir, { recursive: true }); fs.writeFileSync(`dist/${dir}/index.html`, html); }
 if (missing().length || !GEPRUEFT) console.log('HINWEIS Pflichtseiten sind noch Entwürfe: ' + (missing().length ? 'es fehlen Angaben in src/anbieter.mjs (' + missing().join(', ') + '); ' : '') + (GEPRUEFT ? '' : 'rechtliche Prüfung steht aus.'));
+console.log('Vorlesen:', CLIPS.length, 'Aufnahmen');
 console.log('gebaut:', (page(false).length / 1024).toFixed(0), 'KB (Kauf-Fassung unter / und /shop/, Test-Datei notenbruecke.html)');

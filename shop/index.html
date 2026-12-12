@@ -270,6 +270,14 @@ window.NB_ROOT="../";
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
+  // <define:NB_CLIPS>
+  var define_NB_CLIPS_default;
+  var init_define_NB_CLIPS = __esm({
+    "<define:NB_CLIPS>"() {
+      define_NB_CLIPS_default = ["017fdba4", "02b14ad3", "04d1b553", "05c5f9de", "0af9c86a", "0d210a0c", "0f9b2355", "110e85da", "11c854c7", "1316c099", "19f4e02a", "1a178343", "1a6cb5bc", "1aa55cd3", "206c469e", "21219c4b", "218e93f1", "22bf159f", "2366389d", "239daa31", "244e12c0", "27a4a90c", "2adf0d77", "2d8707c0", "2dcebbc4", "3035cd1b", "34f45225", "36c864c9", "37d825e1", "3a2333a7", "3a686ebc", "3c166925", "3e60d011", "3eb55023", "3fdbab09", "417a2bc5", "445bf8a2", "46670f33", "46819622", "47b7e540", "4a32294c", "4d8a292e", "510de51f", "519da74a", "558777bb", "5708dc8e", "58298592", "587da3a6", "599a3c3b", "5a4fbc6c", "5af77dc7", "5d5bf67a", "5ecc1338", "62979eed", "67073dc3", "67f0ebac", "67f81a71", "681f7c3b", "68bf4b98", "69b64108", "6a8b8682", "6b202090", "6dc343a3", "6df8dda7", "7903b43f", "79d166d4", "86a11b2a", "881a51cd", "89817422", "8b5a66f9", "8f25926c", "9134d975", "913b2031", "9377158f", "9527b54e", "96695a69", "9c5766ed", "a336132f", "a3737bfc", "a4c25313", "a64b06d2", "a66a1324", "a7e358b6", "af2744e8", "b0a4c264", "b3765c0d", "b8085da5", "b809813a", "babe1c45", "bbbb669a", "bde812b0", "c6959cd7", "c69ef23c", "cabd6894", "cafafb1d", "cc2d17c4", "cd11b683", "cf932cad", "d20f6a1f", "d4bc9c7b", "d4e33286", "d572b17b", "d9b968d9", "db5da444", "dc6d0266", "dda25710", "e01de046", "e0cbd2cc", "e0f3fb7a", "e155b5e3", "e22d20f1", "e34f9763", "e3a5254f", "e402fb7d", "e48c5332", "e49c4ffe", "eb294795", "ef26876a", "f0ed1970", "f1f10097", "f60a82bf", "f69a4479", "f6ad1995", "f851c4fa", "fc4e628b"];
+    }
+  });
+
   // src/music.js
   var music_exports = {};
   __export(music_exports, {
@@ -420,6 +428,7 @@ window.NB_ROOT="../";
   var LETTERS, SEMI, SUP, namer, SHARP, FLAT, CLEFS;
   var init_music = __esm({
     "src/music.js"() {
+      init_define_NB_CLIPS();
       LETTERS = ["c", "d", "e", "f", "g", "a", "h"];
       SEMI = [0, 2, 4, 5, 7, 9, 11];
       SUP = ["", "\xB9", "\xB2", "\xB3", "\u2074"];
@@ -566,6 +575,7 @@ window.NB_ROOT="../";
   var PIANO_WORLDS, GUITAR_WORLDS, WORLDS, TYPE_LABEL, L, T1, T2, T3, T4, T5, B1, B2, B3, B4, B5, ENTCHEN, FREUDE, HAENSCHEN, JAKOB, TIEFSEE, JAKOB2, ELISE, BZ1, BZ2, ENTCHEN_F, PIANO_LEVELS, GS1, GS2, GH, GS3, GS4, GM, GS5, GS6, GT, GALL, G_HAENSCHEN, G_FREUDE, G_LAMM, G_JAKOB, G_ENTCHEN, G_TIEF, G_JAKOB_TIEF, G_LEITER, G_HAENSCHEN_D, GUITAR_LEVELS, PIANO_PLACEMENT, GUITAR_PLACEMENT, SETS, ALL_LEVELS, LEVELS, ALL_NOTES, PLACEMENT, SKIP_KEY, LEVEL_SET, MASTER_TYPES, MASTER_TITLE, MASTER_LEN, MASTER_RULES, PLACEMENT_Q, PLACEMENT_PASS;
   var init_levels = __esm({
     "src/levels.js"() {
+      init_define_NB_CLIPS();
       init_music();
       PIANO_WORLDS = [
         { id: "himmel", name: "Himmel der hohen T\xF6ne", short: "Himmel", clef: "treble", theme: "himmel", need: 0 },
@@ -783,6 +793,7 @@ window.NB_ROOT="../";
   var PEGASUS, PEGASUS_WORLD, WILD, EGGS, NAMES;
   var init_pets = __esm({
     "src/pets.js"() {
+      init_define_NB_CLIPS();
       init_levels();
       PEGASUS = "pegasus";
       PEGASUS_WORLD = 1;
@@ -796,6 +807,7 @@ window.NB_ROOT="../";
   var GLYPHS;
   var init_glyphs = __esm({
     "src/glyphs.js"() {
+      init_define_NB_CLIPS();
       GLYPHS = { "treble": { "dy": -53, "rows": [".............XXX.........", "............XXXXX........", "............XXXXXX.......", "...........XXXXXXX.......", "...........XXXXXXX.......", "..........XXXXXXXXX......", "..........XXXX...XX......", "..........XXX....XX......", ".........XXXX.....X......", ".........XXX......X......", ".........XXX.....XX......", ".........XXX.....XX......", ".........XX......XX......", ".........XX.....XXX......", ".........XX.....XXX......", ".........XX....XXXX......", ".........XX....XXXX......", "..........X...XXXX.......", "..........X..XXXXX.......", "..........XXXXXXXX.......", "..........XXXXXXX........", "..........XXXXXXX........", ".........XXXXXXX.........", "........XXXXXXXX.........", ".......XXXXXXXX..........", "......XXXXXXXX...........", ".....XXXXXXXX............", "....XXXXXXXXX............", "....XXXXXXX.X............", "...XXXXXX...XX...........", "..XXXXXX....XX...........", "..XXXXXX....XX...........", ".XXXXXX......X...........", ".XXXXX......XXXXXXX......", "XXXXX......XXXXXXXXXX....", "XXXXX.....XXXXXXXXXXXX...", "XXXX.....XXXXXXXXXXXXXX..", "XXXX....XXXXXXXXXXXXXXX..", "XXX.....XXXXX.X...XXXXXX.", "XXX.....XXX...XX....XXXX.", "XXX....XXXX...XX.....XXX.", "XXX....XXX....XX.....XXXX", "XXX....XXX.....X.....XXXX", ".XX.....XX.....X......XXX", ".XX.....XX.....XX.....XX.", "..XX.....XX....XX....XXX.", "..XX.....XX....XX....XXX.", "...XX......XX...X....XXX.", "....XX..........X...XXX..", ".....XX.........XX..XX...", "......XX........XXXXX....", "........XXXX..XXXXXX.....", "..........XXXXXXXX.......", ".................XX......", ".................XX......", ".................XX......", "..................X......", "..................X......", "........XXX.......XX.....", "......XXXXXX......XX.....", "......XXXXXXX.....XX.....", ".....XXXXXXXX.....XX.....", ".....XXXXXXXX.....XX.....", ".....XXXXXXXX.....XX.....", ".....XXXXXXXX.....XX.....", "......XXXXXX.....XX......", ".......XXX......XX.......", "........XXXXXXXXX........", ".........XXXXXXX........."] }, "bass": { "dy": -40, "rows": [".......XXXXXXXX.............", ".....XXXX...XXXXX...........", "....XX.......XXXXX..........", "...X..........XXXXX.........", "..XX...........XXXXX....XXX.", ".XXX...........XXXXXX..XXXXX", ".XXXXXXXX.......XXXXX..XXXXX", ".XXXXXXXXX......XXXXX...XXX.", ".XXXXXXXXX......XXXXXX......", ".XXXXXXXXX......XXXXXX......", "..XXXXXXXX......XXXXXX......", "...XXXXXX.......XXXXXX......", ".....XX.........XXXXXX...XX.", "...............XXXXXX...XXXX", "...............XXXXXX..XXXXX", "...............XXXXXX..XXXXX", "..............XXXXXX....XXX.", "..............XXXXXX........", ".............XXXXXX.........", ".............XXXXX..........", "............XXXXXX..........", "............XXXXX...........", "...........XXXXX............", "..........XXXX..............", ".........XXXX...............", "........XXXX................", "......XXXX..................", ".....XXXX...................", "....XXX.....................", "..XXX.......................", ".XX.........................", "XX.........................."] } };
     }
   });
@@ -1349,6 +1361,7 @@ window.NB_ROOT="../";
   var C, VIEW_W, VIEW_H, STAFF_BOTTOM, STEP_PX, q, HEAD, BODY, BODY_FLY, LEGS, EYES, HEROES, HERO_W, HERO_H, HATS, HAT_PAL, BUDDY_STAGE, CREATURE_COL, HEAD_MAP, hm, REST4, REST8, SHARP2, FLAT2, glowSprite, THEMES, TW, per, q4, Particles, PEG_PAL, PEG_BODY, PEG_WINGS, WILD_PAL, WILD_ART, EGG_PAL, EGG_ART, EGG_W, EGG_COL;
   var init_gfx = __esm({
     "src/gfx.js"() {
+      init_define_NB_CLIPS();
       init_glyphs();
       init_music();
       C = {
@@ -1610,10 +1623,10 @@ window.NB_ROOT="../";
     push(profile.mode === "profi" ? 1 : 0, 1);
     push(profile.unlockAll ? 1 : 0, 1);
     for (let w = 0; w < 4; w++) {
-      const done = (worlds[w] || []).filter((id) => profile.levels[id]);
-      const sum = done.reduce((a, id) => a + (profile.levels[id].stars || 1), 0);
-      push(Math.min(15, done.length), 4);
-      push(done.length ? Math.max(1, Math.min(3, Math.round(sum / done.length))) : 0, 2);
+      const done2 = (worlds[w] || []).filter((id) => profile.levels[id]);
+      const sum = done2.reduce((a, id) => a + (profile.levels[id].stars || 1), 0);
+      push(Math.min(15, done2.length), 4);
+      push(done2.length ? Math.max(1, Math.min(3, Math.round(sum / done2.length))) : 0, 2);
       push(Math.min(15, skip[w] || 0), 4);
     }
     push(instr === "gitarre" ? 1 : 0, 1);
@@ -1707,6 +1720,7 @@ window.NB_ROOT="../";
   var KEY, memory, DAY_MIN_S, B32;
   var init_save = __esm({
     "src/save.js"() {
+      init_define_NB_CLIPS();
       KEY = "notenbruecke.v1";
       memory = null;
       DAY_MIN_S = 60;
@@ -1718,6 +1732,7 @@ window.NB_ROOT="../";
   var API_URL, CONFIG;
   var init_config = __esm({
     "src/config.js"() {
+      init_define_NB_CLIPS();
       API_URL = "https://notenbruecke-api.notenbruecke.workers.dev";
       CONFIG = {
         shop: typeof window !== "undefined" && !!window.NB_SHOP,
@@ -1783,6 +1798,7 @@ window.NB_ROOT="../";
   var WEIGHT, MASTERED_BOX, SLOW_PLAY_MS, SLOW_WRITE_MS, hooks;
   var init_srs = __esm({
     "src/srs.js"() {
+      init_define_NB_CLIPS();
       WEIGHT = [9, 6, 3.5, 2, 1];
       MASTERED_BOX = 3;
       SLOW_PLAY_MS = 7e3;
@@ -1877,6 +1893,7 @@ window.NB_ROOT="../";
   var sent, queue, timer, ctx, FLUSH_MS, MAX_N, evKey, clean, SRC, DAY_MS, toDay, problems, seenErr;
   var init_stats = __esm({
     "src/stats.js"() {
+      init_define_NB_CLIPS();
       init_config();
       init_srs();
       init_save();
@@ -1962,6 +1979,7 @@ window.NB_ROOT="../";
   var NoteTracker;
   var init_pitch = __esm({
     "src/pitch.js"() {
+      init_define_NB_CLIPS();
       init_music();
       NoteTracker = class {
         constructor(opt = {}) {
@@ -2062,6 +2080,7 @@ window.NB_ROOT="../";
   var SFX, SEMI2, song, SONGS, SONG, GAIN_MAX, GAIN_TARGET, GAIN_PROBE, FLOOR_PART, GameAudio;
   var init_audio = __esm({
     "src/audio.js"() {
+      init_define_NB_CLIPS();
       init_stats();
       init_pitch();
       init_music();
@@ -2322,34 +2341,34 @@ window.NB_ROOT="../";
         startMusic() {
           if (this.muted || this.musicOff || this.musicTimer || !this.ensureBus()) return;
           const SONG2 = SONGS[this.song] || SONGS.tanz, c = this.ctx, step = 60 / SONG2.bpm / 2;
-          let i = 0, next = c.currentTime + 0.08;
+          let i = 0, next2 = c.currentTime + 0.08;
           this.bus.gain.cancelScheduledValues(c.currentTime);
           this.bus.gain.setValueAtTime(this.bus.gain.value, c.currentTime);
           this.bus.gain.linearRampToValueAtTime(1, c.currentTime + 0.4);
           const tick = () => {
             if (typeof document !== "undefined" && document.hidden) {
-              next = c.currentTime + 0.1;
+              next2 = c.currentTime + 0.1;
               return;
             }
-            if (next < c.currentTime - 0.5) next = c.currentTime + 0.05;
-            while (next < c.currentTime + 0.3) {
+            if (next2 < c.currentTime - 0.5) next2 = c.currentTime + 0.05;
+            while (next2 < c.currentTime + 0.3) {
               const tok = SONG2.lead[i], bar = i >> 3, k = i & 7;
               try {
                 if (tok !== "-" && tok !== ".") {
                   let n = 1;
                   while (SONG2.lead[(i + n) % 64] === "-" && n < 8) n++;
                   const f = pitch(tok);
-                  this.voice(f, next, step * n * 0.94, "square", 0.045);
-                  this.voice(f / 2, next, step * n * 0.9, "triangle", 0.05);
+                  this.voice(f, next2, step * n * 0.94, "square", 0.045);
+                  this.voice(f / 2, next2, step * n * 0.9, "triangle", 0.05);
                 }
                 const b = SONG2.bass[bar];
-                if (k % 2 === 0) this.voice(pitch(k === 4 ? b[1] : b[0]) * (k === 2 || k === 6 ? 2 : 1), next, step * 1.7, "triangle", 0.11);
-                if (k === 2 || k === 6) for (const p of SONG2.pad[bar]) this.voice(pitch(p), next, step * 1.2, "sine", 0.035);
-                if (k === 0 || k === 4) this.voice(150, next, 0.11, "sine", 0.16, 45);
-                this.hat(next, k % 2 ? 0.018 : 0.035);
+                if (k % 2 === 0) this.voice(pitch(k === 4 ? b[1] : b[0]) * (k === 2 || k === 6 ? 2 : 1), next2, step * 1.7, "triangle", 0.11);
+                if (k === 2 || k === 6) for (const p of SONG2.pad[bar]) this.voice(pitch(p), next2, step * 1.2, "sine", 0.035);
+                if (k === 0 || k === 4) this.voice(150, next2, 0.11, "sine", 0.16, 45);
+                this.hat(next2, k % 2 ? 0.018 : 0.035);
               } catch (e) {
               }
-              next += step;
+              next2 += step;
               i = (i + 1) % 64;
             }
           };
@@ -2497,6 +2516,7 @@ window.NB_ROOT="../";
   var TRAIN_SECS, TRAIN_COUNT, RECORD_MIN_ACC, RECORD_MIN_NOTES, STAR_MIN_ACC, WEAK_MIN, STAR_AT, SLOW_MS, safe, PA, TREBLE, BASS, ACC, BASS_ACC, KNOWN, GA, GRANGE, GACC, RANGES, RANGE_LABEL, guitar, rangeLabel;
   var init_training = __esm({
     "src/training.js"() {
+      init_define_NB_CLIPS();
       init_levels();
       init_music();
       init_srs();
@@ -2542,6 +2562,7 @@ window.NB_ROOT="../";
   var P_INTRO, P_WORLD_INTRO, P_WORLD_OUTRO, G_INTRO, G_WORLD_INTRO, G_WORLD_OUTRO, INTRO, WORLD_INTRO, WORLD_OUTRO, LEVEL_STORY;
   var init_story = __esm({
     "src/story.js"() {
+      init_define_NB_CLIPS();
       P_INTRO = [
         "Im Klangreich hatte jeder Ton ein Zuhause: Hoch oben im Himmel wohnten die hellen T\xF6ne, tief unten im Meer die dunklen.",
         "Dann kam der Graue Nebel. Er verschluckte jeden Klang, sperrte die Notenwesen ein und lie\xDF die Br\xFCcken zwischen den T\xF6nen zerfallen.",
@@ -2704,6 +2725,7 @@ window.NB_ROOT="../";
   var OPEN, FRETS, STRING_NAME, STRING_SHORT, FINGER, ADJ, KLAVIER, GITARRE, INSTR, INSTRUMENTS, isGuitar;
   var init_instrument = __esm({
     "src/instrument.js"() {
+      init_define_NB_CLIPS();
       init_music();
       init_levels();
       init_story();
@@ -2892,6 +2914,7 @@ window.NB_ROOT="../";
   var THEME, sec;
   var init_trainui = __esm({
     "src/trainui.js"() {
+      init_define_NB_CLIPS();
       init_screens();
       init_config();
       init_music();
@@ -3064,14 +3087,14 @@ window.NB_ROOT="../";
       else if (m[2]) {
         if (stack.length > 1) stack.pop();
       } else if (m[3]) {
-        const el = { name: m[3].replace(/^.*:/, ""), attrs: {}, kids: [], text: "" };
+        const el2 = { name: m[3].replace(/^.*:/, ""), attrs: {}, kids: [], text: "" };
         if (m[4]) {
           const ar = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
           let a;
-          while (a = ar.exec(m[4])) el.attrs[a[1]] = unent(a[2] != null ? a[2] : a[3]);
+          while (a = ar.exec(m[4])) el2.attrs[a[1]] = unent(a[2] != null ? a[2] : a[3]);
         }
-        top.kids.push(el);
-        if (!m[5]) stack.push(el);
+        top.kids.push(el2);
+        if (!m[5]) stack.push(el2);
       } else if (m[6]) top.text += unent(m[6]);
     }
     return root;
@@ -3089,44 +3112,44 @@ window.NB_ROOT="../";
       for (const meas of kids(part, "measure")) {
         const start2 = pos;
         let end = pos;
-        for (const el of meas.kids) {
-          if (el.name === "attributes") {
-            const d = +txt(el, "divisions");
+        for (const el2 of meas.kids) {
+          if (el2.name === "attributes") {
+            const d = +txt(el2, "divisions");
             if (d > 0) div = d;
-            const tm = kid(el, "time");
+            const tm = kid(el2, "time");
             if (tm && !num2) {
               num2 = parseInt(txt(tm, "beats"), 10) || 0;
               den = parseInt(txt(tm, "beat-type"), 10) || 0;
             }
-            const st = +txt(el, "staves");
+            const st = +txt(el2, "staves");
             if (st > 1) staves = st;
-            for (const c of kids(el, "clef")) {
+            for (const c of kids(el2, "clef")) {
               const no = +(c.attrs.number || 1);
               if (!clefs[no]) clefs[no] = { sign: txt(c, "sign"), oct: +txt(c, "clef-octave-change") || 0 };
             }
-          } else if (el.name === "direction" || el.name === "sound") {
-            const s = el.name === "sound" ? el : find(el, "sound");
+          } else if (el2.name === "direction" || el2.name === "sound") {
+            const s = el2.name === "sound" ? el2 : find(el2, "sound");
             if (!bpm && s && +s.attrs.tempo > 0) bpm = +s.attrs.tempo;
-            const mt = find(el, "metronome");
+            const mt = find(el2, "metronome");
             if (!bpm && mt && +txt(mt, "per-minute") > 0) bpm = +txt(mt, "per-minute") * (UNIT[txt(mt, "beat-unit")] || 1) * (kid(mt, "beat-unit-dot") ? 1.5 : 1);
-          } else if (el.name === "backup") pos = q2(pos - (+txt(el, "duration") || 0) / div);
-          else if (el.name === "forward") {
-            pos = q2(pos + (+txt(el, "duration") || 0) / div);
+          } else if (el2.name === "backup") pos = q2(pos - (+txt(el2, "duration") || 0) / div);
+          else if (el2.name === "forward") {
+            pos = q2(pos + (+txt(el2, "duration") || 0) / div);
             end = Math.max(end, pos);
-          } else if (el.name === "note") {
-            if (kid(el, "grace") || kid(el, "cue")) continue;
-            const dur = q2((+txt(el, "duration") || 0) / div), chord = !!kid(el, "chord"), on = chord ? last : pos;
+          } else if (el2.name === "note") {
+            if (kid(el2, "grace") || kid(el2, "cue")) continue;
+            const dur = q2((+txt(el2, "duration") || 0) / div), chord = !!kid(el2, "chord"), on = chord ? last : pos;
             if (!chord) {
               last = pos;
               pos = q2(pos + dur);
               end = Math.max(end, pos);
             }
-            const pit = kid(el, "pitch");
+            const pit = kid(el2, "pitch");
             if (!pit || dur <= 0) continue;
             const st = STEP[txt(pit, "step")], alt = Math.round(+txt(pit, "alter") || 0), oct = +txt(pit, "octave");
             if (st == null || !isFinite(oct)) continue;
-            const ties = kids(el, "tie").map((t) => t.attrs.type);
-            ev2.push({ staff: +txt(el, "staff") || 1, voice: txt(el, "voice") || "1", on, dur, step: Math.abs(alt) > 1 ? null : st + 7 * (oct - 4), alt, midi: 12 * (oct + 1) + SEMI3[st] + alt, tieStop: ties.includes("stop"), tieStart: ties.includes("start") });
+            const ties = kids(el2, "tie").map((t) => t.attrs.type);
+            ev2.push({ staff: +txt(el2, "staff") || 1, voice: txt(el2, "voice") || "1", on, dur, step: Math.abs(alt) > 1 ? null : st + 7 * (oct - 4), alt, midi: 12 * (oct + 1) + SEMI3[st] + alt, tieStop: ties.includes("stop"), tieStart: ties.includes("start") });
           }
         }
         pos = end;
@@ -3167,9 +3190,9 @@ window.NB_ROOT="../";
     }
     return false;
   }
-  function lineOf(voice2, pick = "top") {
+  function lineOf(voice, pick = "top") {
     const byOn = /* @__PURE__ */ new Map();
-    for (const e of voice2.events) {
+    for (const e of voice.events) {
       const o = byOn.get(e.on);
       if (!o || (pick === "bottom" ? e.midi < o.midi : e.midi > o.midi)) byOn.set(e.on, e);
     }
@@ -3194,18 +3217,18 @@ window.NB_ROOT="../";
         l.beats = q2(l.beats - (t - e.on));
         if (l.beats <= EPS) notes.pop();
       }
-      const n = e.step != null ? note(e.step, e.alt) : noteOfMidi(e.midi, voice2.flat);
+      const n = e.step != null ? note(e.step, e.alt) : noteOfMidi(e.midi, voice.flat);
       notes.push({ key: n.key, beats: e.dur });
       t = q2(e.on + e.dur);
     }
-    const bl = voice2.num * 4 / voice2.den, p0 = voice2.pickup || 0;
+    const bl = voice.num * 4 / voice.den, p0 = voice.pickup || 0;
     let pickup;
     if (first < p0 - EPS) pickup = q2(p0 - first);
     else {
       const w = q2((first - p0) % bl);
       pickup = w < EPS || bl - w < EPS ? 0 : q2(bl - w);
     }
-    return cleanPiece({ clef: voice2.clef, num: voice2.num, den: voice2.den, bpm: voice2.bpm, pickup, notes });
+    return cleanPiece({ clef: voice.clef, num: voice.num, den: voice.den, bpm: voice.bpm, pickup, notes });
   }
   function parseMidi(buf, shift = 0) {
     const d = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -3225,7 +3248,7 @@ window.NB_ROOT="../";
     for (let ti = 0; ti < ntr && p < d.length - 8; ti++) {
       if (str(4) !== "MTrk") break;
       const len = u32(), end = p + len;
-      let tick = 0, run = 0, name = "";
+      let tick = 0, run2 = 0, name = "";
       const open = /* @__PURE__ */ new Map(), notes = [];
       const vlq = () => {
         let v = 0, b;
@@ -3239,7 +3262,7 @@ window.NB_ROOT="../";
         tick += vlq();
         let st = d[p];
         if (st & 128) p++;
-        else st = run;
+        else st = run2;
         if (st === 255) {
           const type = d[p++], l = vlq();
           if (type === 81 && l === 3 && !tempo) tempo = 6e7 / (d[p] << 16 | d[p + 1] << 8 | d[p + 2]);
@@ -3254,7 +3277,7 @@ window.NB_ROOT="../";
         } else if (st === 240 || st === 247) {
           p += vlq();
         } else {
-          run = st;
+          run2 = st;
           const hi = st & 240, ch = st & 15;
           if (hi === 192 || hi === 208) {
             p += 1;
@@ -3315,12 +3338,12 @@ window.NB_ROOT="../";
     const files = [];
     for (let i = 0; i < n && p + 46 <= d.length; i++) {
       if (dv.getUint32(p, true) !== 33639248) break;
-      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el2 = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
       files.push({ name: new TextDecoder().decode(d.subarray(p + 46, p + 46 + nl)), method, csize, off });
-      p += 46 + nl + el + cl;
+      p += 46 + nl + el2 + cl;
     }
     const read = async (f) => {
-      const nl = dv.getUint16(f.off + 26, true), el = dv.getUint16(f.off + 28, true), start2 = f.off + 30 + nl + el, raw = d.subarray(start2, start2 + f.csize);
+      const nl = dv.getUint16(f.off + 26, true), el2 = dv.getUint16(f.off + 28, true), start2 = f.off + 30 + nl + el2, raw = d.subarray(start2, start2 + f.csize);
       return new TextDecoder().decode(f.method === 0 ? raw : await inflate(raw));
     };
     let want = null;
@@ -3350,6 +3373,7 @@ window.NB_ROOT="../";
   var MAX_NOTES, MAX_PIECES, MIN_MIDI, MAX_MIDI, DEFAULT_BPM, EPS, GRID, q2, clampBpm, fmt, b642, unb642, DURS, ENT, unent, kid, kids, txt, find, STEP, SEMI3, UNIT, VALUES;
   var init_piece = __esm({
     "src/piece.js"() {
+      init_define_NB_CLIPS();
       init_music();
       MAX_NOTES = 600;
       MAX_PIECES = 20;
@@ -3375,15 +3399,15 @@ window.NB_ROOT="../";
       DURS = [[4, "Ganze"], [2, "Halbe"], [1, "Viertel"], [0.5, "Achtel"], [0.25, "Sechzehntel"]];
       ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
       unent = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] != null ? ENT[e] : m);
-      kid = (el, name) => (el ? el.kids.find((k) => k.name === name) : null) || null;
-      kids = (el, name) => el ? el.kids.filter((k) => k.name === name) : [];
-      txt = (el, name) => {
-        const k = kid(el, name);
+      kid = (el2, name) => (el2 ? el2.kids.find((k) => k.name === name) : null) || null;
+      kids = (el2, name) => el2 ? el2.kids.filter((k) => k.name === name) : [];
+      txt = (el2, name) => {
+        const k = kid(el2, name);
         return k ? k.text.trim() : "";
       };
-      find = (el, name) => {
-        if (!el) return null;
-        for (const k of el.kids) {
+      find = (el2, name) => {
+        if (!el2) return null;
+        for (const k of el2.kids) {
           if (k.name === name) return k;
           const f = find(k, name);
           if (f) return f;
@@ -3495,6 +3519,7 @@ window.NB_ROOT="../";
   var obj, num;
   var init_merge = __esm({
     "src/merge.js"() {
+      init_define_NB_CLIPS();
       init_piece();
       obj = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
       num = (x) => typeof x === "number" && isFinite(x) ? x : 0;
@@ -3705,6 +3730,7 @@ window.NB_ROOT="../";
   var accountsOn, strip, busy, timer2, quietSave, subState;
   var init_account = __esm({
     "src/account.js"() {
+      init_define_NB_CLIPS();
       init_config();
       init_merge();
       init_save();
@@ -3735,6 +3761,7 @@ window.NB_ROOT="../";
   var ANBIETER;
   var init_anbieter = __esm({
     "src/anbieter.mjs"() {
+      init_define_NB_CLIPS();
       ANBIETER = {
         name: "Dr. Michael Wegler",
         // vollständiger Name (bei Einzelunternehmen: Vor- und Nachname)
@@ -3796,9 +3823,9 @@ window.NB_ROOT="../";
       }
     });
   }
-  function registerForm(app, back, done = () => map(app)) {
+  function registerForm(app, back, done2 = () => map(app)) {
     const p = app.profile, sugg = /^[A-Za-z0-9ÄÖÜäöüß][A-Za-z0-9ÄÖÜäöüß _.-]{1,18}[A-Za-z0-9ÄÖÜäöüß]$/.test(p.name) ? p.name : "";
-    app.screen(`<div class="maphead"><h2>Konto f\xFCr \u201E${esc(p.name)}\u201C anlegen</h2><button class="btn sm" data-act="back">${done === back ? "Ohne Konto weiter" : "Zur\xFCck"}</button></div><div class="aform">
+    app.screen(`<div class="maphead"><h2>Konto f\xFCr \u201E${esc(p.name)}\u201C anlegen</h2><button class="btn sm" data-act="back">${done2 === back ? "Ohne Konto weiter" : "Zur\xFCck"}</button></div><div class="aform">
     <label class="fld">Benutzername<input id="aname" autocomplete="username" maxlength="20" value="${esc(sugg)}"><small>3 bis 20 Zeichen. Tipp: nicht dein ganzer Name, z. B. \u201ELea Klavier\u201C.</small></label>
     ${pwField("apw", "Passwort (mindestens 6 Zeichen)", "new-password")}
     <label class="fld">E-Mail <span class="muted">(freiwillig)</span><input id="amail" type="email" autocomplete="email" maxlength="200"><small>Dann kannst du dich auch mit der E-Mail anmelden.</small></label></div>
@@ -3818,7 +3845,7 @@ window.NB_ROOT="../";
         }
         track("konto/neu");
         once(p, "konto-angelegt");
-        app.screen(`<h2>Geschafft!</h2><p>Dein Spielstand ist jetzt online gesichert.</p><p class="shortcode">${esc(r.user.name)}</p><p>Auf einem anderen Ger\xE4t: <b>Mit Konto anmelden</b> w\xE4hlen und diesen Benutzernamen mit deinem Passwort eingeben.</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: done });
+        app.screen(`<h2>Geschafft!</h2><p>Dein Spielstand ist jetzt online gesichert.</p><p class="shortcode">${esc(r.user.name)}</p><p>Auf einem anderen Ger\xE4t: <b>Mit Konto anmelden</b> w\xE4hlen und diesen Benutzernamen mit deinem Passwort eingeben.</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: done2 });
       }
     });
     setTimeout(() => {
@@ -3874,6 +3901,7 @@ window.NB_ROOT="../";
   var forgot, val, pwField, showPw, errBox, setErr, busy2;
   var init_accountui = __esm({
     "src/accountui.js"() {
+      init_define_NB_CLIPS();
       init_account();
       init_screens();
       init_stats();
@@ -3942,6 +3970,7 @@ window.NB_ROOT="../";
   var RAW, TO_G, parse, build, SETS2, TEMPOS;
   var init_songs = __esm({
     "src/songs.js"() {
+      init_define_NB_CLIPS();
       init_music();
       init_levels();
       RAW = [
@@ -3981,8 +4010,8 @@ window.NB_ROOT="../";
     return { id: "lied-" + song2.id, type: "song", song: song2, mode, bpm: bpm || song2.bpm, title: song2.title, theme: "abend", clef: "treble", notes: song2.keys, fresh: [] };
   }
   function songTile(p) {
-    const all = songs(), open = all.filter((s) => songOpen(p, s)).length, done = played(p), own = pieces(p).length;
-    return `<button class="btn play songtile" data-act="songs"><b>Liederbuch</b><small>${done ? `${done} von ${all.length} Liedern${own ? ` \xB7 ${own} ${own === 1 ? "eigenes" : "eigene"}` : ""}` : open ? `${open === 1 ? "1 Lied" : open + " Lieder"} zum Spielen` : "Echte Lieder vom Blatt"}</small></button>`;
+    const all = songs(), open = all.filter((s) => songOpen(p, s)).length, done2 = played(p), own = pieces(p).length;
+    return `<button class="btn play songtile" data-act="songs"><b>Liederbuch</b><small>${done2 ? `${done2} von ${all.length} Liedern${own ? ` \xB7 ${own} ${own === 1 ? "eigenes" : "eigene"}` : ""}` : open ? `${open === 1 ? "1 Lied" : open + " Lieder"} zum Spielen` : "Echte Lieder vom Blatt"}</small></button>`;
   }
   function songBook(app) {
     if (app.needFull && app.needFull("Das Liederbuch")) return;
@@ -4003,7 +4032,7 @@ window.NB_ROOT="../";
   function songCard(app, song2, msg = "") {
     const p = app.profile, r = songRec(p, song2.id), mic = app.audio.micState, noMic = !app.keysOn && (mic === "denied" || mic === "unsupported");
     let tempo = app._songTempo == null ? 0 : app._songTempo;
-    const run = (mode, bpm) => app.runLevel(songLevel(song2, mode, bpm));
+    const run2 = (mode, bpm) => app.runLevel(songLevel(song2, mode, bpm));
     const play = async (mode, keys) => {
       app.audio.ensure();
       if (keys) app.keysSession = true;
@@ -4012,9 +4041,9 @@ window.NB_ROOT="../";
         app.audio.micState = app.audio.micState === "on" ? "on" : "off";
         const res = await app.audio.startMic();
         if (res !== "on") return songCard(app, song2, "Das Mikrofon ist gerade nicht verf\xFCgbar.");
-        if (!p.calibrated) return calibrate(app, () => run(mode, bpm));
+        if (!p.calibrated) return calibrate(app, () => run2(mode, bpm));
       }
-      run(mode, bpm);
+      run2(mode, bpm);
     };
     const render = () => app.screen(`<div class="maphead"><div><small class="kicker">Liederbuch \xB7 ${esc(song2.from)}</small><h2>${esc(song2.title)}</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
     <p class="lead">Noten in diesem Lied: ${song2.keys.map((k) => `<b>${nameHtml(N(k))}</b>`).join(", ")} \xB7 ${song2.notes.length} Noten im ${song2.meter}/4-Takt</p>${msg ? `<p class="note warn" role="status">${esc(msg)}</p>` : ""}
@@ -4024,7 +4053,7 @@ window.NB_ROOT="../";
       <div class="card ${r.step ? "" : "off"}"><h3>3. Im Tempo ${stars(r.tempo)}</h3>${r.step ? `<p>Spiele im Takt \u2013 wie in echter Musik.${r.bpm ? ` Dein schnellstes Tempo: <b>${r.bpm}</b>.` : ""}</p><div class="row tight" role="group" aria-label="Tempo">${TEMPOS.map(([nm, f], i) => `<button class="btn sm seg ${i === tempo ? "sel" : ""}" data-act="tempo" data-v="${i}" aria-pressed="${i === tempo}">${nm} <small>${Math.round(song2.bpm * f)}</small></button>`).join("")}</div><button class="btn go" data-act="${noMic ? "tempokeys" : "playtempo"}">${noMic ? `Ohne Mikrofon: ${INSTR.pad}` : "Im Tempo spielen"}</button>` : '<p class="muted">\xD6ffnet sich, wenn du das Lied einmal Note f\xFCr Note gespielt hast.</p>'}</div>
     </div>`, { back: () => songBook(app), listen: () => {
       app.audio.ensure();
-      run("listen", song2.bpm);
+      run2("listen", song2.bpm);
     }, step: () => play("step", false), stepkeys: () => play("step", true), playtempo: () => play("tempo", false), tempokeys: () => play("tempo", true), tempo: (e) => {
       tempo = +e.dataset.v;
       app._songTempo = tempo;
@@ -4033,20 +4062,21 @@ window.NB_ROOT="../";
     render();
   }
   function songResult(app, level, r) {
-    const song2 = level.song, tempo = level.mode === "tempo", next = songs()[songs().indexOf(song2) + 1], p = app.profile;
+    const song2 = level.song, tempo = level.mode === "tempo", next2 = songs()[songs().indexOf(song2) + 1], p = app.profile;
     const head = tempo ? r.stars === 3 ? "Wie ein Profi!" : r.stars === 2 ? "Sch\xF6n im Takt!" : r.stars === 1 ? "Geschafft!" : "Noch nicht ganz \u2026" : r.stars === 3 ? "Wundersch\xF6n gespielt!" : r.stars === 2 ? "Gut gespielt!" : "Lied geschafft!";
     app.screen(
       `<div class="petcard"><small class="kicker">${esc(song2.title)} \xB7 ${tempo ? `im Tempo (${Math.round(level.bpm)})` : "Note f\xFCr Note"}</small><h2>${head}</h2>${stars(r.stars, "huge pop")}
     <p id="sLine">${tempo ? `<b>${r.hits} von ${r.n}</b> Noten im Takt gespielt` : `Beim ersten Versuch richtig: <b>${r.hits} von ${r.n}</b>`}</p>
     <p class="muted" id="sHint">${tempo ? r.stars === 0 ? "Probier es mit einem langsameren Tempo \u2013 oder nochmal Note f\xFCr Note." : r.stars < 3 ? "F\xFCr drei Sterne: mindestens 9 von 10 Noten im Takt." : level.bpm < song2.bpm - 1 ? "Stark! Schaffst du es auch schneller?" : "Besser geht es nicht!" : r.first ? "Jetzt kannst du das Lied auch <b>im Tempo</b> spielen." : r.stars < 3 ? "F\xFCr drei Sterne: mindestens 9 von 10 Noten beim ersten Versuch." : "Alles richtig gelesen!"}</p>
-    <div class="row"><button class="btn" data-act="book">Liederbuch</button><button class="btn" data-act="again">Nochmal</button>${!tempo ? '<button class="btn go" data-act="tempo">Im Tempo spielen</button>' : next && songOpen(p, next) && r.stars > 0 ? '<button class="btn go" data-act="next">N\xE4chstes Lied</button>' : ""}</div></div>`,
-      { book: () => songBook(app), again: () => songCard(app, song2), tempo: () => songCard(app, song2), next: () => songCard(app, next) }
+    <div class="row"><button class="btn" data-act="book">Liederbuch</button><button class="btn" data-act="again">Nochmal</button>${!tempo ? '<button class="btn go" data-act="tempo">Im Tempo spielen</button>' : next2 && songOpen(p, next2) && r.stars > 0 ? '<button class="btn go" data-act="next">N\xE4chstes Lied</button>' : ""}</div></div>`,
+      { book: () => songBook(app), again: () => songCard(app, song2), tempo: () => songCard(app, song2), next: () => songCard(app, next2) }
     );
     app.audio.fanfare(Math.max(1, r.stars));
   }
   var played;
   var init_songui = __esm({
     "src/songui.js"() {
+      init_define_NB_CLIPS();
       init_screens();
       init_instrument();
       init_music();
@@ -4671,10 +4701,10 @@ window.NB_ROOT="../";
   }
   function band(P, staves, k) {
     const st = staves[k], { w, h, g, m } = P, xs = Math.max(0, Math.floor(st.x0 - 2 * S)), xe = Math.min(w - 1, Math.ceil(st.x1 + 2 * S)), W = xe - xs + 1, R = new Uint8Array(W * HB), G = new Uint8Array(W * HB).fill(255);
-    const prev = staves.slice(0, k).filter((o) => o.x1 > xs && o.x0 < xe).pop(), next = staves.slice(k + 1).find((o) => o.x1 > xs && o.x0 < xe);
+    const prev = staves.slice(0, k).filter((o) => o.x1 > xs && o.x0 < xe).pop(), next2 = staves.slice(k + 1).find((o) => o.x1 > xs && o.x0 < xe);
     const ymap = new Float32Array(W * HB), own0 = new Int16Array(W), own1 = new Int16Array(W);
     for (let u = 0; u < W; u++) {
-      const x = xs + u, y0 = yAt(st, x, 0), y4 = yAt(st, x, 4), sp = (y4 - y0) / 4, lim0 = prev ? (yAt(prev, x, 4) + y0) / 2 : -1e9, lim1 = next ? (yAt(next, x, 0) + y4) / 2 : 1e9;
+      const x = xs + u, y0 = yAt(st, x, 0), y4 = yAt(st, x, 4), sp = (y4 - y0) / 4, lim0 = prev ? (yAt(prev, x, 4) + y0) / 2 : -1e9, lim1 = next2 ? (yAt(next2, x, 0) + y4) / 2 : 1e9;
       own0[u] = Math.max(0, Math.ceil(V0 + (Math.max(lim0, 0) - y0) * S / sp));
       own1[u] = Math.min(HB - 1, Math.floor(V0 + (Math.min(lim1, h - 2) - y0) * S / sp));
       for (let v = 0; v < HB; v++) {
@@ -4888,7 +4918,7 @@ window.NB_ROOT="../";
     }
     const barComp = new Set(bars.map((b) => b.comp).filter(Boolean));
     const used = /* @__PURE__ */ new Set();
-    const free = (k) => k && !headComp.has(k) && !barComp.has(k);
+    const free2 = (k) => k && !headComp.has(k) && !barComp.has(k);
     const rTop = Math.max(0, Math.round(LINE(0) - 2.6 * S)), rBot = Math.min(H - 1, Math.round(LINE(4) + 2.6 * S)), atStaff = (k) => {
       const c = fc[k];
       return c && c.y1 >= LINE(0) - 0.4 * S && c.y0 <= LINE(4) + 0.4 * S;
@@ -4954,7 +4984,7 @@ window.NB_ROOT="../";
     let fifths = 0, keyEnd = clefEnd, timeEnd = clefEnd;
     const ks = [];
     {
-      const cand = fc.filter((c) => c && free(c.id) && c.x0 > clefEnd - 0.2 * S && c.x0 < clefEnd + 12 * S && c.y1 > LINE(0) - 2 * S && c.y0 < LINE(4) + S && c.h >= 1.4 * S).sort((a, b) => a.x0 - b.x0);
+      const cand = fc.filter((c) => c && free2(c.id) && c.x0 > clefEnd - 0.2 * S && c.x0 < clefEnd + 12 * S && c.y1 > LINE(0) - 2 * S && c.y0 < LINE(4) + S && c.h >= 1.4 * S).sort((a, b) => a.x0 - b.x0);
       let last = clefEnd;
       for (const c of cand) {
         if (c.x0 - last > (ks.length ? 1.6 : 2.2) * S) break;
@@ -5061,7 +5091,7 @@ window.NB_ROOT="../";
       if (n.type !== "note") continue;
       let bestC = null, bestKind = null;
       for (const c of fc) {
-        if (!c || !free(c.id) || used.has(c.id) || c.x1 > n.x0 + 0.15 * S || c.x1 < n.x0 - 1.7 * S || c.h < 1.6 * S || c.h > 3.8 * S) continue;
+        if (!c || !free2(c.id) || used.has(c.id) || c.x1 > n.x0 + 0.15 * S || c.x1 < n.x0 - 1.7 * S || c.h < 1.6 * S || c.h > 3.8 * S) continue;
         const kind = accKind(c, full, R, W);
         if (!kind) continue;
         const mid = (c.y0 + c.y1) / 2, ok = kind === "flat" ? c.y1 - n.cy > 0.1 * S && c.y1 - n.cy < 1 * S : Math.abs(mid - n.cy) < 0.45 * S;
@@ -5104,7 +5134,7 @@ window.NB_ROOT="../";
       if (bk) n.alt = bk === "sharp" ? 1 : bk === "flat" ? -1 : 0;
     }
     for (const c of fc) {
-      if (!c || !free(c.id) || used.has(c.id) || c.x0 < noteStart || c.x1 > xR) continue;
+      if (!c || !free2(c.id) || used.has(c.id) || c.x0 < noteStart || c.x1 > xR) continue;
       const r = restKind(c, full, R, W);
       if (r) ev2.push({ type: "rest", x: c.cx, dur: r });
     }
@@ -5117,17 +5147,17 @@ window.NB_ROOT="../";
     if (hS < 1.6 || hS > 3.8 || wS < 0.35 || wS > 1.45) return null;
     const vr = [];
     for (let u = c.x0; u <= c.x1; u++) {
-      let best = 0, run = 0, top = -1, bt = -1, rt = -1;
+      let best = 0, run2 = 0, top = -1, bt = -1, rt = -1;
       for (let v = c.y0; v <= c.y1; v++) {
         if (full[v * W + u] === c.id) {
-          if (!run) top = v;
-          run++;
-          if (run > best) {
-            best = run;
+          if (!run2) top = v;
+          run2++;
+          if (run2 > best) {
+            best = run2;
             bt = top;
             rt = v;
           }
-        } else run = 0;
+        } else run2 = 0;
       }
       vr.push({ u, best, top: bt, bot: rt });
     }
@@ -5313,6 +5343,7 @@ window.NB_ROOT="../";
   var S, SEMI4, SHARPS, FLATS, EPS2, NOISE, isDark, V0, HB, LINE;
   var init_omr = __esm({
     "src/omr.js"() {
+      init_define_NB_CLIPS();
       S = 18;
       SEMI4 = [0, 2, 4, 5, 7, 9, 11];
       SHARPS = [3, 0, 4, 1, 5, 2, 6];
@@ -5409,11 +5440,11 @@ window.NB_ROOT="../";
   async function piecePhoto(app, file) {
     app.screen(`<div class="center"><small class="kicker">Eigenes St\xFCck \xB7 Foto</small><h2>Ich lese die Noten \u2026</h2><p class="lead">Notenlinien suchen, Schl\xFCssel und Vorzeichen erkennen, Note f\xFCr Note lesen. Das dauert ein paar Sekunden.</p><div class="spinner" aria-hidden="true"></div></div>`, {}, "wide");
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
-    let url = "";
+    let url2 = "";
     try {
-      url = URL.createObjectURL(file);
+      url2 = URL.createObjectURL(file);
       const img = new Image();
-      img.src = url;
+      img.src = url2;
       try {
         await img.decode();
       } catch (e) {
@@ -5429,9 +5460,9 @@ window.NB_ROOT="../";
       const t0 = performance.now(), score = recognizePhoto({ w, h, g: toGray(x.getImageData(0, 0, w, h).data, w, h) });
       track("stueck/foto");
       track("stueck/foto-ms/" + (performance.now() - t0 < 2e3 ? "unter2s" : performance.now() - t0 < 5e3 ? "unter5s" : "laenger"));
-      pieceVoices(app, score, "", url);
+      pieceVoices(app, score, "", url2);
     } catch (e) {
-      if (url) URL.revokeObjectURL(url);
+      if (url2) URL.revokeObjectURL(url2);
       track("stueck/foto-fehler");
       pieceNew(app, e.message || "Auf diesem Foto kann ich keine Noten lesen.");
     }
@@ -5704,16 +5735,16 @@ window.NB_ROOT="../";
     const p = app.profile, mic = app.audio.micState, noMic = !app.keysOn && (mic === "denied" || mic === "unsupported"), keys = pieceKeys(piece);
     let tempo = app._songTempo == null ? 0 : app._songTempo;
     app.backdrop(piece.clef === "bass" ? "tiefe" : "abend");
-    const withMic = async (useKeys, run) => {
+    const withMic = async (useKeys, run2) => {
       app.audio.ensure();
       if (useKeys) app.keysSession = true;
       if (!app.keysOn) {
         app.audio.micState = app.audio.micState === "on" ? "on" : "off";
         const res = await app.audio.startMic();
         if (res !== "on") return pieceCard(app, piece, "Das Mikrofon ist gerade nicht verf\xFCgbar.");
-        if (!p.calibrated) return calibrate(app, run);
+        if (!p.calibrated) return calibrate(app, run2);
       }
-      run();
+      run2();
     };
     const song2 = (mode, useKeys) => withMic(useKeys, () => app.runLevel(pieceSongLevel(piece, mode, piece.bpm * (mode === "tempo" ? TEMPOS[tempo][1] : 1))));
     const render = () => {
@@ -5805,6 +5836,7 @@ window.NB_ROOT="../";
   var SLOT, X0, freq, beep, shelfHandlers, LETTERS2, METERS, PICKUPS;
   var init_pieceui = __esm({
     "src/pieceui.js"() {
+      init_define_NB_CLIPS();
       init_screens();
       init_instrument();
       init_music();
@@ -5927,6 +5959,7 @@ window.NB_ROOT="../";
   var WISHES, ISSUES, PROBLEMS, DAY, esc2, api2, options, feedbackHandlers;
   var init_feedback = __esm({
     "src/feedback.js"() {
+      init_define_NB_CLIPS();
       init_config();
       init_anbieter();
       init_stats();
@@ -5956,78 +5989,119 @@ window.NB_ROOT="../";
   });
 
   // src/speak.js
-  function rankVoice(v) {
-    if (!/^de(-|_|$)/i.test(v.lang || "")) return -1e9;
-    let r = /de-DE|de_DE/i.test(v.lang) ? 5 : 0;
-    for (const [re, w] of RANK) if (re.test(v.name || "")) r += w;
-    return r;
+  function clipKey(text) {
+    const s = plain(text);
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return ("0000000" + h.toString(16)).slice(-8);
   }
-  function germanVoices() {
-    if (!canSpeak()) return [];
-    return speechSynthesis.getVoices().filter((v) => /^de(-|_|$)/i.test(v.lang)).sort((a, b) => rankVoice(b) - rankVoice(a));
+  function next() {
+    if (!playing) return;
+    if (!queue2.length) {
+      playing = false;
+      free();
+      const d = done;
+      done = null;
+      if (d) d();
+      return;
+    }
+    const my = run, k = queue2.shift();
+    fetch(url(k)).then((r) => {
+      if (!r.ok) throw new Error("fehlt");
+      return r.blob();
+    }).then((b) => {
+      if (my !== run) return;
+      free();
+      blobUrl = URL.createObjectURL(b);
+      el.src = blobUrl;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => {
+        if (my === run) stopSpeak();
+      });
+    }).catch(() => {
+      if (my === run) next();
+    });
   }
-  function setVoiceName(n) {
-    wanted = n || "";
-    voice = null;
-  }
-  function voiceName() {
-    voice = voice || pickVoice();
-    return voice ? voice.name.replace(/\s+-\s+.*$/, "").replace(/^Microsoft\s+/, "").trim() : "";
-  }
-  function pickVoice() {
-    const vs = germanVoices();
-    return wanted && vs.find((v) => v.name === wanted) || vs[0] || null;
-  }
-  function speakable(t) {
-    return String(t || "").replace(/[¹²³⁴]/g, (c) => SUP2[c]).replace(/♯/g, " Kreuz").replace(/♭/g, " b").replace(/\b([a-hA-H](?:is|es)?)([1-4])\b/g, (m, n, d) => n + " " + ["eins", "zwei", "drei", "vier"][d - 1]).replace(/[–—]/g, ", ").replace(/[„“”"«»]/g, "").replace(/\s+/g, " ").trim();
-  }
-  function speak(text, onend) {
+  function speak(texts, onend) {
     if (!canSpeak()) return false;
-    const t = speakable(text);
-    if (!t) return false;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = "de-DE";
-    voice = voice || pickVoice();
-    if (voice) u.voice = voice;
-    u.rate = 0.95;
-    u.pitch = 1;
-    if (onend) {
-      u.onend = onend;
-      u.onerror = onend;
+    const keys = [].concat(texts).map(clipKey).filter((k) => CLIPS.has(k));
+    if (!keys.length) return false;
+    stopSpeak();
+    if (!el) {
+      el = new Audio();
+      el.addEventListener("ended", () => {
+        if (el.src.startsWith("blob:")) next();
+      });
     }
+    run++;
+    queue2 = keys;
+    done = onend || null;
+    playing = true;
     try {
-      speechSynthesis.speak(u);
+      el.src = SILENCE;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => {
+      });
     } catch (e) {
-      return false;
     }
+    next();
+    prefetch();
     return true;
   }
   function stopSpeak() {
-    if (canSpeak()) {
+    run++;
+    queue2 = [];
+    const d = done;
+    done = null;
+    playing = false;
+    if (el) {
       try {
-        speechSynthesis.cancel();
+        el.pause();
       } catch (e) {
       }
     }
+    free();
+    if (d) d();
   }
-  var voice, canSpeak, RANK, wanted, SUP2, speaking;
+  function prefetch() {
+    if (fetched || typeof fetch !== "function" || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    fetched = true;
+    const all = [...CLIPS];
+    const step = () => {
+      const k = all.shift();
+      if (!k) return;
+      fetch(url(k)).catch(() => {
+      }).then(() => setTimeout(step, 50));
+    };
+    setTimeout(step, 1500);
+  }
+  var CLIPS, plain, hasClip, url, canSpeak, SILENCE, el, queue2, done, playing, run, blobUrl, free, speaking, fetched;
   var init_speak = __esm({
     "src/speak.js"() {
-      voice = null;
-      canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
-      RANK = [[/Natural|Neural|Online/i, 60], [/Premium/i, 55], [/Enhanced|Erweitert/i, 45], [/Google Deutsch/i, 40], [/Seraphina|Katja|Amala|Hedda|Florian|Conrad/i, 20], [/Anna|Petra|Helena|Marlene|Vicki|Markus|Yannick/i, 12], [/Compact|eSpeak|espeak/i, -40]];
-      wanted = "";
-      if (canSpeak()) {
-        try {
-          speechSynthesis.addEventListener("voiceschanged", () => {
-            voice = null;
-          });
-        } catch (e) {
+      init_define_NB_CLIPS();
+      CLIPS = new Set(typeof define_NB_CLIPS_default !== "undefined" ? define_NB_CLIPS_default : []);
+      plain = (t) => String(t || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+      hasClip = (text) => CLIPS.has(clipKey(text));
+      url = (k) => (typeof window !== "undefined" && window.NB_ROOT || "") + "vorlesen/" + k + ".mp3";
+      canSpeak = () => typeof window !== "undefined" && typeof window.Audio === "function" && CLIPS.size > 0;
+      SILENCE = "data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+      el = null;
+      queue2 = [];
+      done = null;
+      playing = false;
+      run = 0;
+      blobUrl = "";
+      free = () => {
+        if (blobUrl) {
+          URL.revokeObjectURL(blobUrl);
+          blobUrl = "";
         }
-      }
-      SUP2 = { "\xB9": " eins", "\xB2": " zwei", "\xB3": " drei", "\u2074": " vier" };
-      speaking = () => canSpeak() && speechSynthesis.speaking;
+      };
+      speaking = () => playing;
+      fetched = false;
     }
   });
 
@@ -6106,6 +6180,7 @@ window.NB_ROOT="../";
   var DAILY_MIN_LEVELS, dayNo;
   var init_daily = __esm({
     "src/daily.js"() {
+      init_define_NB_CLIPS();
       init_save();
       init_levels();
       init_training();
@@ -6130,8 +6205,8 @@ window.NB_ROOT="../";
   function endlessTop(profile) {
     return Math.max(0, ...Object.values(profile.endless || {}).map((e) => e && e.best || 0));
   }
-  function timeLimit(type, done) {
-    return type === "bau" ? Math.max(5, 12 - 0.15 * done) : Math.max(3.5, 9 - 0.12 * done);
+  function timeLimit(type, done2) {
+    return type === "bau" ? Math.max(5, 12 - 0.15 * done2) : Math.max(3.5, 9 - 0.12 * done2);
   }
   function endlessLevel(profile, type) {
     const pool2 = dailyPool(profile), notes = [...new Set(pool2.map((e) => e.key))], grand = pool2.some((e) => e.clef === "bass");
@@ -6152,6 +6227,7 @@ window.NB_ROOT="../";
   var ENDLESS_TYPES, ENDLESS_LIVES, ENDLESS_TITLE, GOALS;
   var init_endless = __esm({
     "src/endless.js"() {
+      init_define_NB_CLIPS();
       init_levels();
       init_daily();
       init_music();
@@ -6195,6 +6271,7 @@ window.NB_ROOT="../";
   var WHAT;
   var init_endlessui = __esm({
     "src/endlessui.js"() {
+      init_define_NB_CLIPS();
       init_screens();
       init_instrument();
       init_daily();
@@ -6208,6 +6285,7 @@ window.NB_ROOT="../";
   var qrcode, QRMode, QRErrorCorrectionLevel, QRMaskPattern, QRUtil, QRMath, qrPolynomial, QRRSBlock, qrBitBuffer, qrNumber, qrAlphaNum, qr8BitByte, qrKanji, byteArrayOutputStream, base64EncodeOutputStream, base64DecodeInputStream, gifImage, createDataURL, qrcode_default, stringToBytes;
   var init_qrcode = __esm({
     "node_modules/qrcode-generator/dist/qrcode.mjs"() {
+      init_define_NB_CLIPS();
       qrcode = function(typeNumber, errorCorrectionLevel) {
         const PAD0 = 236;
         const PAD1 = 17;
@@ -7884,6 +7962,7 @@ window.NB_ROOT="../";
   var SC;
   var init_text = __esm({
     "src/text.js"() {
+      init_define_NB_CLIPS();
       init_music();
       SC = 4;
     }
@@ -7897,6 +7976,7 @@ window.NB_ROOT="../";
   var STRIDE, PW, JUMP_S, heroSX, JumpScene;
   var init_jump = __esm({
     "src/jump.js"() {
+      init_define_NB_CLIPS();
       init_music();
       init_srs();
       init_gfx();
@@ -8063,8 +8143,8 @@ window.NB_ROOT="../";
           if (this.landT > 0) this.landT -= dt;
           if (this.started && this.phase !== "done") {
             this.elapsed += dt;
-            const el = document.getElementById("jTime");
-            if (el) el.textContent = fmtTime(this.elapsed);
+            const el2 = document.getElementById("jTime");
+            if (el2) el2.textContent = fmtTime(this.elapsed);
           }
           if (this.ghost && (this.ghost.t += dt) > 2.2) this.ghost = null;
           if (this.endless && this.phase === "listen" && this.started && !this.over) {
@@ -8226,6 +8306,7 @@ window.NB_ROOT="../";
     crown: () => crown,
     esc: () => esc,
     fill: () => fill,
+    howText: () => howText,
     legalLinks: () => legalLinks,
     levelCard: () => levelCard,
     levelCheck: () => levelCheck,
@@ -8485,17 +8566,17 @@ window.NB_ROOT="../";
     };
     const finish = () => {
       app.calib = null;
-      const done = reached;
-      if (done) {
-        p[SKIP_KEY] = done.skip.map((v, i) => Math.max(v, (p[SKIP_KEY] || [])[i] || 0));
+      const done2 = reached;
+      if (done2) {
+        p[SKIP_KEY] = done2.skip.map((v, i) => Math.max(v, (p[SKIP_KEY] || [])[i] || 0));
         p.seenWorld = p.seenWorld || {};
       }
       app.save();
-      track("einstufung-" + (done ? PLACEMENT.indexOf(done) + 1 : 0));
-      const w = done ? done.skip[2] ? 2 : done.skip[1] ? 1 : 0 : 0, start2 = done ? levelsOf(w)[Math.min(done.skip[w], levelsOf(w).length) - 1] : null;
-      app.screen(`<h2>${done ? "Dein Einstieg steht fest" : "Du startest am Anfang"}</h2><p class="lead">${done ? `Sicher gelesen${mic ? " und gespielt" : ""}: <b>${esc(done.name)}</b>.` : "Das macht nichts: Im ersten Level lernst du die Noten Schritt f\xFCr Schritt."}</p>
-      ${start2 ? app.locked(start2) ? `<p>Dein passender Einstieg ist <b>${esc(start2.title)}</b> in \u201E${esc(WORLDS[w].name)}\u201C. Dieses Level geh\xF6rt zur Vollversion. Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.</p>` : `<p>Du kannst jetzt direkt bei <b>${esc(start2.title)}</b> in \u201E${esc(WORLDS[w].name)}\u201C einsteigen. Alle Level davor sind offen, falls du sie trotzdem spielen m\xF6chtest.</p>` : ""}${mic ? "" : `<p class="note warn">Ohne Mikrofon wurde nur das Lesen getestet, nicht das Spielen ${INSTR.at}.</p>`}<div class="row">${done && PLACEMENT.indexOf(done) >= 2 ? '<button class="btn" data-act="train">Direkt ins Training</button>' : ""}<button class="btn go" data-act="ok">Zur Karte</button></div>${done && PLACEMENT.indexOf(done) >= 2 ? '<p class="muted">Im Training \xFCbst du Tempo und Treffsicherheit, ohne Level und Geschichte.</p>' : ""}`, { ok: () => {
-        if (done) p.lastWorld = w;
+      track("einstufung-" + (done2 ? PLACEMENT.indexOf(done2) + 1 : 0));
+      const w = done2 ? done2.skip[2] ? 2 : done2.skip[1] ? 1 : 0 : 0, start2 = done2 ? levelsOf(w)[Math.min(done2.skip[w], levelsOf(w).length) - 1] : null;
+      app.screen(`<h2>${done2 ? "Dein Einstieg steht fest" : "Du startest am Anfang"}</h2><p class="lead">${done2 ? `Sicher gelesen${mic ? " und gespielt" : ""}: <b>${esc(done2.name)}</b>.` : "Das macht nichts: Im ersten Level lernst du die Noten Schritt f\xFCr Schritt."}</p>
+      ${start2 ? app.locked(start2) ? `<p>Dein passender Einstieg ist <b>${esc(start2.title)}</b> in \u201E${esc(WORLDS[w].name)}\u201C. Dieses Level geh\xF6rt zur Vollversion. Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.</p>` : `<p>Du kannst jetzt direkt bei <b>${esc(start2.title)}</b> in \u201E${esc(WORLDS[w].name)}\u201C einsteigen. Alle Level davor sind offen, falls du sie trotzdem spielen m\xF6chtest.</p>` : ""}${mic ? "" : `<p class="note warn">Ohne Mikrofon wurde nur das Lesen getestet, nicht das Spielen ${INSTR.at}.</p>`}<div class="row">${done2 && PLACEMENT.indexOf(done2) >= 2 ? '<button class="btn" data-act="train">Direkt ins Training</button>' : ""}<button class="btn go" data-act="ok">Zur Karte</button></div>${done2 && PLACEMENT.indexOf(done2) >= 2 ? '<p class="muted">Im Training \xFCbst du Tempo und Treffsicherheit, ohne Level und Geschichte.</p>' : ""}`, { ok: () => {
+        if (done2) p.lastWorld = w;
         then();
       }, train: () => {
         p.lastWorld = w;
@@ -8679,12 +8760,15 @@ window.NB_ROOT="../";
       if (!t.querySelector(".lockfull")) t.insertAdjacentHTML("beforeend", ' <span class="lockfull">Vollversion</span>');
     }
   }
+  function howText(level, keys) {
+    const rule = level.master ? MASTER_RULES[level.type][3] : null, goldLine = !level.master ? "" : level.type === "regen" ? `F\xFCr Gold: mindestens <b>${rule.correct} Noten</b> in 60 Sekunden und h\xF6chstens <b>${rule.errors} Fehler</b>.` : `F\xFCr Gold: mindestens <b>${Math.ceil(rule.ratio * MASTER_LEN[level.type] - 1e-9)} von ${MASTER_LEN[level.type]}</b> beim ersten Versuch und im Schnitt h\xF6chstens <b>${String(rule.perNote).replace(".", ",")} Sekunden</b> pro Note.`;
+    return level.endless ? { jump: `Lies jede Note und spiele sie ${INSTR.onThe}. F\xFCr jede Note hast du nur begrenzt Zeit \u2013 und es wird immer knapper.${keys ? "" : " <b>Achte auf eine ruhige Umgebung:</b> Jeder falsche Ton, den das Mikrofon h\xF6rt, kostet ein Leben."}`, regen: "Tippe den Namen jeder Note, bevor sie das Tor erreicht. Der Notenregen wird immer schneller.", bau: "Setze jede Note an die richtige Stelle. F\xFCr jede Note hast du nur begrenzt Zeit \u2013 und es wird immer knapper." }[level.type] + " Du hast <b>drei Leben</b>." : level.master ? { jump: `Lies jede Note und spiele sie ${INSTR.onThe} \u2013 es kommen <b>alle Noten dieser Welt</b>, und es gibt keine Tipps.`, regen: "Tippe den Namen jeder Note. Es kommen <b>alle Noten dieser Welt</b>, und der Notenregen ist von Anfang an schnell.", bau: "Setze jede Note an die richtige Stelle. Es kommen <b>alle Noten dieser Welt</b> \u2013 z\xFCgig und ohne Fehler!" }[level.type] + " " + goldLine : { jump: `Lies die leuchtende Note und spiele sie ${INSTR.onThe}. ${INSTR.octave}`, boss: `Spiele die Melodie Note f\xFCr Note ${INSTR.onThe}.`, regen: "Tippe den Namen der leuchtenden Note, bevor sie das Tor erreicht. 60 Sekunden!", bau: "Schiebe die Note an die richtige Stelle und tippe auf \u201ESetzen\u201C." }[level.type];
+  }
   function levelCard(app, level) {
     if (app.locked(level)) return paywall(app, level);
     const p = app.profile, needsPiano = level.type === "jump" || level.type === "boss", mic = app.audio.micState, keys = app.keysOn;
-    const rule = level.master ? MASTER_RULES[level.type][3] : null, goldLine = !level.master ? "" : level.type === "regen" ? `F\xFCr Gold: mindestens <b>${rule.correct} Noten</b> in 60 Sekunden und h\xF6chstens <b>${rule.errors} Fehler</b>.` : `F\xFCr Gold: mindestens <b>${Math.ceil(rule.ratio * MASTER_LEN[level.type] - 1e-9)} von ${MASTER_LEN[level.type]}</b> beim ersten Versuch und im Schnitt h\xF6chstens <b>${String(rule.perNote).replace(".", ",")} Sekunden</b> pro Note.`;
     const eBest = level.endless ? endlessBest(p, level.type) : 0;
-    const how = level.endless ? { jump: `Lies jede Note und spiele sie ${INSTR.onThe}. F\xFCr jede Note hast du nur begrenzt Zeit \u2013 und es wird immer knapper.${keys ? "" : " <b>Achte auf eine ruhige Umgebung:</b> Jeder falsche Ton, den das Mikrofon h\xF6rt, kostet ein Leben."}`, regen: "Tippe den Namen jeder Note, bevor sie das Tor erreicht. Der Notenregen wird immer schneller.", bau: "Setze jede Note an die richtige Stelle. F\xFCr jede Note hast du nur begrenzt Zeit \u2013 und es wird immer knapper." }[level.type] + " Du hast <b>drei Leben</b>." : level.master ? { jump: `Lies jede Note und spiele sie ${INSTR.onThe} \u2013 es kommen <b>alle Noten dieser Welt</b>, und es gibt keine Tipps.`, regen: "Tippe den Namen jeder Note. Es kommen <b>alle Noten dieser Welt</b>, und der Notenregen ist von Anfang an schnell.", bau: "Setze jede Note an die richtige Stelle. Es kommen <b>alle Noten dieser Welt</b> \u2013 z\xFCgig und ohne Fehler!" }[level.type] + " " + goldLine : { jump: `Lies die leuchtende Note und spiele sie ${INSTR.onThe}. ${INSTR.octave}`, boss: `Spiele die Melodie Note f\xFCr Note ${INSTR.onThe}.`, regen: "Tippe den Namen der leuchtenden Note, bevor sie das Tor erreicht. 60 Sekunden!", bau: "Schiebe die Note an die richtige Stelle und tippe auf \u201ESetzen\u201C." }[level.type];
+    const how = howText(level, keys);
     let micLine = "";
     if (needsPiano) micLine = keys ? `<p class="note">Du spielst mit: ${INSTR.pad}.</p>` : mic === "on" ? '<p class="note ok">Mikrofon ist an.</p>' : mic === "off" ? `<p class="note">${INSTR.place} Das Spiel fragt gleich nach dem Mikrofon.</p>` : `<p class="note warn">${mic === "denied" ? "Das Mikrofon wurde nicht erlaubt." : "Hier gibt es kein Mikrofon."} \xD6ffne den Link direkt in Safari oder Chrome und erlaube dort das Mikrofon. Bis dahin kannst du ohne Mikrofon spielen (${INSTR.pad}).</p>`;
     const blocked = needsPiano && !keys && (mic === "denied" || mic === "unsupported");
@@ -8771,7 +8855,7 @@ window.NB_ROOT="../";
   function levelCheck(app, then) {
     app.audio.stopMusic();
     const g0 = app.audio.gain, peaks = [];
-    let peak = 0, msg = "Spiele dreimal einen Ton \u2013 egal welchen, so laut wie du sonst spielst.", done = false;
+    let peak = 0, msg = "Spiele dreimal einen Ton \u2013 egal welchen, so laut wie du sonst spielst.", done2 = false;
     app.audio.probe(true);
     const close = (ok) => {
       app.calib = null;
@@ -8780,15 +8864,15 @@ window.NB_ROOT="../";
       then();
     };
     const render = () => app.screen(`<h2>Mikrofon-Pegel</h2><p>${msg}</p><div class="calib"><div class="dots">${[0, 1, 2].map((i) => `<i class="${i < peaks.length ? "on" : ""}"></i>`).join("")}</div><div class="meter big" id="calMeter" aria-hidden="true">${"<i></i>".repeat(12)}</div></div>
-    <div class="row"><button class="btn quiet" data-act="x">${done ? "Fertig" : "Abbrechen"}</button></div>`, { x: () => close(done) });
+    <div class="row"><button class="btn quiet" data-act="x">${done2 ? "Fertig" : "Abbrechen"}</button></div>`, { x: () => close(done2) });
     app.calib = {
       onNote() {
-        if (done) return;
+        if (done2) return;
         peaks.push(peak);
         peak = 0;
         app.audio.sfx("ok");
         if (peaks.length >= 3) {
-          done = true;
+          done2 = true;
           const g = gainFor(peaks);
           app.state.micGain = g;
           app.state.micRef = refFor(peaks);
@@ -8800,7 +8884,7 @@ window.NB_ROOT="../";
           app.audio.probe(false);
           app.audio.setGain(g);
           setTimeout(() => {
-            if (done && !document.getElementById("screen").hidden && document.getElementById("calMeter")) close(true);
+            if (done2 && !document.getElementById("screen").hidden && document.getElementById("calMeter")) close(true);
           }, 1800);
           return;
         }
@@ -8820,9 +8904,9 @@ window.NB_ROOT="../";
     render();
   }
   function masterResult(app, level, res) {
-    const c = res.crown, next = c < 3 ? MASTER_RULES[level.type][c + 1] : null, sec2 = (x) => x.toFixed(1).replace(".", ",");
+    const c = res.crown, next2 = c < 3 ? MASTER_RULES[level.type][c + 1] : null, sec2 = (x) => x.toFixed(1).replace(".", ",");
     const mine = level.type === "regen" ? `<b>${res.correct}</b> Noten richtig \xB7 <b>${res.errors}</b> Fehler` : `Beim ersten Versuch richtig: <b>${Math.round(res.ratio * res.n)} von ${res.n}</b> \xB7 im Schnitt <b>${sec2(res.time / res.n)} Sekunden</b> pro Note`;
-    const need = !next ? "" : level.type === "regen" ? `F\xFCr ${CROWN_NAME[c + 1]}: mindestens ${next.correct} Noten und h\xF6chstens ${next.errors} Fehler.` : `F\xFCr ${CROWN_NAME[c + 1]}: mindestens ${Math.ceil(next.ratio * res.n - 1e-9)} von ${res.n} beim ersten Versuch und h\xF6chstens ${sec2(next.perNote)} Sekunden pro Note.`;
+    const need = !next2 ? "" : level.type === "regen" ? `F\xFCr ${CROWN_NAME[c + 1]}: mindestens ${next2.correct} Noten und h\xF6chstens ${next2.errors} Fehler.` : `F\xFCr ${CROWN_NAME[c + 1]}: mindestens ${Math.ceil(next2.ratio * res.n - 1e-9)} von ${res.n} beim ersten Versuch und h\xF6chstens ${sec2(next2.perNote)} Sekunden pro Note.`;
     app.screen(`<div class="petcard"><small class="kicker">${esc(WORLDS[level.world].name)} \xB7 Meisterpr\xFCfung</small><h2>${c === 3 ? "Gold-Krone!" : c === 2 ? "Silber-Krone!" : "Bronze-Krone!"}</h2>${crown(c, "huge pop")}<p id="mMine">${mine}</p>
     ${need ? `<p class="muted" id="mNeed">${need}</p>` : '<p class="lead">Besser geht es nicht. Du bist Meister!</p>'}${res.best > c ? `<p class="muted">Deine beste Krone bleibt: <b>${CROWN_NAME[res.best]}</b>.</p>` : res.better && c > 1 ? "<p><b>Neue beste Krone!</b></p>" : ""}
     <div class="row"><button class="btn" data-act="map">Karte</button><button class="btn ${c === 3 ? "" : "go"}" data-act="again">Nochmal</button></div></div>`, { map: () => map(app, level.world), again: () => levelCard(app, level) });
@@ -8993,7 +9077,7 @@ window.NB_ROOT="../";
     const p = app.profile, mic = { on: "an", off: "noch nicht eingeschaltet", denied: "nicht erlaubt", unsupported: "hier nicht verf\xFCgbar" }[app.audio.micState];
     const tg = (act, on, label3, hint) => `<button class="toggle ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label3}</b><small>${hint}</small></span></button>`;
     app.screen(`<div class="maphead"><h2>Einstellungen</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="setgrid">
-    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, "Texte automatisch vorlesen", "Geschichte und Aufgaben werden vorgelesen (Stimme des Ger\xE4ts)") + (germanVoices().length > 1 ? `<button class="btn sm" data-act="voice">Stimme: ${esc(voiceName())} (wechseln)</button> ` : "") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
+    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, "Texte automatisch vorlesen", "Geschichte und Aufgaben werden vorgelesen") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
     <div class="card"><h3>Mikrofon</h3><p>Mikrofon: <b>${mic}</b></p><p>Kammerton: <b>${Math.round(p.a4 * 10) / 10} Hz</b></p><button class="btn sm" data-act="cal">Mikrofon testen und ${INSTR.name} einstimmen</button> <button class="btn sm" data-act="lvl">Nur Pegel anpassen</button><p class="muted">Pegel: ${(app.state.micGain || 1) > 1.2 ? `${String(app.state.micGain).replace(".", ",")}-fach verst\xE4rkt` : "normal"} (gilt f\xFCr dieses Ger\xE4t)</p><h3>Einstieg</h3><button class="btn sm" data-act="place">Einstufung machen</button><p class="muted">Ein kurzer Test findet heraus, welche Level du \xFCberspringen kannst.</p></div>
     ${accountsOn() ? `<div class="card"><h3>Konto</h3>${p.acct ? `<p>Angemeldet als <b>${esc(p.acct.name)}</b>.</p><p class="muted">${p.acct.expired ? "Bitte neu anmelden." : p.acct.err ? "Noch nicht gesichert \u2013 das Spiel versucht es sp\xE4ter nochmal." : `Online gesichert ${ago(p.acct.at)}.`}</p>` : "<p>Sichere deinen Spielstand online und spiele auf jedem Ger\xE4t weiter.</p>"}<button class="btn sm ${p.acct ? "" : "go"}" data-act="acc">${p.acct ? "Konto verwalten" : "Konto anlegen oder anmelden"}</button></div>` : ""}
     ${CONFIG.apiUrl ? `<div class="card"><h3>Feedback und W\xFCnsche</h3><p>Was gef\xE4llt dir, was fehlt dir? Deine W\xFCnsche entscheiden mit, was als N\xE4chstes gebaut wird.</p><button class="btn sm go" data-act="fb">Feedback geben</button> <button class="btn sm" data-act="fbprob">Problem melden</button></div>` : ""}
@@ -9017,14 +9101,6 @@ window.NB_ROOT="../";
       read: () => {
         p.read = !p.read;
         app.save();
-        settings(app);
-      },
-      voice: () => {
-        const vs = germanVoices(), i = Math.max(0, vs.findIndex((v) => v.name === app.state.voice)), n = vs[(i + 1) % vs.length];
-        app.state.voice = n ? n.name : "";
-        setVoiceName(app.state.voice);
-        app.save();
-        speak("Hallo! So klinge ich, wenn ich dir die Geschichte vorlese.");
         settings(app);
       },
       back: () => {
@@ -9128,12 +9204,12 @@ window.NB_ROOT="../";
   function notice(app, head, text) {
     app.screen(`<h2>${esc(head)}</h2><p class="lead">${esc(text)}</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, { ok: () => app.profile ? map(app) : title(app) });
   }
-  function movedNotice(app, url) {
+  function movedNotice(app, url2) {
     app.screen(
       `<h2>Die Notenbr\xFCcke ist umgezogen</h2><p class="lead">Die neue Adresse ist <b>notenbruecke.de</b>. Diese App auf dem Home-Bildschirm l\xE4uft noch \xFCber die alte Adresse.</p>
     <p>So ziehst du um: Tippe auf \u201ESpielstand mitnehmen\u201C. Die Notenbr\xFCcke \xF6ffnet sich im Browser \u2013 mit deinem Spielstand. Lege sie dort neu auf den Home-Bildschirm und l\xF6sche danach diese alte App.</p>
     <p class="muted">Mit einem Konto ist dein Spielstand ohnehin auf jedem Ger\xE4t da.</p>
-    <div class="row"><a class="btn go" href="${esc(url)}" target="_blank" rel="noopener" data-act="go">Spielstand mitnehmen</a><button class="btn" data-act="ok">Sp\xE4ter</button></div>`,
+    <div class="row"><a class="btn go" href="${esc(url2)}" target="_blank" rel="noopener" data-act="go">Spielstand mitnehmen</a><button class="btn" data-act="ok">Sp\xE4ter</button></div>`,
       { go: () => {
       }, ok: () => app.profile ? map(app) : title(app) }
     );
@@ -9271,11 +9347,12 @@ window.NB_ROOT="../";
     <p><b>Z\xE4hlung:</b> Anonym wird gez\xE4hlt, was wie oft und wie lange gespielt wird, wo es hakt (zum Beispiel oft falsche Noten oder Probleme mit dem Mikrofon) und mit welchem Ger\xE4tetyp und Browser \u2013 ohne Namen, ohne Cookies, ohne Ger\xE4te-Kennung. Auf dem Server landen nur Tagessummen. St\xFCrzt das Spiel ab, wird die technische Fehlermeldung mit Version und Ger\xE4tetyp gemeldet.</p><p><b>Feedback (freiwillig):</b> Sterne, W\xFCnsche und dein Text kommen ohne Name und Konto an, zusammen mit Version, Ger\xE4tetyp, Instrument und grob, wie weit du im Spiel bist.</p>` : "<p><b>Z\xE4hlung:</b> Derzeit wird nichts gez\xE4hlt und nichts an Dritte gesendet.</p>"}
     <p><b>Bereitstellung:</b> Die Seite wird \xFCber GitHub Pages ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse.</p>
     <h3>Verantwortlich</h3><p>${esc(ANBIETER.name)}${ANBIETER.email ? ` \xB7 ${esc(ANBIETER.email)}` : ""}</p>${legalLinks()}
-    <h3>Quellen</h3><p>Schriften: Atkinson Hyperlegible und Press Start 2P (SIL Open Font License). Notenschl\xFCssel aus Noto Music (SIL Open Font License). QR-Code: qrcode-generator (MIT-Lizenz). Musik und Grafik entstanden eigens f\xFCr dieses Spiel. Die Melodien in den Leveln sind \xFCberlieferte Lieder sowie Werke von Beethoven.</p></div>`, { back }, "wide");
+    <h3>Quellen</h3><p>Schriften: Atkinson Hyperlegible und Press Start 2P (SIL Open Font License). Notenschl\xFCssel aus Noto Music (SIL Open Font License). QR-Code: qrcode-generator (MIT-Lizenz). Vorlesestimme: mit dem Sprachmodell Kartoffel-Orpheus von Sebastian Bodza erzeugt \u2013 Built with Llama (Llama 3.2 Community License); Klang-Decoder SNAC (MIT-Lizenz). Musik und Grafik entstanden eigens f\xFCr dieses Spiel. Die Melodien in den Leveln sind \xFCberlieferte Lieder sowie Werke von Beethoven.</p></div>`, { back }, "wide");
   }
   var idsOf, worldIds, seenKey, esc, crown, CROWN_NAME, stars, safeN, day, standalone, isApple, VERSION;
   var init_screens = __esm({
     "src/screens.js"() {
+      init_define_NB_CLIPS();
       init_music();
       init_levels();
       init_music();
@@ -9326,7 +9403,7 @@ window.NB_ROOT="../";
       day = (t) => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.30 \xB7 11.12.2026";
+      VERSION = "2.31 \xB7 12.12.2026";
     }
   });
 
@@ -9336,14 +9413,14 @@ window.NB_ROOT="../";
   }
   function dailyBar(p) {
     coolEgg(p);
-    const open = dailyOpen(p), done = doneToday(p), n = nest(p), cold = coldDays(p), risk = eggAtRisk(p);
-    const sub = !open ? `\xD6ffnet sich nach ${DAILY_MIN_LEVELS} Leveln` : done ? "Heute geschafft! Morgen wieder \u2013 sonst wird dein Ei kalt." : cold && n ? "Dein Ei ist kalt geworden. Ein neues liegt im Nest \u2013 w\xE4rme es heute!" : risk ? `Heute spielen, sonst wird dein Ei kalt! Noch ${days(n.left)}.` : n ? `${TRAIN_COUNT} Noten \u2013 dann wird dein Ei w\xE4rmer. Noch ${days(n.left)}!` : `${TRAIN_COUNT} Noten \u2013 bleib in \xDCbung!`;
-    return `<button class="dailybar ${done ? "done" : ""} ${risk && !done ? "risk" : ""} ${cold && !done ? "cold" : ""}" data-act="daily" ${open ? "" : "disabled"}>${n ? egg(n, 44) : '<span data-pet="sternendrache" data-size="52"></span>'}<span class="dtxt"><b>Tagesaufgabe</b><small>${sub}</small></span>${n && open ? dots(n) : ""}${!open ? "" : done ? '<i class="cta ok">geschafft</i>' : '<i class="cta">Los!</i>'}</button>`;
+    const open = dailyOpen(p), done2 = doneToday(p), n = nest(p), cold = coldDays(p), risk = eggAtRisk(p);
+    const sub = !open ? `\xD6ffnet sich nach ${DAILY_MIN_LEVELS} Leveln` : done2 ? "Heute geschafft! Morgen wieder \u2013 sonst wird dein Ei kalt." : cold && n ? "Dein Ei ist kalt geworden. Ein neues liegt im Nest \u2013 w\xE4rme es heute!" : risk ? `Heute spielen, sonst wird dein Ei kalt! Noch ${days(n.left)}.` : n ? `${TRAIN_COUNT} Noten \u2013 dann wird dein Ei w\xE4rmer. Noch ${days(n.left)}!` : `${TRAIN_COUNT} Noten \u2013 bleib in \xDCbung!`;
+    return `<button class="dailybar ${done2 ? "done" : ""} ${risk && !done2 ? "risk" : ""} ${cold && !done2 ? "cold" : ""}" data-act="daily" ${open ? "" : "disabled"}>${n ? egg(n, 44) : '<span data-pet="sternendrache" data-size="52"></span>'}<span class="dtxt"><b>Tagesaufgabe</b><small>${sub}</small></span>${n && open ? dots(n) : ""}${!open ? "" : done2 ? '<i class="cta ok">geschafft</i>' : '<i class="cta">Los!</i>'}</button>`;
   }
   function dailyCard(app, msg = "") {
     if (app.needFull && app.needFull("Die Tagesaufgabe")) return;
     coolEgg(app.profile);
-    const p = app.profile, n = nest(p), done = doneToday(p), st = dailyState(p), cold = coldDays(p), risk = eggAtRisk(p), mic = app.audio.micState, noMic = !app.keysOn && (mic === "denied" || mic === "unsupported");
+    const p = app.profile, n = nest(p), done2 = doneToday(p), st = dailyState(p), cold = coldDays(p), risk = eggAtRisk(p), mic = app.audio.micState, noMic = !app.keysOn && (mic === "denied" || mic === "unsupported");
     const start2 = (input) => {
       app.runLevel(dailyLevel(p, input));
     };
@@ -9358,11 +9435,11 @@ window.NB_ROOT="../";
       }
       start2("play");
     };
-    const nestHtml = n ? `<div class="nest">${egg(n, 132)}<div><p class="lead">${cold && !done ? `Dein Ei ist kalt geworden \u2013 es war schon ${days(cold)} warm. Im Nest liegt ein neues Ei: Es braucht <b>${days(n.days)}</b> W\xE4rme.` : done ? `Dein Ei ist f\xFCr heute warm: <b>Tag ${n.warm} von ${n.days}</b>.` : n.warm ? `Dein Ei ist schon <b>${days(n.warm)}</b> warm. Es braucht <b>${days(n.days)}</b>.` : `In deinem Nest liegt ${st.egg ? "ein neues Ei" : "ein Ei"}. Es braucht <b>${days(n.days)}</b> W\xE4rme.`}</p>${dots(n)}<p class="${risk || cold ? "note warn" : "muted"}" id="eggRule">Ein Ei muss <b>jeden Tag</b> gew\xE4rmt werden. Wer einen Tag ausl\xE4sst, verliert es.</p><p class="muted">${n.tier < 2 ? "Kleine Eier schl\xFCpfen schnell. Sp\xE4ter kommen gro\xDFe Eier mit riesigen Tieren!" : n.tier < 5 ? "Je gr\xF6\xDFer das Ei, desto gr\xF6\xDFer das Tier \u2013 und desto l\xE4nger braucht es." : "Ein riesiges Ei! Darin w\xE4chst etwas ganz Besonderes."}</p></div></div>` : `<div class="nest"><span data-pet="sternendrache" data-size="132"></span><div><p class="lead">Alle ${EGGS.length} Eier sind geschl\xFCpft. Du hast sie alle!</p><p class="muted">Die Tagesaufgabe h\xE4lt dich weiter in \xDCbung.</p></div></div>`;
+    const nestHtml = n ? `<div class="nest">${egg(n, 132)}<div><p class="lead">${cold && !done2 ? `Dein Ei ist kalt geworden \u2013 es war schon ${days(cold)} warm. Im Nest liegt ein neues Ei: Es braucht <b>${days(n.days)}</b> W\xE4rme.` : done2 ? `Dein Ei ist f\xFCr heute warm: <b>Tag ${n.warm} von ${n.days}</b>.` : n.warm ? `Dein Ei ist schon <b>${days(n.warm)}</b> warm. Es braucht <b>${days(n.days)}</b>.` : `In deinem Nest liegt ${st.egg ? "ein neues Ei" : "ein Ei"}. Es braucht <b>${days(n.days)}</b> W\xE4rme.`}</p>${dots(n)}<p class="${risk || cold ? "note warn" : "muted"}" id="eggRule">Ein Ei muss <b>jeden Tag</b> gew\xE4rmt werden. Wer einen Tag ausl\xE4sst, verliert es.</p><p class="muted">${n.tier < 2 ? "Kleine Eier schl\xFCpfen schnell. Sp\xE4ter kommen gro\xDFe Eier mit riesigen Tieren!" : n.tier < 5 ? "Je gr\xF6\xDFer das Ei, desto gr\xF6\xDFer das Tier \u2013 und desto l\xE4nger braucht es." : "Ein riesiges Ei! Darin w\xE4chst etwas ganz Besonderes."}</p></div></div>` : `<div class="nest"><span data-pet="sternendrache" data-size="132"></span><div><p class="lead">Alle ${EGGS.length} Eier sind geschl\xFCpft. Du hast sie alle!</p><p class="muted">Die Tagesaufgabe h\xE4lt dich weiter in \xDCbung.</p></div></div>`;
     app.screen(
       `<div class="maphead"><div><small class="kicker">Jeden Tag einmal \xB7 etwa 2 Minuten</small><h2>Tagesaufgabe</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>${nestHtml}
-    <p>${done ? "Du hast die Tagesaufgabe heute schon geschafft. Du kannst nochmal \xFCben \u2013 f\xFCrs Ei z\xE4hlt es erst morgen wieder." : `<b>${TRAIN_COUNT} Noten</b> aus allem, was du schon kennst. Was noch wackelt, kommt \xF6fter dran.`}</p>${msg ? `<p class="note warn" role="status">${esc(msg)}</p>` : ""}
-    <div class="row stick"><button class="btn ${done ? "" : "go"} big" data-act="${noMic ? "keys" : "play"}">${noMic ? `Ohne Mikrofon: ${INSTR.pad}` : `Spielen ${INSTR.at}`}</button><button class="btn ${done ? "" : "go"} big" data-act="name">Namen antippen</button></div>`,
+    <p>${done2 ? "Du hast die Tagesaufgabe heute schon geschafft. Du kannst nochmal \xFCben \u2013 f\xFCrs Ei z\xE4hlt es erst morgen wieder." : `<b>${TRAIN_COUNT} Noten</b> aus allem, was du schon kennst. Was noch wackelt, kommt \xF6fter dran.`}</p>${msg ? `<p class="note warn" role="status">${esc(msg)}</p>` : ""}
+    <div class="row stick"><button class="btn ${done2 ? "" : "go"} big" data-act="${noMic ? "keys" : "play"}">${noMic ? `Ohne Mikrofon: ${INSTR.pad}` : `Spielen ${INSTR.at}`}</button><button class="btn ${done2 ? "" : "go"} big" data-act="name">Namen antippen</button></div>`,
       { back: () => map(app), play: () => play(false), keys: () => play(true), name: () => {
         app.audio.ensure();
         start2("name");
@@ -9382,14 +9459,14 @@ window.NB_ROOT="../";
     app.audio.fanfare(r.counted ? 2 : 1);
   }
   function hatch(app, before, r, raw) {
-    const p = app.profile, id = r.hatched, next = r.nest, token = "h" + Date.now();
+    const p = app.profile, id = r.hatched, next2 = r.nest, token = "h" + Date.now();
     app.screen(`<div class="petcard" id="${token}"><small class="kicker">Tagesaufgabe geschafft</small><h2>Dein Ei bewegt sich \u2026</h2>${egg({ ...before, warm: before.days }, 170, "wiggle")}<p class="lead">Es knackt und wackelt!</p></div>`, {});
     app.audio.sfx("star");
     setTimeout(() => {
       if (!document.getElementById(token)) return;
       app.screen(
         `<div class="petcard"><small class="kicker">Aus dem Ei geschl\xFCpft</small><h2 id="hName">${esc(petName(id))}</h2><span class="hatchpet" data-pet="${id}" data-size="${before.tier >= 5 ? 240 : before.tier >= 3 ? 200 : 150}"></span><p class="lead">${esc(petName(id))} ist geschl\xFCpft und geh\xF6rt jetzt dir!</p>
-      <p id="hNext">${next ? `Im Nest liegt schon das n\xE4chste Ei. Es ist gr\xF6\xDFer und braucht <b>${days(next.days)}</b>.` : `Das war das letzte Ei \u2013 du hast alle ${EGGS.length} Tiere ausgebr\xFCtet!`}</p><p class="muted">${line(raw)}</p><p class="muted tip">Auf der Karte unter <b>Sammlung</b> w\xE4hlst du deinen <b>Begleiter</b> und einen <b>Hut</b> f\xFCr deine Figur.</p>
+      <p id="hNext">${next2 ? `Im Nest liegt schon das n\xE4chste Ei. Es ist gr\xF6\xDFer und braucht <b>${days(next2.days)}</b>.` : `Das war das letzte Ei \u2013 du hast alle ${EGGS.length} Tiere ausgebr\xFCtet!`}</p><p class="muted">${line(raw)}</p><p class="muted tip">Auf der Karte unter <b>Sammlung</b> w\xE4hlst du deinen <b>Begleiter</b> und einen <b>Hut</b> f\xFCr deine Figur.</p>
       <div class="row"><button class="btn" data-act="take">Als Begleiter mitnehmen</button><button class="btn go big" data-act="ok">Weiter</button></div></div>`,
         { ok: () => map(app), take: () => {
           p.buddy = id;
@@ -9405,6 +9482,7 @@ window.NB_ROOT="../";
   var days, dots, egg, line;
   var init_dailyui = __esm({
     "src/dailyui.js"() {
+      init_define_NB_CLIPS();
       init_screens();
       init_instrument();
       init_daily();
@@ -9422,6 +9500,7 @@ window.NB_ROOT="../";
   });
 
   // src/main.js
+  init_define_NB_CLIPS();
   init_pets();
   init_levels();
   init_dailyui();
@@ -9431,6 +9510,7 @@ window.NB_ROOT="../";
   init_songui();
 
   // src/song.js
+  init_define_NB_CLIPS();
   init_music();
   init_srs();
   init_gfx();
@@ -9734,6 +9814,7 @@ window.NB_ROOT="../";
   init_config();
 
   // src/license.js
+  init_define_NB_CLIPS();
   init_config();
   var EPOCH = Date.UTC(2026, 0, 1);
   var ALG = { name: "ECDSA", namedCurve: "P-256" };
@@ -9776,6 +9857,7 @@ window.NB_ROOT="../";
     targetPath: () => targetPath,
     unpack: () => unpack
   });
+  init_define_NB_CLIPS();
   init_merge();
   var NEW_ORIGIN = "https://notenbruecke.de";
   var OLD_HOST = "creation-app.github.io";
@@ -9835,7 +9917,7 @@ window.NB_ROOT="../";
       img.src = NEW_ORIGIN + "/icons/icon-192.png?umzug=" + Date.now();
     });
   }
-  async function moveIfReady(readRaw, canGo = () => true, go = (url) => location.replace(url)) {
+  async function moveIfReady(readRaw, canGo = () => true, go = (url2) => location.replace(url2)) {
     if (!isOld() || !await reachable()) return false;
     for (let i = 0; i < 40 && !canGo(); i++) await new Promise((r) => setTimeout(r, 1500));
     let tail = "";
@@ -9874,6 +9956,7 @@ window.NB_ROOT="../";
   init_audio();
 
   // src/panel.js
+  init_define_NB_CLIPS();
   init_music();
   init_instrument();
   var WHITE = [0, 2, 4, 5, 7, 9, 11];
@@ -9900,9 +9983,9 @@ window.NB_ROOT="../";
     }
     /** Die Aufgabe in einem Satz – immer sichtbar oben im Bedienfeld, damit klar ist: am Klavier spielen oder unten antippen. */
     task(text) {
-      const el = this.root.querySelector("#panelTask");
-      el.innerHTML = text ? `<span>Deine Aufgabe</span>${text}` : "";
-      el.hidden = !text;
+      const el2 = this.root.querySelector("#panelTask");
+      el2.innerHTML = text ? `<span>Deine Aufgabe</span>${text}` : "";
+      el2.hidden = !text;
     }
     say(l1, l2 = "", tone = "") {
       this.l1.textContent = l1;
@@ -10099,6 +10182,7 @@ window.NB_ROOT="../";
   init_jump();
 
   // src/regen.js
+  init_define_NB_CLIPS();
   init_music();
   init_srs();
   init_gfx();
@@ -10210,8 +10294,8 @@ window.NB_ROOT="../";
       if (this.done) return;
       if (this.started) {
         this.left -= dt;
-        const el = document.getElementById("rTime");
-        if (el) el.textContent = Math.max(0, Math.ceil(this.left));
+        const el2 = document.getElementById("rTime");
+        if (el2) el2.textContent = Math.max(0, Math.ceil(this.left));
       }
       if (this.left <= 0) {
         this.done = true;
@@ -10271,6 +10355,7 @@ window.NB_ROOT="../";
   };
 
   // src/bau.js
+  init_define_NB_CLIPS();
   init_music();
   init_srs();
   init_gfx();
@@ -10462,6 +10547,7 @@ window.NB_ROOT="../";
   };
 
   // src/train.js
+  init_define_NB_CLIPS();
   init_music();
   init_srs();
   init_training();
@@ -10639,11 +10725,11 @@ window.NB_ROOT="../";
         return;
       }
       this.elapsed += dt;
-      const el = document.getElementById("tTime");
+      const el2 = document.getElementById("tTime");
       if (this.cfg.len === "time") {
-        if (el) el.textContent = Math.max(0, Math.ceil(TRAIN_SECS - this.elapsed));
+        if (el2) el2.textContent = Math.max(0, Math.ceil(TRAIN_SECS - this.elapsed));
         if (this.elapsed >= TRAIN_SECS) this.finish();
-      } else if (el) el.textContent = Math.floor(this.elapsed);
+      } else if (el2) el2.textContent = Math.floor(this.elapsed);
     }
     draw(ctx2, tx) {
       place();
@@ -10909,11 +10995,11 @@ window.NB_ROOT="../";
         } catch (e) {
           return null;
         }
-      }, () => !(this.scene && this.scene.isLevel), (url) => {
+      }, () => !(this.scene && this.scene.isLevel), (url2) => {
         if (!standalone()) {
           track("umzug/weitergeleitet");
           flushStats();
-          location.replace(url);
+          location.replace(url2);
           return;
         }
         const d = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
@@ -10921,7 +11007,7 @@ window.NB_ROOT="../";
         this.state.umzugHint = d;
         this.save();
         track("umzug/app-hinweis");
-        movedNotice(this, url);
+        movedNotice(this, url2);
       });
       const h = decodeURIComponent(location.hash || "");
       const clear = () => {
@@ -10943,12 +11029,12 @@ window.NB_ROOT="../";
         once(this.profile, "9-abo-bezahlt");
         notice(this, "Danke!", "Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.");
         (async () => {
-          const done = () => this.licensed && (!CONFIG.payments || subState(this.profile));
-          for (let i = 0; i < 8 && !done(); i++) {
+          const done2 = () => this.licensed && (!CONFIG.payments || subState(this.profile));
+          for (let i = 0; i < 8 && !done2(); i++) {
             await new Promise((r) => setTimeout(r, 2500));
             await refreshAccess(this, this.profile);
           }
-          if (done()) this.toast("Abo aktiv \u2013 alle Welten sind offen. Viel Spa\xDF!");
+          if (done2()) this.toast("Abo aktiv \u2013 alle Welten sind offen. Viel Spa\xDF!");
           else if (this.licensed) this.toast("Vollversion freigeschaltet. Viel Spa\xDF!");
         })();
       } else if (h.startsWith("#p=")) {
@@ -11115,7 +11201,6 @@ window.NB_ROOT="../";
       this.audio.setRef(this.state.micRef || (this.state.micGain ? GAIN_TARGET / this.state.micGain : 0));
       this.audio.setGain(this.state.micGain || 1);
       this.audio.song = this.state.song || "tanz";
-      setVoiceName(this.state.voice);
       if (p) {
         this.audio.setA4(p.a4);
         this.audio.musicOff = p.music === false;
@@ -11204,9 +11289,9 @@ window.NB_ROOT="../";
       }
       fill(sc);
       {
-        const parts = [...sc.querySelectorAll("[data-read]")];
-        if (parts.length && canSpeak()) {
-          const sheet = sc.firstElementChild, text = () => parts.map((x) => x.innerText).join(" ");
+        const parts = canSpeak() ? [...sc.querySelectorAll("[data-read]")].filter((x) => hasClip(x.innerText)) : [];
+        if (parts.length) {
+          const sheet = sc.firstElementChild, text = () => parts.map((x) => x.innerText);
           const btn = (c) => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">\u{1F50A}</span> Vorlesen</button>`, row = sheet.querySelector(".story") && sheet.querySelector(".row");
           if (row) row.insertAdjacentHTML("afterbegin", btn("inrow"));
           else sheet.insertAdjacentHTML("afterbegin", btn(""));
@@ -11356,12 +11441,12 @@ window.NB_ROOT="../";
         track("quote/" + id, Math.round(100 * Math.max(0, Math.min(1, res.ratio))));
         track("quote-anzahl/" + id);
       }
-      const done = Object.values(p.levels || {}).filter((r) => r && r.stars > 0).length;
+      const done2 = Object.values(p.levels || {}).filter((r) => r && r.stars > 0).length;
       once(p, "4-erstes-level-geschafft");
-      if (done >= 3) once(p, "5-drei-level-geschafft");
-      if (done >= 5) once(p, "6-fuenf-level-geschafft");
-      if (done >= 10) once(p, "a-zehn-level-geschafft");
-      if (done >= 20) once(p, "b-zwanzig-level-geschafft");
+      if (done2 >= 3) once(p, "5-drei-level-geschafft");
+      if (done2 >= 5) once(p, "6-fuenf-level-geschafft");
+      if (done2 >= 10) once(p, "a-zehn-level-geschafft");
+      if (done2 >= 20) once(p, "b-zwanzig-level-geschafft");
     }
     /** Ende eines Lieds: beim Anhören zurück zur Lied-Karte, sonst Sterne eintragen und Ergebnis zeigen. */
     finishSong(level, res) {

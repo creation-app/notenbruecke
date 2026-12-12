@@ -14,7 +14,7 @@ import { load, persist, addPractice, dayKey, importPayload } from './save.js';
 import { CONFIG } from './config.js';
 import { verifyKey, isActive } from './license.js';
 import { track, flushStats, once, activeToday, deviceInfo, setContext, reportProblem } from './stats.js';
-import { speak, stopSpeak, canSpeak, speaking, setVoiceName } from './speak.js';
+import { speak, stopSpeak, canSpeak, speaking, hasClip } from './speak.js';
 import * as UZ from './umzug.js';
 import * as ACC from './account.js';
 import { setInstr, INSTR, isGuitar } from './instrument.js';
@@ -126,7 +126,7 @@ class App {
     st.style.setProperty('--wy', top + 'px'); st.style.setProperty('--H', H); st.style.setProperty('--ksy', Math.max(1, Math.min(2.8, (ph - 290) / 150)).toFixed(2)); st.classList.toggle('port', port); st.classList.toggle('pbig', port && ph >= 700); st.classList.toggle('hud2', port && top > 100);
     for (const c of [this.world, this.$('text')]) { c.width = W; c.height = H; c.style.width = W + 'px'; c.style.height = H + 'px'; }
     this.ctx.setTransform(4, 0, 0, 4, 0, 0); this.ctx.imageSmoothingEnabled = false; G.setViewW(W / 4); this.$('panel').style.top = (600 + top) + 'px'; this.$('panel').style.height = ph + 'px'; if (this.panel) this.panel.fitAnswers(); st.classList.toggle('tall', !port && ph >= 300); }
-  applyProfile() { const p = this.profile; setInstr(p ? p.instr : 'klavier'); this.audio.shift = INSTR.shift; this.refreshLook(); this.audio.muted = !!this.state.muted; this.audio.setRef(this.state.micRef || (this.state.micGain ? GAIN_TARGET / this.state.micGain : 0)); /* ältere Einstellungen ohne Bezugspegel: aus der Verstärkung zurückrechnen */ this.audio.setGain(this.state.micGain || 1); this.audio.song = this.state.song || 'tanz'; setVoiceName(this.state.voice); if (p) { this.audio.setA4(p.a4); this.audio.musicOff = p.music === false; } if (this.audio.muted || this.audio.musicOff) this.audio.stopMusic(); if (this.paintSound) this.paintSound(); }
+  applyProfile() { const p = this.profile; setInstr(p ? p.instr : 'klavier'); this.audio.shift = INSTR.shift; this.refreshLook(); this.audio.muted = !!this.state.muted; this.audio.setRef(this.state.micRef || (this.state.micGain ? GAIN_TARGET / this.state.micGain : 0)); /* ältere Einstellungen ohne Bezugspegel: aus der Verstärkung zurückrechnen */ this.audio.setGain(this.state.micGain || 1); this.audio.song = this.state.song || 'tanz'; if (p) { this.audio.setA4(p.a4); this.audio.musicOff = p.music === false; } if (this.audio.muted || this.audio.musicOff) this.audio.stopMusic(); if (this.paintSound) this.paintSound(); }
   /** Ton für das ganze Gerät an oder aus (Musik, Spielklänge, Erfolgsmelodie). */
   setMuted(m) { this.state.muted = !!m; this.audio.muted = !!m; this.save(); if (m) { this.audio.stopMusic(); if (this.audio.bus) this.audio.bus.gain.value = 0; } else { this.audio.ensure(); if (this.musicReady && this.scene instanceof Backdrop && !this.calib) this.audio.startMusic(); } this.paintSound(); }
   save() { const ok = persist(this.store, this.state); if (!this._quiet) ACC.touch(this); return ok; }
@@ -149,7 +149,7 @@ class App {
     { const sheet = sc.firstElementChild, foot = sheet.querySelector(':scope > .mapnav, :scope > .stick'); if (foot) { const body = document.createElement('div'); body.className = 'sbody'; while (sheet.firstChild && sheet.firstChild !== foot) body.appendChild(sheet.firstChild); sheet.insertBefore(body, foot); sheet.classList.add('split'); } }
     S.fill(sc);
     // Vorlesen: Bildschirme mit [data-read] bekommen einen Knopf; mit „automatisch vorlesen“ geht es gleich los.
-    { const parts = [...sc.querySelectorAll('[data-read]')]; if (parts.length && canSpeak()) { const sheet = sc.firstElementChild, text = () => parts.map(x => x.innerText).join(' ');
+    { const parts = canSpeak() ? [...sc.querySelectorAll('[data-read]')].filter(x => hasClip(x.innerText)) : []; if (parts.length) { const sheet = sc.firstElementChild, text = () => parts.map(x => x.innerText);
         const btn = c => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">🔊</span> Vorlesen</button>`, row = sheet.querySelector('.story') && sheet.querySelector('.row');
         if (row) row.insertAdjacentHTML('afterbegin', btn('inrow')); else sheet.insertAdjacentHTML('afterbegin', btn('')); const rb = sheet.querySelector('.readbtn');
         const go = () => { if (speaking()) { stopSpeak(); rb.classList.remove('on'); return; } rb.classList.add('on'); speak(text(), () => rb.classList.remove('on')); track('vorlesen/' + (this.profile && this.profile.read ? 'automatisch' : 'knopf')); };
