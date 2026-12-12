@@ -124,7 +124,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .songmodes.two{grid-template-columns:repeat(2,minmax(0,1fr))}.songmodes.four{grid-template-columns:repeat(4,minmax(0,1fr))}.row.foot{margin-top:6px;justify-content:flex-end}.voices .btn.opt{align-items:flex-start;text-align:left}
 #pcHelp{margin:2px 0 6px}.pcrow.set input{font:inherit;font-size:20px;padding:6px 8px;border:4px solid var(--k);background:#fff;min-height:48px;width:230px;user-select:text;-webkit-user-select:text}.pcstrip{overflow-x:auto;overflow-y:hidden;background:#fff;border:4px solid var(--k);margin:6px 0 10px;min-height:120px;-webkit-overflow-scrolling:touch;touch-action:pan-x}.pcstrip canvas{display:block;cursor:pointer}
 .pcrow{display:flex;align-items:center;gap:12px;margin:6px 0}.pclab{flex:none;width:112px;font-weight:700;font-size:20px}.pcbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pcbtns .btn.sm{min-width:58px;min-height:52px;font-size:21px;padding:6px 14px}.pcbtns .btn.let{font-size:26px;min-width:56px;background:#DDEBF7}.pcbtns .btn.del{margin-left:18px}.pcbtns .btn.sel{background:var(--ye);box-shadow:4px 4px 0 var(--k),inset 0 0 0 3px var(--k)}
-.pcrow.set label{font-weight:700;font-size:19px;display:flex;align-items:center;gap:6px}.pcrow.set select{font:inherit;font-size:20px;padding:6px 8px;border:4px solid var(--k);background:#fff;min-height:48px}
+.pcrow.set label{font-weight:700;font-size:19px;display:flex;align-items:center;gap:6px}.pckey{font-weight:700;font-size:19px;display:flex;align-items:center;gap:6px;margin-left:8px}.pckey select{font:inherit;font-size:20px;padding:6px 8px;border:4px solid var(--k);background:#fff;min-height:44px}.pcrow.set select{font:inherit;font-size:20px;padding:6px 8px;border:4px solid var(--k);background:#fff;min-height:48px}
 #stage.port .songmodes.four,#stage.port .songmodes.two{grid-template-columns:1fr}#stage.phone:not(.port) .songmodes.four{grid-template-columns:repeat(2,minmax(0,1fr))}#stage.port .pcrow{flex-direction:column;align-items:flex-start;gap:4px}#stage.port .pclab{width:auto}#stage.port .pcrow.set input{width:100%}#stage.port .pcrow.set label{flex-wrap:wrap}
 #stage.phone:not(.port) .sbody:has(.pced){display:flex;flex-direction:column;overflow:hidden}#stage.phone:not(.port) .pced{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}#stage.phone:not(.port) .pcctl{overflow-y:auto;padding:0 6px 6px 0}#stage.phone:not(.port) .pcrow{flex-direction:column;align-items:flex-start;gap:2px;margin:4px 0}#stage.phone:not(.port) .pclab{width:auto;font-size:17px}#stage.phone:not(.port) .pcbtns{gap:6px}#stage.phone:not(.port) .pcbtns .btn.sm{min-width:44px;padding:4px 10px}#stage.phone:not(.port) .pcbtns .btn.del{margin-left:0}#stage.phone:not(.port) #pcHelp{font-size:15px;margin:0 0 4px}#stage.phone:not(.port) .pcrow.set input{width:150px}
 .fbbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#FFF4D6;border:4px solid var(--k);padding:6px 10px 6px 16px;margin:0 0 10px;font-size:21px}.fbbar b{flex:1;min-width:200px}
@@ -276,9 +276,15 @@ window.NB_ROOT="../";
     CLEFS: () => CLEFS,
     LETTERS: () => LETTERS,
     N: () => N,
+    VIS_HI: () => VIS_HI,
+    VIS_LO: () => VIS_LO,
     classify: () => classify,
     describePos: () => describePos,
+    fitPos: () => fitPos,
     freqOfMidi: () => freqOfMidi,
+    keyAlts: () => keyAlts,
+    keyName: () => keyName,
+    keySigPositions: () => keySigPositions,
     ledgerPositions: () => ledgerPositions,
     letterIdx: () => letterIdx,
     letterName: () => letterName,
@@ -291,6 +297,7 @@ window.NB_ROOT="../";
     noteOfMidi: () => noteOfMidi,
     octaveOf: () => octaveOf,
     setNamer: () => setNamer,
+    shownAcc: () => shownAcc,
     shownParts: () => shownParts,
     staffLines: () => staffLines,
     staffPos: () => staffPos,
@@ -417,7 +424,43 @@ window.NB_ROOT="../";
     if (((heardMidi - targetMidi) % 12 + 12) % 12 === 0) return heardMidi > targetMidi ? "octave-high" : "octave-low";
     return "wrong";
   }
-  var LETTERS, SEMI, SUP, namer, SHARP, FLAT, CLEFS;
+  function keyAlts(fifths) {
+    const a = [0, 0, 0, 0, 0, 0, 0], f = Math.max(-7, Math.min(7, Math.round(+fifths || 0)));
+    for (let i = 0; i < Math.abs(f); i++) a[(f > 0 ? KS_SHARPS : KS_FLATS)[i]] = f > 0 ? 1 : -1;
+    return a;
+  }
+  function keySigPositions(fifths, clef) {
+    const f = Math.max(-7, Math.min(7, Math.round(+fifths || 0))), treble = f > 0 ? [8, 5, 9, 6, 3, 7, 4] : [4, 7, 3, 6, 2, 5, 1], d = clef === "bass" ? -2 : 0;
+    return treble.slice(0, Math.abs(f)).map((p) => p + d);
+  }
+  function shownAcc(n, fifths, mem) {
+    const want = mem && n.step in mem ? mem[n.step] : keyAlts(fifths)[letterIdx(n)];
+    if (mem) mem[n.step] = n.alt;
+    return n.alt === want ? null : n.alt;
+  }
+  function keyName(fifths) {
+    const f = Math.max(-7, Math.min(7, Math.round(+fifths || 0)));
+    return f ? `${Math.abs(f)} ${f > 0 ? "\u266F" : "\u266D"}` : "ohne \u266F/\u266D";
+  }
+  function fitPos(n, clef, allowOther = false) {
+    const p = staffPos(n, clef);
+    if (p >= VIS_LO && p <= VIS_HI) return { clef, pos: p, oct: 0 };
+    if (allowOther && clef !== "grand") {
+      const o = clef === "bass" ? "treble" : "bass", q5 = staffPos(n, o);
+      if (q5 >= VIS_LO && q5 <= VIS_HI) return { clef: o, pos: q5, oct: 0 };
+    }
+    let oct = 0, q3 = p;
+    while (q3 > VIS_HI && oct < 3) {
+      q3 -= 7;
+      oct++;
+    }
+    while (q3 < VIS_LO && oct > -3) {
+      q3 += 7;
+      oct--;
+    }
+    return { clef, pos: q3, oct };
+  }
+  var LETTERS, SEMI, SUP, namer, SHARP, FLAT, CLEFS, KS_SHARPS, KS_FLATS, VIS_LO, VIS_HI;
   var init_music = __esm({
     "src/music.js"() {
       LETTERS = ["c", "d", "e", "f", "g", "a", "h"];
@@ -427,6 +470,10 @@ window.NB_ROOT="../";
       SHARP = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [6, -1], [6, 0]];
       FLAT = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [4, -1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
       CLEFS = { treble: { bottom: 2 }, bass: { bottom: -10 }, grand: { bottom: -4 } };
+      KS_SHARPS = [3, 0, 4, 1, 5, 2, 6];
+      KS_FLATS = [6, 2, 5, 1, 4, 0, 3];
+      VIS_LO = -6;
+      VIS_HI = 14;
     }
   });
 
@@ -821,6 +868,7 @@ window.NB_ROOT="../";
     drawBackground: () => drawBackground,
     drawClef: () => drawClef,
     drawGlow: () => drawGlow,
+    drawKeySig: () => drawKeySig,
     drawLedgers: () => drawLedgers,
     drawNote: () => drawNote,
     drawPlatform: () => drawPlatform,
@@ -828,6 +876,7 @@ window.NB_ROOT="../";
     drawStaff: () => drawStaff,
     fromMap: () => fromMap,
     hatOf: () => hatOf,
+    keySigWidth: () => keySigWidth,
     makeBackground: () => makeBackground,
     makeBuddy: () => makeBuddy,
     makeCreature: () => makeCreature,
@@ -1063,9 +1112,10 @@ window.NB_ROOT="../";
       ctx2.fillStyle = line2;
       ctx2.fillRect(x + 8, y - (Math.abs(y - STAFF_BOTTOM) % 10 === 0 ? 3 : 1), 2, 2);
     }
-    if (o.alt) {
-      if (o.halo) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) drawAccidental(ctx2, x - 13 + dx, y + dy, o.alt, o.halo);
-      drawAccidental(ctx2, x - 13, y, o.alt, line2);
+    const acc = "acc" in o ? o.acc : o.alt || null;
+    if (acc != null) {
+      if (o.halo) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) drawAccidental(ctx2, x - 13 + dx, y + dy, acc, o.halo);
+      drawAccidental(ctx2, x - 13, y, acc, line2);
     }
   }
   function drawRest(ctx2, x, beats, col) {
@@ -1084,7 +1134,17 @@ window.NB_ROOT="../";
     }
   }
   function drawAccidental(ctx2, x, y, alt, col) {
+    if (alt === 0) return fromMap(NATURAL, { X: col }, ctx2, x - 2, y - 6);
     fromMap(alt > 0 ? SHARP2 : FLAT2, { X: col }, ctx2, x - 3, alt > 0 ? y - 4 : y - 6);
+  }
+  function keySigWidth(fifths) {
+    const n = Math.min(7, Math.abs(Math.round(+fifths || 0)));
+    return n ? n * 7 + 6 : 0;
+  }
+  function drawKeySig(ctx2, fifths, clef, x, col) {
+    const f = Math.round(+fifths || 0);
+    if (!f || clef === "grand") return;
+    keySigPositions(f, clef).forEach((p, i) => drawAccidental(ctx2, x + i * 7, yOfPos(p), f > 0 ? 1 : -1, col));
   }
   function drawLedgers(ctx2, x, w, positions, col) {
     ctx2.fillStyle = col;
@@ -1346,7 +1406,7 @@ window.NB_ROOT="../";
     });
     return [c];
   }
-  var C, VIEW_W, VIEW_H, STAFF_BOTTOM, STEP_PX, q, HEAD, BODY, BODY_FLY, LEGS, EYES, HEROES, HERO_W, HERO_H, HATS, HAT_PAL, BUDDY_STAGE, CREATURE_COL, HEAD_MAP, hm, REST4, REST8, SHARP2, FLAT2, glowSprite, THEMES, TW, per, q4, Particles, PEG_PAL, PEG_BODY, PEG_WINGS, WILD_PAL, WILD_ART, EGG_PAL, EGG_ART, EGG_W, EGG_COL;
+  var C, VIEW_W, VIEW_H, STAFF_BOTTOM, STEP_PX, q, HEAD, BODY, BODY_FLY, LEGS, EYES, HEROES, HERO_W, HERO_H, HATS, HAT_PAL, BUDDY_STAGE, CREATURE_COL, HEAD_MAP, hm, REST4, REST8, SHARP2, FLAT2, NATURAL, glowSprite, THEMES, TW, per, q4, Particles, PEG_PAL, PEG_BODY, PEG_WINGS, WILD_PAL, WILD_ART, EGG_PAL, EGG_ART, EGG_W, EGG_COL;
   var init_gfx = __esm({
     "src/gfx.js"() {
       init_glyphs();
@@ -1413,6 +1473,7 @@ window.NB_ROOT="../";
       REST8 = [".XX....", "XXXX..X", ".XXXXXX", ".....X.", "....XX.", "....X..", "...XX..", "...X...", "..XX...", "..X...."];
       SHARP2 = ["..X..X.", "..X..XX", "..XXXX.", "XXX..X.", "..X..X.", "..X..XX", "..XXXX.", "XXX..X.", "..X..X."];
       FLAT2 = ["X....", "X....", "X....", "X....", "X.XX.", "XX..X", "X...X", "X..X.", "XXX.."];
+      NATURAL = ["X...", "X...", "X...", "X..X", "XXXX", "X..X", "X..X", "XXXX", "X..X", "...X", "...X", "...X"];
       glowSprite = null;
       THEMES = {
         himmel: {
@@ -2903,6 +2964,48 @@ window.NB_ROOT="../";
   });
 
   // src/piece.js
+  var piece_exports = {};
+  __export(piece_exports, {
+    DEFAULT_BPM: () => DEFAULT_BPM,
+    DURS: () => DURS,
+    MAX_MIDI: () => MAX_MIDI,
+    MAX_NOTES: () => MAX_NOTES,
+    MAX_PIECES: () => MAX_PIECES,
+    MAX_SET: () => MAX_SET,
+    MIN_MIDI: () => MIN_MIDI,
+    altKey: () => altKey,
+    barEnds: () => barEnds,
+    barLen: () => barLen,
+    cleanPiece: () => cleanPiece,
+    cleanSet: () => cleanSet,
+    decodePiece: () => decodePiece,
+    deletePiece: () => deletePiece,
+    durParts: () => durParts,
+    encodePiece: () => encodePiece,
+    letterOf: () => letterOf,
+    lineOf: () => lineOf,
+    mergePieces: () => mergePieces,
+    nearKey: () => nearKey,
+    noteCount: () => noteCount,
+    notesToText: () => notesToText,
+    packPiece: () => packPiece,
+    parseMidi: () => parseMidi,
+    parseMusicXML: () => parseMusicXML,
+    parseXml: () => parseXml,
+    pieceById: () => pieceById,
+    pieceKeys: () => pieceKeys,
+    pieces: () => pieces,
+    pulseOf: () => pulseOf,
+    readScoreFile: () => readScoreFile,
+    savePiece: () => savePiece,
+    setOf: () => setOf,
+    setToText: () => setToText,
+    stepKey: () => stepKey,
+    textToNotes: () => textToNotes,
+    toSong: () => toSong,
+    unpackPiece: () => unpackPiece,
+    unzipMxl: () => unzipMxl
+  });
   function barLen(p) {
     return (p.num || 4) * 4 / (p.den || 4);
   }
@@ -2946,23 +3049,64 @@ window.NB_ROOT="../";
       if (!n.key && l && !l.key) l.beats = q2(l.beats + n.beats);
       else merged.push(n);
     }
+    const set = cleanSet(p.set != null ? p.set : p.s);
     const num2 = [2, 3, 4, 5, 6, 7, 9, 12].includes(+p.num) ? +p.num : 4, den = [2, 4, 8].includes(+p.den) ? +p.den : 4, bl = num2 * 4 / den;
     let pickup = q2(+p.pickup || 0);
     if (!(pickup > 0 && pickup < bl)) pickup = 0;
-    return { id: String(p.id || Math.random().toString(36).slice(2, 10)).slice(0, 16), title: String(p.title || "Mein St\xFCck").trim().slice(0, 40) || "Mein St\xFCck", clef: p.clef === "bass" ? "bass" : "treble", num: num2, den, bpm: clampBpm(p.bpm), pickup, notes: merged.slice(0, MAX_NOTES), at: +p.at || 0 };
+    return { id: String(p.id || Math.random().toString(36).slice(2, 10)).slice(0, 16), title: String(p.title || "Mein St\xFCck").trim().slice(0, 40) || "Mein St\xFCck", clef: p.clef === "bass" ? "bass" : "treble", fifths: Math.max(-7, Math.min(7, Math.round(+p.fifths || 0))), num: num2, den, bpm: clampBpm(p.bpm), pickup, notes: set ? [] : merged.slice(0, MAX_NOTES), ...set ? { set } : {}, at: +p.at || 0 };
+  }
+  function cleanSet(v) {
+    if (v == null || v === "") return null;
+    const list = typeof v === "string" ? v.split(/\s+/).filter(Boolean).map((t) => {
+      const [k, c] = t.split("@");
+      return { key: k, clef: c === "b" ? "bass" : "treble" };
+    }) : Array.isArray(v) ? v : [];
+    const out = [], seen = /* @__PURE__ */ new Set();
+    for (const e of list) {
+      if (!e || !e.key) continue;
+      let n;
+      try {
+        n = N(e.key);
+      } catch (x) {
+        continue;
+      }
+      const m = midiOf(n);
+      if (m < MIN_MIDI || m > MAX_MIDI) continue;
+      const clef = e.clef === "bass" ? "bass" : "treble", id = n.key + "@" + clef;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ key: n.key, clef });
+      if (out.length >= MAX_SET) break;
+    }
+    out.sort((a, b) => (a.clef === b.clef ? 0 : a.clef === "treble" ? -1 : 1) || midiOf(N(a.key)) - midiOf(N(b.key)) || a.key.localeCompare(b.key));
+    return out.length ? out : null;
+  }
+  function setToText(set) {
+    return (set || []).map((e) => e.key + (e.clef === "bass" ? "@b" : "")).join(" ");
+  }
+  function setOf(score, clefFor) {
+    const list = [];
+    for (const v of score.voices) for (const e of v.events) {
+      if (e.midi < MIN_MIDI || e.midi > MAX_MIDI) continue;
+      const n = e.step != null ? note(e.step, e.alt) : noteOfMidi(e.midi, v.flat);
+      list.push({ key: n.key, clef: clefFor ? clefFor(e, v) : e.clef || v.clef });
+    }
+    const all = score.voices.flatMap((v) => v.events), fifths = score.voices.length ? score.voices[0].fifths || 0 : 0, bass = list.filter((e) => e.clef === "bass").length;
+    const v0 = score.voices[0] || {};
+    return cleanPiece({ clef: bass > list.length / 2 ? "bass" : "treble", fifths, num: v0.num, den: v0.den, bpm: v0.bpm, set: list, notes: [], count: all.length });
   }
   function packPiece(p) {
     const c = cleanPiece(p);
-    return { id: c.id, title: c.title, clef: c.clef, num: c.num, den: c.den, bpm: c.bpm, pickup: c.pickup, n: notesToText(c.notes), at: c.at };
+    return { id: c.id, title: c.title, clef: c.clef, ...c.fifths ? { fifths: c.fifths } : {}, num: c.num, den: c.den, bpm: c.bpm, pickup: c.pickup, n: notesToText(c.notes), ...c.set ? { s: setToText(c.set) } : {}, at: c.at };
   }
   function unpackPiece(s) {
-    return cleanPiece({ ...s, notes: void 0 });
+    return cleanPiece({ ...s, notes: void 0, set: void 0 });
   }
   function pieceKeys(p) {
-    return [...new Set(p.notes.filter((n) => n.key).map((n) => n.key))].sort((a, b) => midiOf(N(a)) - midiOf(N(b)) || a.localeCompare(b));
+    return [...new Set(p.set ? p.set.map((e) => e.key) : p.notes.filter((n) => n.key).map((n) => n.key))].sort((a, b) => midiOf(N(a)) - midiOf(N(b)) || a.localeCompare(b));
   }
   function noteCount(p) {
-    return p.notes.filter((n) => n.key).length;
+    return p.set ? p.set.length : p.notes.filter((n) => n.key).length;
   }
   function toSong(p) {
     let t = 0;
@@ -2971,7 +3115,7 @@ window.NB_ROOT="../";
       t = q2(t + n.beats);
       return o;
     });
-    return { id: "p-" + p.id, piece: p.id, title: p.title, from: "Eigenes St\xFCck", clef: p.clef, meter: barLen(p), num: p.num, den: p.den, pulse: pulseOf(p), pickup: p.pickup || 0, bpm: p.bpm, notes, beats: t, keys: pieceKeys(p) };
+    return { id: "p-" + p.id, piece: p.id, title: p.title, from: "Eigenes St\xFCck", clef: p.clef, fifths: p.fifths || 0, meter: barLen(p), num: p.num, den: p.den, pulse: pulseOf(p), pickup: p.pickup || 0, bpm: p.bpm, notes, beats: t, keys: pieceKeys(p) };
   }
   function pieces(profile) {
     return (profile.pieces || []).filter((s) => s && !s.del).map(unpackPiece);
@@ -3005,7 +3149,7 @@ window.NB_ROOT="../";
   }
   function encodePiece(p) {
     const s = packPiece(p);
-    return b642(new TextEncoder().encode(JSON.stringify([1, s.title, s.clef === "bass" ? 1 : 0, s.num, s.den, s.bpm, s.pickup, s.n])));
+    return b642(new TextEncoder().encode(JSON.stringify([1, s.title, s.clef === "bass" ? 1 : 0, s.num, s.den, s.bpm, s.pickup, s.n, s.fifths || 0, s.s || ""])));
   }
   function decodePiece(text) {
     let a;
@@ -3015,7 +3159,7 @@ window.NB_ROOT="../";
       throw new Error("Dieser Link ist unvollst\xE4ndig oder besch\xE4digt.");
     }
     if (!Array.isArray(a) || a[0] !== 1) throw new Error("Dieser Link passt nicht zu dieser Fassung des Spiels.");
-    const p = cleanPiece({ title: a[1], clef: a[2] ? "bass" : "treble", num: a[3], den: a[4], bpm: a[5], pickup: a[6], n: a[7] });
+    const p = cleanPiece({ title: a[1], clef: a[2] ? "bass" : "treble", num: a[3], den: a[4], bpm: a[5], pickup: a[6], n: a[7], fifths: a[8], s: a[9] || null });
     if (!noteCount(p)) throw new Error("In diesem Link stecken keine Noten.");
     return p;
   }
@@ -3043,6 +3187,9 @@ window.NB_ROOT="../";
       if (best == null || Math.abs(s - ref) < Math.abs(best - ref)) best = s;
     }
     return note(best, 0).key;
+  }
+  function letterOf(key) {
+    return letterIdx(N(key));
   }
   function barEnds(p) {
     const bl = barLen(p), pk = p.pickup || 0, out = [];
@@ -3083,7 +3230,7 @@ window.NB_ROOT="../";
     for (const sp of kids(kid(score, "part-list"), "score-part")) names[sp.attrs.id] = txt(sp, "part-name");
     const voices = [], parts = kids(score, "part");
     parts.forEach((part, pi) => {
-      let div = 1, pos = 0, last = 0, num2 = 0, den = 0, bpm = 0, pickup = 0, staves = 1;
+      let div = 1, pos = 0, last = 0, num2 = 0, den = 0, bpm = 0, pickup = 0, staves = 1, fifths = null;
       const clefs = {}, ev2 = [];
       let mi = 0;
       for (const meas of kids(part, "measure")) {
@@ -3100,6 +3247,8 @@ window.NB_ROOT="../";
             }
             const st = +txt(el, "staves");
             if (st > 1) staves = st;
+            const ky = kid(el, "key");
+            if (ky && fifths == null && txt(ky, "fifths") !== "") fifths = Math.max(-7, Math.min(7, parseInt(txt(ky, "fifths"), 10) || 0));
             for (const c of kids(el, "clef")) {
               const no = +(c.attrs.number || 1);
               if (!clefs[no]) clefs[no] = { sign: txt(c, "sign"), oct: +txt(c, "clef-octave-change") || 0 };
@@ -3153,7 +3302,7 @@ window.NB_ROOT="../";
         const events = list.map((e) => ({ on: e.on, dur: e.dur, midi: e.midi + shift, step: e.step == null ? null : e.step - 7 * c.oct, alt: e.alt, tieStop: e.tieStop, tieStart: e.tieStart })), avg = events.reduce((a, e) => a + e.midi, 0) / events.length;
         const vi = [...groups.keys()].filter((x) => x.startsWith(s + "/")).sort((a, b) => a.localeCompare(b, "de", { numeric: true })).indexOf(k) + 1;
         const label3 = [pname, staves > 1 ? +s === 1 ? "rechte Hand" : +s === 2 ? "linke Hand" : "Zeile " + s : "", perStaff[s] > 1 ? vi + ". Stimme" : ""].filter(Boolean).join(" \xB7 ") || "Melodie";
-        voices.push({ label: label3, clef: c.sign === "F" ? "bass" : c.sign === "G" ? "treble" : avg >= 58 ? "treble" : "bass", num: num2 || 4, den: den || 4, bpm: clampBpm(bpm), pickup, count: new Set(events.map((e) => e.on)).size, chords: hasChords(events), events });
+        voices.push({ label: label3, clef: c.sign === "F" ? "bass" : c.sign === "G" ? "treble" : avg >= 58 ? "treble" : "bass", num: num2 || 4, den: den || 4, bpm: clampBpm(bpm), pickup, fifths: fifths || 0, count: new Set(events.map((e) => e.on)).size, chords: hasChords(events), events });
       }
     });
     if (!voices.length) throw new Error("In dieser Datei habe ich keine Noten gefunden.");
@@ -3205,7 +3354,7 @@ window.NB_ROOT="../";
       const w = q2((first - p0) % bl);
       pickup = w < EPS || bl - w < EPS ? 0 : q2(bl - w);
     }
-    return cleanPiece({ clef: voice2.clef, num: voice2.num, den: voice2.den, bpm: voice2.bpm, pickup, notes });
+    return cleanPiece({ clef: voice2.clef, fifths: voice2.fifths || 0, num: voice2.num, den: voice2.den, bpm: voice2.bpm, pickup, notes });
   }
   function parseMidi(buf, shift = 0) {
     const d = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -3290,7 +3439,7 @@ window.NB_ROOT="../";
         }).filter((e) => e.dur > 0);
         if (!events.length) continue;
         const avg = events.reduce((a, e) => a + e.midi, 0) / events.length;
-        voices.push({ label: [tr.name || (tracks.length > 1 ? "Spur " + (tracks.indexOf(tr) + 1) : "Melodie"), chans.length > 1 ? "Kanal " + (ch + 1) : ""].filter(Boolean).join(" \xB7 "), clef: avg >= 58 ? "treble" : "bass", num: [2, 3, 4, 5, 6, 7, 9, 12].includes(num2) ? num2 : 4, den: [2, 4, 8].includes(den) ? den : 4, bpm: clampBpm(tempo || 120), pickup: 0, flat: sf != null && sf < 0, count: ons.length, chords: hasChords(events), events });
+        voices.push({ label: [tr.name || (tracks.length > 1 ? "Spur " + (tracks.indexOf(tr) + 1) : "Melodie"), chans.length > 1 ? "Kanal " + (ch + 1) : ""].filter(Boolean).join(" \xB7 "), clef: avg >= 58 ? "treble" : "bass", num: [2, 3, 4, 5, 6, 7, 9, 12].includes(num2) ? num2 : 4, den: [2, 4, 8].includes(den) ? den : 4, bpm: clampBpm(tempo || 120), pickup: 0, fifths: sf || 0, flat: sf != null && sf < 0, count: ons.length, chords: hasChords(events), events });
       }
     }
     return { title: "", voices };
@@ -3347,7 +3496,7 @@ window.NB_ROOT="../";
     if (!/<score-(partwise|timewise)/.test(text)) throw new Error("Diese Datei kann ich nicht lesen. Es gehen MusicXML (.musicxml, .xml, .mxl) und MIDI (.mid).");
     return parseMusicXML(text);
   }
-  var MAX_NOTES, MAX_PIECES, MIN_MIDI, MAX_MIDI, DEFAULT_BPM, EPS, GRID, q2, clampBpm, fmt, b642, unb642, DURS, ENT, unent, kid, kids, txt, find, STEP, SEMI3, UNIT, VALUES;
+  var MAX_NOTES, MAX_PIECES, MIN_MIDI, MAX_MIDI, DEFAULT_BPM, EPS, GRID, q2, clampBpm, fmt, MAX_SET, b642, unb642, DURS, ENT, unent, kid, kids, txt, find, STEP, SEMI3, UNIT, VALUES;
   var init_piece = __esm({
     "src/piece.js"() {
       init_music();
@@ -3361,6 +3510,7 @@ window.NB_ROOT="../";
       q2 = (x) => Math.round(x * GRID) / GRID;
       clampBpm = (b) => Math.max(30, Math.min(240, Math.round(+b || DEFAULT_BPM)));
       fmt = (b) => String(Math.round(b * 1e3) / 1e3);
+      MAX_SET = 160;
       b642 = (bytes) => {
         let s = "";
         for (const b of bytes) s += String.fromCharCode(b);
@@ -5211,7 +5361,7 @@ window.NB_ROOT="../";
       } else alt = step in mem ? mem[step] : ka[letter];
       const prev = out[out.length - 1];
       const chord = prev && !prev.rest && !prev.bar && (e.stem && prev.sx != null && Math.abs(prev.sx - e.sx) <= 0.35 * S && prev.comp === e.comp || !e.stem && !prev.stem && Math.abs(prev.x - e.x) < 0.5 * S);
-      const n = { step, alt, dur: e.dur, x: e.x, sx: e.sx, stem: e.stem, comp: e.comp, chord: !!chord };
+      const n = { step, alt, clef, dur: e.dur, x: e.x, sx: e.sx, stem: e.stem, comp: e.comp, chord: !!chord };
       if (chord) n.dur = prev.dur;
       else barSum += e.dur;
       out.push(n);
@@ -5234,8 +5384,10 @@ window.NB_ROOT="../";
     for (const r of res) votes[r.fifths] = (votes[r.fifths] || 0) + 1;
     const fifths = +Object.keys(votes).sort((a, b) => votes[b] - votes[a] || Math.abs(b) - Math.abs(a))[0];
     for (const r of res) r.fifths = fifths;
-    const grand = res.length >= 2 && res.length % 2 === 0 && res.every((r, i) => r.clef === (i % 2 ? "bass" : "treble"));
-    const groups = grand ? [{ label: "Obere Zeile \xB7 rechte Hand", idx: res.map((_, i) => i).filter((i) => i % 2 === 0) }, { label: "Untere Zeile \xB7 linke Hand", idx: res.map((_, i) => i).filter((i) => i % 2 === 1) }] : [{ label: "Melodie", idx: res.map((_, i) => i) }];
+    const all = res.map((_, i) => i), sure = all.filter((i) => !res[i].guessClef), fit = sure.filter((i) => res[i].clef === (i % 2 ? "bass" : "treble")).length;
+    const grand = res.length >= 2 && sure.some((i) => res[i].clef === "bass") && sure.some((i) => res[i].clef === "treble") && fit >= Math.max(2, 0.75 * sure.length);
+    const mixed = !grand && res.some((r) => r.clef === "bass") && res.some((r) => r.clef === "treble");
+    const groups = grand ? [{ label: "Obere Zeile \xB7 rechte Hand", idx: all.filter((i) => i % 2 === 0) }, { label: "Untere Zeile \xB7 linke Hand", idx: all.filter((i) => i % 2 === 1) }] : mixed ? [{ label: "Zeilen im Violinschl\xFCssel", idx: all.filter((i) => res[i].clef === "treble") }, { label: "Zeilen im Bassschl\xFCssel", idx: all.filter((i) => res[i].clef === "bass") }] : [{ label: "Melodie", idx: all }];
     const voices = [];
     for (const gr of groups) {
       const clefs = gr.idx.map((i) => res[i].clef), clef = clefs.filter((c) => c === "bass").length > clefs.length / 2 ? "bass" : "treble", seq = [], sums = [];
@@ -5275,7 +5427,7 @@ window.NB_ROOT="../";
   }
   function ev(n, on) {
     const st = n.step, letter = (st % 7 + 7) % 7, oct = Math.floor(st / 7) + 4;
-    return { on, dur: n.dur, step: st, alt: n.alt, midi: 12 * (oct + 1) + SEMI4[letter] + n.alt, tieStop: false, tieStart: false };
+    return { on, dur: n.dur, step: st, alt: n.alt, midi: 12 * (oct + 1) + SEMI4[letter] + n.alt, clef: n.clef, tieStop: false, tieStart: false };
   }
   function hasChords2(events) {
     const seen = /* @__PURE__ */ new Set();
@@ -5327,18 +5479,41 @@ window.NB_ROOT="../";
   });
 
   // src/pieceui.js
+  var pieceui_exports = {};
+  __export(pieceui_exports, {
+    pendingNotice: () => pendingNotice,
+    pieceCard: () => pieceCard,
+    pieceEditor: () => pieceEditor,
+    pieceNew: () => pieceNew,
+    piecePhoto: () => piecePhoto,
+    pieceQuizLevel: () => pieceQuizLevel,
+    pieceQuizResult: () => pieceQuizResult,
+    pieceResult: () => pieceResult,
+    pieceSetEditor: () => pieceSetEditor,
+    pieceShare: () => pieceShare,
+    pieceShelf: () => pieceShelf,
+    pieceSongLevel: () => pieceSongLevel,
+    pieceVoices: () => pieceVoices,
+    shelfHandlers: () => shelfHandlers,
+    takePending: () => takePending
+  });
   function pieceSongLevel(piece, mode, bpm) {
     const song2 = toSong(piece);
     return { id: "stueck-" + piece.id, type: "song", piece: piece.id, song: song2, mode, bpm: bpm || song2.bpm, title: song2.title, theme: piece.clef === "bass" ? "tiefe" : "abend", clef: piece.clef, notes: song2.keys, fresh: [] };
   }
   function pieceQuizLevel(piece, input) {
-    return { id: "stueck-quiz", type: "train", piece: piece.id, title: piece.title, cfg: { input, range: "piece", acc: false, len: "count", weak: false }, pool: pieceKeys(piece).map((k) => ({ key: k, clef: piece.clef })), theme: piece.clef === "bass" ? "tiefe" : "himmel", clef: piece.clef, notes: [] };
+    return { id: "stueck-quiz", type: "train", piece: piece.id, title: piece.title, fifths: piece.fifths || 0, cfg: { input, range: "piece", acc: false, len: "count", weak: false }, pool: piece.set ? piece.set.map((e) => ({ key: e.key, clef: isGuitar() ? "treble" : e.clef })) : pieceKeys(piece).map((k) => ({ key: k, clef: piece.clef })), theme: piece.clef === "bass" ? "tiefe" : "himmel", clef: piece.clef, notes: [] };
+  }
+  function clefInfo(s) {
+    if (!s.set) return `${noteCount(s)} Noten \xB7 ${clefWord(s.clef)}`;
+    const cs = new Set(s.set.map((e) => e.clef));
+    return `${s.set.length} verschiedene Noten \xB7 ${cs.size > 1 ? "Violin- und Bassschl\xFCssel" : clefWord([...cs][0])}`;
   }
   function pieceShelf(p) {
     const list = pieces(p);
     return `<div class="shelf"><h3>Meine St\xFCcke</h3><div class="nodes songs">${list.map((s) => {
       const r = songRec(p, "p-" + s.id);
-      return `<button class="node song own ${r.step ? "done" : ""}" data-act="piece" data-id="${s.id}"><b>${esc(s.title)}</b><small>${noteCount(s)} Noten \xB7 ${s.clef === "bass" ? "Bassschl\xFCssel" : "Violinschl\xFCssel"}</small><span class="srow"><small>Der Reihe nach</small>${stars(r.step)}</span><span class="srow"><small>Im Tempo</small>${stars(r.tempo)}</span></button>`;
+      return `<button class="node song own ${r.step ? "done" : ""}" data-act="piece" data-id="${s.id}"><b>${esc(s.title)}</b><small>${clefInfo(s)}</small><span class="srow"><small>Der Reihe nach</small>${stars(r.step)}</span><span class="srow"><small>Im Tempo</small>${stars(r.tempo)}</span></button>`;
     }).join("")}
     ${list.length < MAX_PIECES ? `<button class="node song add" data-act="newpiece"><span class="plus" aria-hidden="true">+</span><b>Eigenes St\xFCck</b><small>\xDCbe genau die Noten aus dem St\xFCck, das du gerade spielst.</small></button>` : ""}</div></div>`;
   }
@@ -5346,7 +5521,7 @@ window.NB_ROOT="../";
     const s = app.pendingPiece;
     if (!s || !app.profile) return false;
     app.pendingPiece = null;
-    const have = pieces(app.profile).find((x) => x.title === s.title && notesToText(x.notes) === notesToText(s.notes));
+    const have = pieces(app.profile).find((x) => x.title === s.title && notesToText(x.notes) === notesToText(s.notes) && setToText(x.set) === setToText(s.set));
     if (have) {
       pieceCard(app, have);
       return true;
@@ -5363,7 +5538,7 @@ window.NB_ROOT="../";
   }
   function pendingNotice(app) {
     const s = app.pendingPiece, ps = app.state.profiles;
-    app.screen(`<small class="kicker">Ein St\xFCck f\xFCr dich</small><h2>${esc(s.title)}</h2><p class="lead">${noteCount(s)} Noten im ${s.clef === "bass" ? "Bassschl\xFCssel" : "Violinschl\xFCssel"}. Das St\xFCck kommt in dein Liederbuch${ps.length > 1 ? " \u2013 w\xE4hle gleich dein Profil." : ps.length ? "." : ", sobald du dein Profil angelegt hast."}</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, {
+    app.screen(`<small class="kicker">Ein St\xFCck f\xFCr dich</small><h2>${esc(s.title)}</h2><p class="lead">${clefInfo(s)}. Das St\xFCck kommt in dein Liederbuch${ps.length > 1 ? " \u2013 w\xE4hle gleich dein Profil." : ps.length ? "." : ", sobald du dein Profil angelegt hast."}</p><div class="row"><button class="btn go" data-act="ok">Weiter</button></div>`, {
       ok: () => {
         app.audio.ensure();
         if (!ps.length) return title(app);
@@ -5429,6 +5604,11 @@ window.NB_ROOT="../";
       const t0 = performance.now(), score = recognizePhoto({ w, h, g: toGray(x.getImageData(0, 0, w, h).data, w, h) });
       track("stueck/foto");
       track("stueck/foto-ms/" + (performance.now() - t0 < 2e3 ? "unter2s" : performance.now() - t0 < 5e3 ? "unter5s" : "laenger"));
+      if (score.voices.length > 1 || score.voices.some((v) => v.chords)) {
+        const set = setOf(score, isGuitar() ? () => "treble" : null);
+        if (!noteCount(set)) throw new Error("Ich habe Notenzeilen gefunden, aber keine Noten darin erkannt. Ist das Foto scharf und hell genug?");
+        return pieceSetEditor(app, { ...set, title: "", photo: url }, () => pieceNew(app), true);
+      }
       pieceVoices(app, score, "", url);
     } catch (e) {
       if (url) URL.revokeObjectURL(url);
@@ -5460,7 +5640,7 @@ window.NB_ROOT="../";
     else render();
   }
   function pieceEditor(app, piece, back, isNew, reduced, cut) {
-    const st = { notes: piece.notes.map((n) => ({ ...n })), clef: piece.clef, num: piece.num, den: piece.den, bpm: piece.bpm, pickup: piece.pickup || 0, sel: -1, dur: 1 };
+    const st = { notes: piece.notes.map((n) => ({ ...n })), clef: piece.clef, num: piece.num, den: piece.den, bpm: piece.bpm, pickup: piece.pickup || 0, fifths: piece.fifths || 0, sel: -1, dur: 1 };
     st.sel = st.notes.length ? 0 : -1;
     let dirty = false;
     const cur = () => st.notes[st.sel] || null, $ = (id) => document.getElementById(id);
@@ -5471,7 +5651,7 @@ window.NB_ROOT="../";
     <div class="pced"><div class="pcleft"><p class="muted" id="pcHelp"></p><div class="pcstrip" id="pcStrip" tabindex="0" aria-label="Die Noten des St\xFCcks"></div></div><div class="pcctl">
     <div class="pcrow"><span class="pclab">Neue Note</span><div class="pcbtns" role="group" aria-label="Note anh\xE4ngen">${LETTERS2.map((l, i) => `<button class="btn sm let" data-act="add" data-l="${i}">${l}</button>`).join("")}<button class="btn sm" data-act="addrest">Pause</button></div></div>
     <div class="pcrow"><span class="pclab">L\xE4nge</span><div class="pcbtns" role="group" aria-label="Notenwert">${DURS.map(([d, nm]) => `<button class="btn sm seg" data-act="dur" data-v="${d}">${d === 0.25 ? "16tel" : nm}</button>`).join("")}<button class="btn sm seg" data-act="dot">Punkt</button></div></div>
-    <div class="pcrow"><span class="pclab">Tonh\xF6he</span><div class="pcbtns" role="group" aria-label="Tonh\xF6he"><button class="btn sm" data-act="up" aria-label="einen Schritt h\xF6her">\u25B2 h\xF6her</button><button class="btn sm" data-act="down" aria-label="einen Schritt tiefer">\u25BC tiefer</button><button class="btn sm seg" data-act="alt" data-v="1" aria-label="Kreuz">\u266F</button><button class="btn sm seg" data-act="alt" data-v="-1" aria-label="Be">\u266D</button><button class="btn sm del" data-act="del">L\xF6schen</button></div></div>
+    <div class="pcrow"><span class="pclab">Tonh\xF6he</span><div class="pcbtns" role="group" aria-label="Tonh\xF6he"><button class="btn sm" data-act="up" aria-label="einen Schritt h\xF6her">\u25B2 h\xF6her</button><button class="btn sm" data-act="down" aria-label="einen Schritt tiefer">\u25BC tiefer</button><button class="btn sm seg" data-act="alt" data-v="1" aria-label="Kreuz">\u266F</button><button class="btn sm seg" data-act="alt" data-v="-1" aria-label="Be">\u266D</button><button class="btn sm del" data-act="del">L\xF6schen</button><label class="pckey">Vorzeichen vorn <select id="pcKey" aria-label="Vorzeichen am Zeilenanfang">${KEYS.map((f) => `<option value="${f}">${keyName(f)}</option>`).join("")}</select></label></div></div>
     <div class="pcrow set"><span class="pclab">St\xFCck</span><div class="pcbtns"><label>Name <input id="pcTitle" maxlength="40" autocomplete="off" value="${esc(piece.title || "")}" placeholder="Mein St\xFCck"></label>${isGuitar() ? "" : `<label>Schl\xFCssel <select id="pcClef"><option value="treble">Violin</option><option value="bass">Bass</option></select></label>`}<label>Takt <select id="pcMeter">${METERS.map(([a, b]) => `<option value="${a}/${b}">${a}/${b}</option>`).join("")}</select></label><label>Auftakt <select id="pcPick"></select></label><label>Tempo <select id="pcBpm">${[50, 60, 70, 80, 90, 100, 110, 120, 132, 144, 160].map((b) => `<option value="${b}">${b}</option>`).join("")}</select></label></div></div>
     </div></div>
     <p class="err" id="pcErr2" role="alert"></p>
@@ -5525,7 +5705,7 @@ window.NB_ROOT="../";
         refresh(true);
       },
       ok: () => {
-        const p = cleanPiece({ id: piece.id, title: $("pcTitle").value, clef: st.clef, num: st.num, den: st.den, bpm: st.bpm, pickup: st.pickup, notes: st.notes });
+        const p = cleanPiece({ id: piece.id, title: $("pcTitle").value, clef: st.clef, fifths: st.fifths, num: st.num, den: st.den, bpm: st.bpm, pickup: st.pickup, notes: st.notes });
         if (!noteCount(p)) {
           $("pcErr2").textContent = "Hier steht noch keine Note. Tippe oben auf einen Notennamen.";
           return;
@@ -5571,11 +5751,12 @@ window.NB_ROOT="../";
       refresh();
     };
     const strip2 = $("pcStrip"), stg = document.getElementById("stage"), SCALE = stg.classList.contains("phone") && !stg.classList.contains("port") ? 2 : 3;
-    let cv2 = null, top = 0;
+    let cv2 = null, top = 0, XS = X0;
     const draw = (scroll) => {
+      XS = X0 + keySigWidth(st.fifths);
       const off = staffPos(N("c1"), st.clef), ps = st.notes.filter((n) => n.key).map((n) => staffPos(N(n.key), st.clef)), lo = Math.min(-2, ...ps), hi = Math.max(10, ...ps);
       top = yOfPos(hi) - 9;
-      const bot = yOfPos(lo) + 9, w = Math.max(X0 + SLOT * (st.notes.length + 1) + 8, 230), h = bot - top;
+      const bot = yOfPos(lo) + 9, w = Math.max(XS + SLOT * (st.notes.length + 1) + 8, 230), h = bot - top;
       if (!cv2 || cv2.width !== w || cv2.height !== h) {
         cv2 = cv(w, h);
         cv2.className = "pix";
@@ -5590,33 +5771,36 @@ window.NB_ROOT="../";
       x.translate(0, -top);
       if (st.sel >= 0) {
         x.fillStyle = "#FFE9A8";
-        x.fillRect(X0 + SLOT * st.sel - 1, top, SLOT, h);
+        x.fillRect(XS + SLOT * st.sel - 1, top, SLOT, h);
       }
       drawStaff(x, C.K, 2, w - 2, st.clef);
       drawClef(x, st.clef, 3, C.K);
+      drawKeySig(x, st.fifths, st.clef, 36, C.K);
+      let mem = {};
       const ends = new Set(barEnds({ num: st.num, den: st.den, pickup: st.pickup, notes: st.notes }));
       x.fillStyle = C.K;
       st.notes.forEach((n, i) => {
-        const nx = X0 + SLOT * i + 10;
+        const nx = XS + SLOT * i + 10;
         if (n.key) {
           const nn = N(n.key), pos = staffPos(nn, st.clef), y = yOfPos(pos);
           drawLedgers(x, nx - 9, 19, ledgerPositions(pos, st.clef), C.K);
-          drawNote(x, nx, y, { style: i === st.sel ? "gold" : "ink", up: stemUp(pos, st.clef), alt: nn.alt, beats: n.beats, stemLen: 19 });
+          drawNote(x, nx, y, { style: i === st.sel ? "gold" : "ink", up: stemUp(pos, st.clef), acc: shownAcc(nn, st.fifths, mem), beats: n.beats, stemLen: 19 });
         } else drawRest(x, nx, n.beats, C.K);
         if (ends.has(i)) {
+          mem = {};
           x.fillStyle = C.K;
-          x.fillRect(X0 + SLOT * (i + 1) - 1, yOfPos(8), 1, yOfPos(0) - yOfPos(8) + 1);
+          x.fillRect(XS + SLOT * (i + 1) - 1, yOfPos(8), 1, yOfPos(0) - yOfPos(8) + 1);
         }
       });
       cv2._off = off;
       if (scroll && st.sel >= 0) {
-        const want = (X0 + SLOT * st.sel) * SCALE - strip2.clientWidth / 2;
+        const want = (XS + SLOT * st.sel) * SCALE - strip2.clientWidth / 2;
         strip2.scrollLeft = Math.max(0, want);
       }
     };
     strip2.addEventListener("click", (ev2) => {
       if (!cv2) return;
-      const r = cv2.getBoundingClientRect(), fx = (ev2.clientX - r.left) / r.width * cv2.width, fy = (ev2.clientY - r.top) / r.height * cv2.height + top, i = Math.floor((fx - X0 + 1) / SLOT);
+      const r = cv2.getBoundingClientRect(), fx = (ev2.clientX - r.left) / r.width * cv2.width, fy = (ev2.clientY - r.top) / r.height * cv2.height + top, i = Math.floor((fx - XS + 1) / SLOT);
       if (i < 0 || i >= st.notes.length) return;
       if (i !== st.sel) {
         st.sel = i;
@@ -5667,6 +5851,13 @@ window.NB_ROOT="../";
         refresh(true);
       });
     }
+    $("pcKey").value = String(st.fifths);
+    $("pcKey").addEventListener("change", (e) => {
+      st.fifths = +e.target.value || 0;
+      dirty = true;
+      cv2 = null;
+      refresh();
+    });
     $("pcMeter").value = `${st.num}/${st.den}`;
     $("pcMeter").addEventListener("change", (e) => {
       const [a, b] = e.target.value.split("/").map(Number);
@@ -5700,6 +5891,152 @@ window.NB_ROOT="../";
     if (st.sel >= 0) st.dur = cur().beats;
     refresh(true);
   }
+  function pieceSetEditor(app, piece, back, isNew) {
+    const rows = isGuitar() ? ["treble"] : ["treble", "bass"], st = { set: (piece.set || []).map((e) => ({ ...e })), fifths: piece.fifths || 0, row: "treble", i: -1 };
+    let dirty = false;
+    if (!st.set.some((e) => e.clef === "treble") && st.set.length) st.row = st.set[0].clef;
+    const $ = (id) => document.getElementById(id), inRow = (c) => st.set.filter((e) => e.clef === c), cur = () => inRow(st.row)[st.i] || null;
+    app.backdrop("abend");
+    app.screen(`<div class="maphead"><div><small class="kicker">Eigenes St\xFCck</small><h2>${isNew ? "Stimmen die Noten?" : "Noten bearbeiten"}</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
+    ${piece.photo ? `<p class="note">Vom Foto gelesen: <b>alle Noten</b> des St\xFCcks, auch aus Akkorden und aus beiden H\xE4nden \u2013 jede in ihrem Schl\xFCssel. Im Quiz kommen sie <b>kreuz und quer</b>. Fehlt eine Note oder ist eine falsch? Note antippen, dann mit <b>h\xF6her</b>, <b>tiefer</b>, \u266F, \u266D oder <b>L\xF6schen</b> verbessern.</p><details class="pcphoto"><summary>Foto zum Vergleichen zeigen</summary><img src="${esc(piece.photo)}" alt="Dein Foto vom Notenblatt"></details>` : '<p class="muted">Alle Noten des St\xFCcks, jede in ihrem Schl\xFCssel. Im Quiz kommen sie kreuz und quer.</p>'}
+    <div class="pced"><div class="pcleft"><p class="muted" id="pcHelp"></p>${rows.map((c) => `<div class="pcstrip" id="pcRow-${c}" tabindex="0" aria-label="Noten im ${clefWord(c)}"></div>`).join("")}</div><div class="pcctl">
+    <div class="pcrow"><span class="pclab">Neue Note</span><div class="pcbtns" role="group" aria-label="Note hinzuf\xFCgen">${LETTERS2.map((l, i) => `<button class="btn sm let" data-act="add" data-l="${i}">${l}</button>`).join("")}</div></div>
+    <div class="pcrow"><span class="pclab">Tonh\xF6he</span><div class="pcbtns" role="group" aria-label="Tonh\xF6he"><button class="btn sm" data-act="up" aria-label="einen Schritt h\xF6her">\u25B2 h\xF6her</button><button class="btn sm" data-act="down" aria-label="einen Schritt tiefer">\u25BC tiefer</button><button class="btn sm seg" data-act="alt" data-v="1" aria-label="Kreuz">\u266F</button><button class="btn sm seg" data-act="alt" data-v="-1" aria-label="Be">\u266D</button><button class="btn sm del" data-act="del">L\xF6schen</button></div></div>
+    <div class="pcrow set"><span class="pclab">St\xFCck</span><div class="pcbtns"><label>Name <input id="pcTitle" maxlength="40" autocomplete="off" value="${esc(piece.title || "")}" placeholder="Mein St\xFCck"></label><label>Vorzeichen <select id="pcKey">${KEYS.map((f) => `<option value="${f}">${keyName(f)}</option>`).join("")}</select></label></div></div>
+    </div></div>
+    <p class="err" id="pcErr2" role="alert"></p>
+    <div class="row stick"><span class="muted" id="pcCount"></span><button class="btn go" data-act="ok">${isNew ? "Stimmt \u2013 speichern" : "Speichern"}</button></div>`, {
+      back: () => {
+        if (dirty && !st.asked) {
+          st.asked = true;
+          $("pcErr2").textContent = "Deine \xC4nderungen sind noch nicht gespeichert. Tippe nochmal auf \u201EZur\xFCck\u201C, wenn du sie verwerfen willst.";
+          return;
+        }
+        back();
+      },
+      add: (e) => {
+        const c = cur(), key = nearKey(+e.dataset.l, c ? c.key : null, st.row);
+        change({ key, clef: st.row });
+        beep(app, key);
+      },
+      up: () => {
+        const c = cur();
+        if (c) change({ key: stepKey(c.key, 1), clef: c.clef }, c);
+      },
+      down: () => {
+        const c = cur();
+        if (c) change({ key: stepKey(c.key, -1), clef: c.clef }, c);
+      },
+      alt: (e) => {
+        const c = cur();
+        if (!c) return;
+        const a = +e.dataset.v;
+        change({ key: altKey(c.key, N(c.key).alt === a ? 0 : a), clef: c.clef }, c);
+      },
+      del: () => {
+        const c = cur();
+        if (!c) return;
+        st.set.splice(st.set.indexOf(c), 1);
+        st.i = Math.min(st.i, inRow(st.row).length - 1);
+        dirty = true;
+        refresh();
+      },
+      ok: () => {
+        const set = cleanSet(st.set);
+        if (!set) {
+          $("pcErr2").textContent = "Hier steht noch keine Note. Tippe auf einen Notennamen.";
+          return;
+        }
+        if (isNew && pieces(app.profile).length >= MAX_PIECES) {
+          $("pcErr2").textContent = "Dein Regal ist voll. L\xF6sche erst ein anderes St\xFCck.";
+          return;
+        }
+        const bass = set.filter((e) => e.clef === "bass").length, p = cleanPiece({ id: piece.id, title: $("pcTitle").value, clef: bass > set.length / 2 ? "bass" : "treble", fifths: st.fifths, num: piece.num, den: piece.den, bpm: piece.bpm, set, notes: [] });
+        const saved = savePiece(app.profile, p);
+        app.save();
+        if (isNew) track("stueck/neu-vorrat");
+        pieceCard(app, saved, isNew ? `\u201E${saved.title}\u201C liegt jetzt in deinem Liederbuch.` : "");
+      }
+    }, "wide");
+    const change = (n, old) => {
+      if (old) st.set.splice(st.set.indexOf(old), 1);
+      if (st.set.length >= MAX_SET && !old) {
+        $("pcErr2").textContent = `Mehr als ${MAX_SET} verschiedene Noten passen nicht in ein St\xFCck.`;
+        return;
+      }
+      st.set.push(n);
+      st.set = cleanSet(st.set) || [];
+      st.row = n.clef;
+      st.i = inRow(n.clef).findIndex((e) => e.key === N(n.key).key);
+      dirty = true;
+      if (old) beep(app, n.key);
+      refresh();
+    };
+    const stg = document.getElementById("stage"), SCALE = stg.classList.contains("phone") && !stg.classList.contains("port") ? 2 : 3, cvs = {};
+    const draw = (c) => {
+      const strip2 = $("pcRow-" + c), list = inRow(c), XS = X0 + keySigWidth(st.fifths), ps = list.map((e) => staffPos(N(e.key), c)), lo = Math.min(-2, ...ps), hi = Math.max(10, ...ps), top = yOfPos(hi) - 9, bot = yOfPos(lo) + 9, w = Math.max(XS + SLOT * (list.length + 1) + 8, 230), h = bot - top;
+      let cv2 = cvs[c];
+      if (!cv2 || cv2.width !== w || cv2.height !== h) {
+        cv2 = cvs[c] = cv(w, h);
+        cv2.className = "pix";
+        cv2.style.width = w * SCALE + "px";
+        cv2.style.height = h * SCALE + "px";
+        strip2.innerHTML = "";
+        strip2.appendChild(cv2);
+      }
+      cv2._xs = XS;
+      const x = cv2.getContext("2d");
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.clearRect(0, 0, w, h);
+      x.translate(0, -top);
+      if (st.row === c && st.i >= 0) {
+        x.fillStyle = "#FFE9A8";
+        x.fillRect(XS + SLOT * st.i - 1, top, SLOT, h);
+      }
+      drawStaff(x, C.K, 2, w - 2, c);
+      drawClef(x, c, 3, C.K);
+      drawKeySig(x, st.fifths, c, 36, C.K);
+      list.forEach((e, i) => {
+        const nn = N(e.key), pos = staffPos(nn, c), nx = XS + SLOT * i + 10;
+        drawLedgers(x, nx - 9, 19, ledgerPositions(pos, c), C.K);
+        drawNote(x, nx, yOfPos(pos), { style: st.row === c && i === st.i ? "gold" : "ink", up: stemUp(pos, c), acc: shownAcc(nn, st.fifths), beats: 4 });
+      });
+    };
+    for (const c of rows) $("pcRow-" + c).addEventListener("click", (ev2) => {
+      const cv2 = cvs[c];
+      if (!cv2) return;
+      const r = cv2.getBoundingClientRect(), fx = (ev2.clientX - r.left) / r.width * cv2.width, i = Math.floor((fx - cv2._xs + 1) / SLOT);
+      st.row = c;
+      st.i = i >= 0 && i < inRow(c).length ? i : -1;
+      const n = cur();
+      if (n) beep(app, n.key);
+      refresh();
+    });
+    const refresh = () => {
+      const n = cur(), alt = n ? N(n.key).alt : 0;
+      document.querySelectorAll('#screen [data-act="alt"]').forEach((b) => {
+        const on = !!n && alt === +b.dataset.v;
+        b.classList.toggle("sel", on);
+        b.setAttribute("aria-pressed", on);
+        b.disabled = !n;
+      });
+      for (const a of ["up", "down", "del"]) document.querySelector(`#screen [data-act="${a}"]`).disabled = !n;
+      $("pcCount").textContent = st.set.length === 1 ? "1 Note" : st.set.length + " verschiedene Noten";
+      $("pcHelp").innerHTML = n ? `Ausgew\xE4hlt: <b>${nameHtml(N(n.key))}</b> im ${clefWord(n.clef)}.` : `Tippe eine Note an, um sie zu \xE4ndern. Neue Noten kommen in die Zeile im <b>${clefWord(st.row)}</b> \u2013 tippe zuerst in die passende Zeile.`;
+      $("pcErr2").textContent = "";
+      rows.forEach(draw);
+    };
+    $("pcKey").value = String(st.fifths);
+    $("pcKey").addEventListener("change", (e) => {
+      st.fifths = +e.target.value || 0;
+      dirty = true;
+      refresh();
+    });
+    $("pcTitle").addEventListener("input", () => {
+      dirty = true;
+    });
+    refresh();
+  }
   function pieceCard(app, piece, msg = "") {
     const p = app.profile, mic = app.audio.micState, noMic = !app.keysOn && (mic === "denied" || mic === "unsupported"), keys = pieceKeys(piece);
     let tempo = app._songTempo == null ? 0 : app._songTempo;
@@ -5716,16 +6053,17 @@ window.NB_ROOT="../";
       run();
     };
     const song2 = (mode, useKeys) => withMic(useKeys, () => app.runLevel(pieceSongLevel(piece, mode, piece.bpm * (mode === "tempo" ? TEMPOS[tempo][1] : 1))));
+    const quizCard = () => `<div class="card ${keys.length > 1 ? "" : "off"}"><h3>Noten-Quiz</h3>${keys.length > 1 ? `<p>Die Noten deines St\xFCcks <b>kreuz und quer</b> \u2013 ${TRAIN_COUNT} St\xFCck.</p><div class="row tight"><button class="btn sm go" data-act="${noMic ? "quizkeys" : "quiz"}">${noMic ? INSTR.pad : "Spielen"}</button><button class="btn sm" data-act="quizname">Namen antippen</button></div>` : '<p class="muted">Daf\xFCr braucht das St\xFCck mindestens zwei verschiedene Noten.</p>'}</div>`;
     const render = () => {
       const r = songRec(p, "p-" + piece.id);
       app.screen(`<div class="maphead"><div><small class="kicker">Liederbuch \xB7 Eigenes St\xFCck</small><h2>${esc(piece.title)}</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
-    <p class="lead">${keys.length === 1 ? "Note" : `${keys.length} verschiedene Noten`} in diesem St\xFCck: ${keys.map((k) => `<b>${nameHtml(N(k))}</b>`).join(", ")} \xB7 ${noteCount(piece)} Noten im ${piece.num}/${piece.den}-Takt</p>${msg ? `<p class="note ${/nicht/.test(msg) ? "warn" : "ok"}" role="status">${esc(msg)}</p>` : ""}
-    <div class="songmodes four">
+    <p class="lead">${keys.length === 1 ? "Note" : `${keys.length} verschiedene Noten`} in diesem St\xFCck: ${keys.map((k) => `<b>${nameHtml(N(k))}</b>`).join(", ")}${piece.set ? "" : ` \xB7 ${noteCount(piece)} Noten im ${piece.num}/${piece.den}-Takt`}</p>${msg ? `<p class="note ${/nicht/.test(msg) ? "warn" : "ok"}" role="status">${esc(msg)}</p>` : ""}
+    ${piece.set ? `<div class="songmodes">${quizCard()}<div class="card off"><h3>Der Reihe nach</h3><p class="muted">Dieses St\xFCck hat mehrere Stimmen oder Akkorde. Darum \xFCbst du hier alle seine Noten <b>kreuz und quer</b> \u2013 jede in ihrem Schl\xFCssel. Der Reihe nach geht bei St\xFCcken mit einer Stimme.</p></div></div>` : `<div class="songmodes four">
       <div class="card"><h3>Anh\xF6ren</h3><p>H\xF6r dir dein St\xFCck an und lies mit.</p><button class="btn" data-act="listen">Anh\xF6ren</button></div>
       <div class="card"><h3>Der Reihe nach ${stars(r.step)}</h3><p>Spiele dein St\xFCck Note f\xFCr Note, in deinem Tempo. Jede falsche Note wird sofort gezeigt.</p><button class="btn go" data-act="${noMic ? "stepkeys" : "step"}">${noMic ? `Ohne Mikrofon: ${INSTR.pad}` : `Spielen ${INSTR.at}`}</button></div>
       <div class="card ${r.step ? "" : "off"}"><h3>Im Tempo ${stars(r.tempo)}</h3>${r.step ? `<p>Spiele im Takt.${r.bpm ? ` Dein schnellstes Tempo: <b>${r.bpm}</b>.` : ""}</p><div class="row tight" role="group" aria-label="Tempo">${TEMPOS.map(([nm, f], i) => `<button class="btn sm seg ${i === tempo ? "sel" : ""}" data-act="tempo" data-v="${i}" aria-pressed="${i === tempo}">${nm} <small>${Math.round(piece.bpm * f)}</small></button>`).join("")}</div><button class="btn go" data-act="${noMic ? "tempokeys" : "playtempo"}">${noMic ? `Ohne Mikrofon: ${INSTR.pad}` : "Im Tempo spielen"}</button>` : '<p class="muted">\xD6ffnet sich, wenn du das St\xFCck einmal der Reihe nach gespielt hast.</p>'}</div>
-      <div class="card ${keys.length > 1 ? "" : "off"}"><h3>Noten-Quiz</h3>${keys.length > 1 ? `<p>Die Noten deines St\xFCcks <b>kreuz und quer</b> \u2013 ${TRAIN_COUNT} St\xFCck.</p><div class="row tight"><button class="btn sm go" data-act="${noMic ? "quizkeys" : "quiz"}">${noMic ? INSTR.pad : "Spielen"}</button><button class="btn sm" data-act="quizname">Namen antippen</button></div>` : '<p class="muted">Daf\xFCr braucht das St\xFCck mindestens zwei verschiedene Noten.</p>'}</div>
-    </div><div class="row tight foot"><button class="btn sm" data-act="edit">Noten bearbeiten</button><button class="btn sm" data-act="share">Teilen</button><button class="btn sm quiet" data-act="del">L\xF6schen</button></div>`, {
+      ${quizCard()}
+    </div>`}<div class="row tight foot"><button class="btn sm" data-act="edit">Noten bearbeiten</button><button class="btn sm" data-act="share">Teilen</button><button class="btn sm quiet" data-act="del">L\xF6schen</button></div>`, {
         back: () => songBook(app),
         listen: () => {
           app.audio.ensure();
@@ -5746,7 +6084,7 @@ window.NB_ROOT="../";
           app.audio.ensure();
           app.runLevel(pieceQuizLevel(piece, "name"));
         },
-        edit: () => pieceEditor(app, piece, () => pieceCard(app, piece), false),
+        edit: () => (piece.set ? pieceSetEditor : pieceEditor)(app, piece, () => pieceCard(app, piece), false),
         share: () => pieceShare(app, piece),
         del: () => pieceDelete(app, piece)
       }, "wide");
@@ -5802,7 +6140,7 @@ window.NB_ROOT="../";
     <div class="row"><button class="btn" data-act="again">Nochmal</button><button class="btn go" data-act="back">Zum St\xFCck</button></div></div>`, { again: () => app.runLevel(level), back: () => piece ? pieceCard(app, piece) : map(app) });
     app.audio.fanfare(st);
   }
-  var SLOT, X0, freq, beep, shelfHandlers, LETTERS2, METERS, PICKUPS;
+  var SLOT, X0, freq, beep, clefWord, shelfHandlers, KEYS, LETTERS2, METERS, PICKUPS;
   var init_pieceui = __esm({
     "src/pieceui.js"() {
       init_screens();
@@ -5826,10 +6164,12 @@ window.NB_ROOT="../";
         } catch (e) {
         }
       };
+      clefWord = (c) => c === "bass" ? "Bassschl\xFCssel" : "Violinschl\xFCssel";
       shelfHandlers = (app) => ({ piece: (e) => {
         const s = pieceById(app.profile, e.dataset.id);
         if (s) pieceCard(app, s);
       }, newpiece: () => pieceNew(app) });
+      KEYS = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7];
       LETTERS2 = ["c", "d", "e", "f", "g", "a", "h"];
       METERS = [[2, 4], [3, 4], [4, 4], [6, 8], [2, 2], [3, 8], [5, 4], [9, 8], [12, 8]];
       PICKUPS = [[0, "kein Auftakt"], [0.5, "eine Achtel"], [1, "eine Viertel"], [1.5, "drei Achtel"], [2, "zwei Viertel"], [3, "drei Viertel"]];
@@ -9326,7 +9666,7 @@ window.NB_ROOT="../";
       day = (t) => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.30 \xB7 11.12.2026";
+      VERSION = "2.32 \xB7 12.12.2026";
     }
   });
 
@@ -9427,6 +9767,7 @@ window.NB_ROOT="../";
   init_dailyui();
   init_pieceui();
   init_piece();
+  init_piece();
   init_endlessui();
   init_songui();
 
@@ -9457,7 +9798,9 @@ window.NB_ROOT="../";
       this.theme = level.theme;
       this.bg = app.background(level.theme);
       this.line = THEMES[level.theme].line;
-      let x = X02;
+      this.fifths = this.clef === "grand" ? 0 : song2.fifths || 0;
+      this.ks = keySigWidth(this.fifths);
+      let x = X02 + this.ks, mem = {};
       this.bars = [];
       const bl = song2.meter, pk = song2.pickup || 0;
       this.pulse = song2.pulse || 1;
@@ -9470,9 +9813,10 @@ window.NB_ROOT="../";
         if (onBar(n.t0)) {
           this.bars.push(x - 9 + BAR_GAP / 2);
           x += BAR_GAP;
+          mem = {};
         }
-        const rest = !!n.rest, nn = rest ? null : N(n.key), it = { rest, n: nn, key: n.key, midi: rest ? null : midiOf(nn), pos: rest ? 4 : staffPos(nn, this.clef), beats: n.beats, t0: n.t0, x, st: rest ? "rest" : "todo" };
-        x += Math.max(n.beats * PXB, rest ? 12 : nn.alt ? 20 : 14);
+        const rest = !!n.rest, nn = rest ? null : N(n.key), f = rest ? null : fitPos(nn, this.clef), acc = rest ? null : song2.piece ? shownAcc(nn, this.fifths, mem) : nn.alt || null, it = { rest, n: nn, key: n.key, midi: rest ? null : midiOf(nn), pos: rest ? 4 : f.pos, oct: rest ? 0 : f.oct, acc, beats: n.beats, t0: n.t0, x, st: rest ? "rest" : "todo" };
+        x += Math.max(n.beats * PXB, rest ? 12 : acc != null ? 20 : 14);
         return it;
       });
       this.count = this.items.filter((it) => !it.rest).length;
@@ -9548,7 +9892,7 @@ window.NB_ROOT="../";
       return this.endX + (beat - this.song.beats) * PXB;
     }
     get playX() {
-      return Math.max(60, Math.round(VIEW_W * 0.32));
+      return Math.max(60 + (this.ks || 0), Math.round(VIEW_W * 0.32));
     }
     onNote(midi) {
       if (this.done || this.mode === "listen") return;
@@ -9693,11 +10037,11 @@ window.NB_ROOT="../";
       ctx2.fillStyle = line2;
       for (const bx of this.bars) {
         const sx = bx - cam;
-        if (sx > HIDE - 6 && sx < VIEW_W - 3) ctx2.fillRect(sx, top, 1, bot - top + 1);
+        if (sx > HIDE + this.ks - 6 && sx < VIEW_W - 3) ctx2.fillRect(sx, top, 1, bot - top + 1);
       }
       {
         const ex = this.bars[this.bars.length - 1] - cam;
-        if (ex > HIDE - 6 && ex < VIEW_W - 6) ctx2.fillRect(ex + 3, top, 2, bot - top + 1);
+        if (ex > HIDE + this.ks - 6 && ex < VIEW_W - 6) ctx2.fillRect(ex + 3, top, 2, bot - top + 1);
       }
       if (this.mode !== "step") {
         const px2 = this.playX;
@@ -9706,19 +10050,21 @@ window.NB_ROOT="../";
       }
       this.items.forEach((it, k) => {
         const sx = it.x - cam;
-        if (sx < HIDE || sx > VIEW_W + 12) return;
+        if (sx < HIDE + this.ks || sx > VIEW_W + 12) return;
         if (it.rest) return drawRest(ctx2, sx, it.beats, line2);
         const y = yOfPos(it.pos), cur = this.mode === "step" ? k === this.i && !this.done : it.st === "todo" && Math.abs(this.beat - it.t0) < 0.5 && this.beat >= it.t0 - 0.5;
         const x = sx + (cur && this.shake > 0 ? Math.round(Math.sin(this.shake * 60) * 1.5) : 0), up = stemUp(it.pos, this.clef), col = it.st === "miss" ? C.RED : line2;
         drawLedgers(ctx2, x - 9, 19, ledgerPositions(it.pos, this.clef), line2);
         if (cur) drawGlow(ctx2, x, y, 0.6 + 0.3 * Math.sin(this.t * 6));
-        drawNote(ctx2, x, y, { style: cur ? this.shake > 0 ? "ghost" : "gold" : it.st === "ok" ? "ok" : it.st === "miss" ? "ghost" : "ink", halo: cur ? "#FFF1D6" : null, up, alt: it.n.alt, line: cur && this.shake > 0 ? C.RED : cur ? C.K : col, beats: it.beats, stemLen: 19 });
+        drawNote(ctx2, x, y, { style: cur ? this.shake > 0 ? "ghost" : "gold" : it.st === "ok" ? "ok" : it.st === "miss" ? "ghost" : "ink", halo: cur ? "#FFF1D6" : null, up, acc: it.acc, line: cur && this.shake > 0 ? C.RED : cur ? C.K : col, beats: it.beats, stemLen: 19 });
+        if (it.oct) label2(tx, it.oct > 0 ? it.oct > 1 ? "15ma" : "8va" : it.oct < -1 ? "15mb" : "8vb", x, it.oct > 0 ? Math.min(y, yOfPos(8)) - 14 : Math.max(y, yOfPos(0)) + 14, { size: 15, color: "#FFFFFF", stroke: C.K });
       });
       drawClef(ctx2, this.clef, 6, line2);
+      drawKeySig(ctx2, this.fifths, this.clef, 40, line2);
       this.app.drawBuddy(ctx2, this, 20, 36, this.t, 0);
       this.parts.draw(ctx2, cam);
-      label2(tx, String(song2.num || song2.meter), 40, yOfPos(6), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
-      label2(tx, String(song2.den || 4), 40, yOfPos(2), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
+      label2(tx, String(song2.num || song2.meter), 40 + this.ks, yOfPos(6), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
+      label2(tx, String(song2.den || 4), 40 + this.ks, yOfPos(2), { size: 30, color: this.theme === "himmel" ? "#26364B" : "#FFFFFF", stroke: this.theme === "himmel" ? null : C.K });
       if (this.mode !== "step" && this.beat < 0) {
         const n = Math.floor((this.beat + this.lead) / this.pulse + 1e-6) + 1;
         label2(tx, String(Math.max(1, n)), VIEW_W * 0.55, yOfPos(4), { size: 150, color: "#FFFFFF", stroke: C.K });
@@ -10531,8 +10877,8 @@ window.NB_ROOT="../";
         e = opts[Math.floor(Math.random() * opts.length)];
         if (!sameSound(prev, e)) break;
       }
-      const n = N(e.key);
-      return { n, key: e.key, clef: e.clef, pos: staffPos(n, e.clef) };
+      const n = N(e.key), f = fitPos(n, e.clef), fifths = this.level.fifths || 0;
+      return { n, key: e.key, clef: e.clef, pos: f.pos, oct: f.oct, acc: fifths ? shownAcc(n, fifths) : n.alt || null };
     }
     advance() {
       this.cur = this.next;
@@ -10651,6 +10997,7 @@ window.NB_ROOT="../";
       drawBackground(ctx2, this.bg, this.t * 4, this.t);
       drawStaff(ctx2, line2, 4, VIEW_W - 4, c.clef);
       drawClef(ctx2, c.clef, 6, line2);
+      drawKeySig(ctx2, this.level.fifths, c.clef, 40, line2);
       this.app.drawBuddy(ctx2, this, 72, 46, this.t, Math.sin(this.hop * Math.PI) * 7);
       if (this.count > 0) {
         const n = Math.ceil(this.count);
@@ -10664,12 +11011,13 @@ window.NB_ROOT="../";
           ctx2.globalAlpha = 0.38;
           const x2 = q(NEXT_X + off), y2 = yOfPos(nx.pos);
           drawLedgers(ctx2, x2 - 9, 19, ledgerPositions(nx.pos, nx.clef), line2);
-          drawNote(ctx2, x2, y2, { style: "ink", up: stemUp(nx.pos, nx.clef), alt: nx.n.alt, line: line2 });
+          drawNote(ctx2, x2, y2, { style: "ink", up: stemUp(nx.pos, nx.clef), acc: nx.acc, line: line2 });
           ctx2.globalAlpha = 1;
         }
         drawLedgers(ctx2, x - 9, 19, ledgerPositions(c.pos, c.clef), line2);
         drawGlow(ctx2, x, y, 0.6 + 0.3 * Math.sin(this.t * 6));
-        drawNote(ctx2, x, y, { halo: "#FFF1D6", style: this.shake > 0 ? "ghost" : "gold", up: stemUp(c.pos, c.clef), alt: c.n.alt, line: this.shake > 0 ? C.RED : C.K });
+        drawNote(ctx2, x, y, { halo: "#FFF1D6", style: this.shake > 0 ? "ghost" : "gold", up: stemUp(c.pos, c.clef), acc: c.acc, line: this.shake > 0 ? C.RED : C.K });
+        if (c.oct) label2(tx, c.oct > 0 ? c.oct > 1 ? "15ma" : "8va" : c.oct < -1 ? "15mb" : "8vb", x, c.oct > 0 ? Math.min(y, yOfPos(8)) - 16 : Math.max(y, yOfPos(0)) + 16, { size: 16, color: "#FFFFFF", stroke: C.K });
       }
       this.parts.draw(ctx2);
     }
@@ -11491,6 +11839,8 @@ window.NB_ROOT="../";
     window.__config = CONFIG;
     window.__train = trainui_exports;
     window.__acc = account_exports;
+    window.__pc = piece_exports;
+    window.__pu = pieceui_exports;
     window.__setInstr = setInstr;
     window.__flushStats = flushStats;
   };

@@ -24,19 +24,35 @@ export function cleanPiece(p) {
   let notes = (Array.isArray(p.notes) ? p.notes : textToNotes(p.n)).map(n => ({ key: n.key || null, beats: q(n.beats) })).filter(n => n.beats > 0);
   while (notes.length && !notes[0].key) notes.shift(); while (notes.length && !notes[notes.length - 1].key) notes.pop();
   const merged = []; for (const n of notes) { const l = merged[merged.length - 1]; if (!n.key && l && !l.key) l.beats = q(l.beats + n.beats); else merged.push(n); }
+  const set = cleanSet(p.set != null ? p.set : p.s);
   const num = [2, 3, 4, 5, 6, 7, 9, 12].includes(+p.num) ? +p.num : 4, den = [2, 4, 8].includes(+p.den) ? +p.den : 4, bl = num * 4 / den; let pickup = q(+p.pickup || 0); if (!(pickup > 0 && pickup < bl)) pickup = 0;
-  return { id: String(p.id || Math.random().toString(36).slice(2, 10)).slice(0, 16), title: String(p.title || 'Mein Stück').trim().slice(0, 40) || 'Mein Stück', clef: p.clef === 'bass' ? 'bass' : 'treble', num, den, bpm: clampBpm(p.bpm), pickup, notes: merged.slice(0, MAX_NOTES), at: +p.at || 0 };
+  return { id: String(p.id || Math.random().toString(36).slice(2, 10)).slice(0, 16), title: String(p.title || 'Mein Stück').trim().slice(0, 40) || 'Mein Stück', clef: p.clef === 'bass' ? 'bass' : 'treble', fifths: Math.max(-7, Math.min(7, Math.round(+p.fifths || 0))), num, den, bpm: clampBpm(p.bpm), pickup, notes: set ? [] : merged.slice(0, MAX_NOTES), ...(set ? { set } : {}), at: +p.at || 0 };
+}
+// ---------- Notenvorrat: mehrstimmige Stücke (z. B. Klavier mit beiden Händen und Akkorden) werden nur kreuz und quer abgefragt ----------
+export const MAX_SET = 160;
+/** Jede Note mit ihrem Schlüssel aus dem Notenblatt, ohne Doppelte, von tief nach hoch. Text: 'cis1 e1 Cis@b'. */
+export function cleanSet(v) {
+  if (v == null || v === '') return null; const list = typeof v === 'string' ? v.split(/\s+/).filter(Boolean).map(t => { const [k, c] = t.split('@'); return { key: k, clef: c === 'b' ? 'bass' : 'treble' }; }) : Array.isArray(v) ? v : [];
+  const out = [], seen = new Set(); for (const e of list) { if (!e || !e.key) continue; let n; try { n = N(e.key); } catch (x) { continue; } const m = midiOf(n); if (m < MIN_MIDI || m > MAX_MIDI) continue; const clef = e.clef === 'bass' ? 'bass' : 'treble', id = n.key + '@' + clef; if (seen.has(id)) continue; seen.add(id); out.push({ key: n.key, clef }); if (out.length >= MAX_SET) break; }
+  out.sort((a, b) => (a.clef === b.clef ? 0 : a.clef === 'treble' ? -1 : 1) || midiOf(N(a.key)) - midiOf(N(b.key)) || a.key.localeCompare(b.key)); return out.length ? out : null;
+}
+export function setToText(set) { return (set || []).map(e => e.key + (e.clef === 'bass' ? '@b' : '')).join(' '); }
+/** Alle Noten einer Stimmen-Sammlung (Foto, Datei) als Notenvorrat – jede Note in dem Schlüssel, in dem sie auf dem Blatt steht. */
+export function setOf(score, clefFor) {
+  const list = []; for (const v of score.voices) for (const e of v.events) { if (e.midi < MIN_MIDI || e.midi > MAX_MIDI) continue; const n = e.step != null ? note(e.step, e.alt) : noteOfMidi(e.midi, v.flat); list.push({ key: n.key, clef: clefFor ? clefFor(e, v) : e.clef || v.clef }); }
+  const all = score.voices.flatMap(v => v.events), fifths = score.voices.length ? score.voices[0].fifths || 0 : 0, bass = list.filter(e => e.clef === 'bass').length;
+  const v0 = score.voices[0] || {}; return cleanPiece({ clef: bass > list.length / 2 ? 'bass' : 'treble', fifths, num: v0.num, den: v0.den, bpm: v0.bpm, set: list, notes: [], count: all.length });
 }
 /** So liegt ein Stück im Spielstand (kompakt). */
-export function packPiece(p) { const c = cleanPiece(p); return { id: c.id, title: c.title, clef: c.clef, num: c.num, den: c.den, bpm: c.bpm, pickup: c.pickup, n: notesToText(c.notes), at: c.at }; }
-export function unpackPiece(s) { return cleanPiece({ ...s, notes: undefined }); }
+export function packPiece(p) { const c = cleanPiece(p); return { id: c.id, title: c.title, clef: c.clef, ...(c.fifths ? { fifths: c.fifths } : {}), num: c.num, den: c.den, bpm: c.bpm, pickup: c.pickup, n: notesToText(c.notes), ...(c.set ? { s: setToText(c.set) } : {}), at: c.at }; }
+export function unpackPiece(s) { return cleanPiece({ ...s, notes: undefined, set: undefined }); }
 /** Die verschiedenen Noten eines Stücks, von tief nach hoch. */
-export function pieceKeys(p) { return [...new Set(p.notes.filter(n => n.key).map(n => n.key))].sort((a, b) => midiOf(N(a)) - midiOf(N(b)) || a.localeCompare(b)); }
-export function noteCount(p) { return p.notes.filter(n => n.key).length; }
+export function pieceKeys(p) { return [...new Set(p.set ? p.set.map(e => e.key) : p.notes.filter(n => n.key).map(n => n.key))].sort((a, b) => midiOf(N(a)) - midiOf(N(b)) || a.localeCompare(b)); }
+export function noteCount(p) { return p.set ? p.set.length : p.notes.filter(n => n.key).length; }
 /** Für die Lied-Szene: Noten mit Einsatzzeit, Pausen als eigene Einträge. */
 export function toSong(p) {
   let t = 0; const notes = p.notes.map(n => { const o = { key: n.key, rest: !n.key, beats: n.beats, t0: t }; t = q(t + n.beats); return o; });
-  return { id: 'p-' + p.id, piece: p.id, title: p.title, from: 'Eigenes Stück', clef: p.clef, meter: barLen(p), num: p.num, den: p.den, pulse: pulseOf(p), pickup: p.pickup || 0, bpm: p.bpm, notes, beats: t, keys: pieceKeys(p) };
+  return { id: 'p-' + p.id, piece: p.id, title: p.title, from: 'Eigenes Stück', clef: p.clef, fifths: p.fifths || 0, meter: barLen(p), num: p.num, den: p.den, pulse: pulseOf(p), pickup: p.pickup || 0, bpm: p.bpm, notes, beats: t, keys: pieceKeys(p) };
 }
 
 // ---------- Stücke im Profil (mit Löschmarke, damit ein gelöschtes Stück beim Abgleich nicht wiederkommt) ----------
@@ -52,11 +68,11 @@ export function mergePieces(a, b) {
 // ---------- Teilen per Link ----------
 const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64 = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
-export function encodePiece(p) { const s = packPiece(p); return b64(new TextEncoder().encode(JSON.stringify([1, s.title, s.clef === 'bass' ? 1 : 0, s.num, s.den, s.bpm, s.pickup, s.n]))); }
+export function encodePiece(p) { const s = packPiece(p); return b64(new TextEncoder().encode(JSON.stringify([1, s.title, s.clef === 'bass' ? 1 : 0, s.num, s.den, s.bpm, s.pickup, s.n, s.fifths || 0, s.s || '']))); }
 export function decodePiece(text) {
   let a; try { a = JSON.parse(new TextDecoder().decode(unb64(String(text).trim()))); } catch (e) { throw new Error('Dieser Link ist unvollständig oder beschädigt.'); }
   if (!Array.isArray(a) || a[0] !== 1) throw new Error('Dieser Link passt nicht zu dieser Fassung des Spiels.');
-  const p = cleanPiece({ title: a[1], clef: a[2] ? 'bass' : 'treble', num: a[3], den: a[4], bpm: a[5], pickup: a[6], n: a[7] }); if (!noteCount(p)) throw new Error('In diesem Link stecken keine Noten.'); return p;
+  const p = cleanPiece({ title: a[1], clef: a[2] ? 'bass' : 'treble', num: a[3], den: a[4], bpm: a[5], pickup: a[6], n: a[7], fifths: a[8], s: a[9] || null }); if (!noteCount(p)) throw new Error('In diesem Link stecken keine Noten.'); return p;
 }
 
 // ---------- Bearbeiten ----------
@@ -106,10 +122,10 @@ export function parseMusicXML(text) {
   const title = txt(kid(score, 'work'), 'work-title') || txt(score, 'movement-title') || '', names = {}; for (const sp of kids(kid(score, 'part-list'), 'score-part')) names[sp.attrs.id] = txt(sp, 'part-name');
   const voices = [], parts = kids(score, 'part');
   parts.forEach((part, pi) => {
-    let div = 1, pos = 0, last = 0, num = 0, den = 0, bpm = 0, pickup = 0, staves = 1; const clefs = {}, ev = []; let mi = 0;
+    let div = 1, pos = 0, last = 0, num = 0, den = 0, bpm = 0, pickup = 0, staves = 1, fifths = null; const clefs = {}, ev = []; let mi = 0;
     for (const meas of kids(part, 'measure')) { const start = pos; let end = pos;
       for (const el of meas.kids) {
-        if (el.name === 'attributes') { const d = +txt(el, 'divisions'); if (d > 0) div = d; const tm = kid(el, 'time'); if (tm && !num) { num = parseInt(txt(tm, 'beats'), 10) || 0; den = parseInt(txt(tm, 'beat-type'), 10) || 0; } const st = +txt(el, 'staves'); if (st > 1) staves = st;
+        if (el.name === 'attributes') { const d = +txt(el, 'divisions'); if (d > 0) div = d; const tm = kid(el, 'time'); if (tm && !num) { num = parseInt(txt(tm, 'beats'), 10) || 0; den = parseInt(txt(tm, 'beat-type'), 10) || 0; } const st = +txt(el, 'staves'); if (st > 1) staves = st; const ky = kid(el, 'key'); if (ky && fifths == null && txt(ky, 'fifths') !== '') fifths = Math.max(-7, Math.min(7, parseInt(txt(ky, 'fifths'), 10) || 0));
           for (const c of kids(el, 'clef')) { const no = +(c.attrs.number || 1); if (!clefs[no]) clefs[no] = { sign: txt(c, 'sign'), oct: +txt(c, 'clef-octave-change') || 0 }; } }
         else if (el.name === 'direction' || el.name === 'sound') { const s = el.name === 'sound' ? el : find(el, 'sound'); if (!bpm && s && +s.attrs.tempo > 0) bpm = +s.attrs.tempo; const mt = find(el, 'metronome'); if (!bpm && mt && +txt(mt, 'per-minute') > 0) bpm = +txt(mt, 'per-minute') * (UNIT[txt(mt, 'beat-unit')] || 1) * (kid(mt, 'beat-unit-dot') ? 1.5 : 1); }
         else if (el.name === 'backup') pos = q(pos - (+txt(el, 'duration') || 0) / div);
@@ -125,7 +141,7 @@ export function parseMusicXML(text) {
       const events = list.map(e => ({ on: e.on, dur: e.dur, midi: e.midi + shift, step: e.step == null ? null : e.step - 7 * c.oct, alt: e.alt, tieStop: e.tieStop, tieStart: e.tieStart })), avg = events.reduce((a, e) => a + e.midi, 0) / events.length;
       const vi = [...groups.keys()].filter(x => x.startsWith(s + '/')).sort((a, b) => a.localeCompare(b, 'de', { numeric: true })).indexOf(k) + 1;
       const label = [pname, staves > 1 ? (+s === 1 ? 'rechte Hand' : +s === 2 ? 'linke Hand' : 'Zeile ' + s) : '', perStaff[s] > 1 ? vi + '. Stimme' : ''].filter(Boolean).join(' · ') || 'Melodie';
-      voices.push({ label, clef: c.sign === 'F' ? 'bass' : c.sign === 'G' ? 'treble' : avg >= 58 ? 'treble' : 'bass', num: num || 4, den: den || 4, bpm: clampBpm(bpm), pickup, count: new Set(events.map(e => e.on)).size, chords: hasChords(events), events }); }
+      voices.push({ label, clef: c.sign === 'F' ? 'bass' : c.sign === 'G' ? 'treble' : avg >= 58 ? 'treble' : 'bass', num: num || 4, den: den || 4, bpm: clampBpm(bpm), pickup, fifths: fifths || 0, count: new Set(events.map(e => e.on)).size, chords: hasChords(events), events }); }
   });
   if (!voices.length) throw new Error('In dieser Datei habe ich keine Noten gefunden.');
   return { title, voices };
@@ -141,7 +157,7 @@ export function lineOf(voice, pick = 'top') {
   for (const e of kept) { if (e.midi < MIN_MIDI || e.midi > MAX_MIDI) continue; if (e.on > t + EPS) notes.push({ key: null, beats: q(e.on - t) }); else if (e.on < t - EPS && notes.length) { const l = notes[notes.length - 1]; l.beats = q(l.beats - (t - e.on)); if (l.beats <= EPS) notes.pop(); }
     const n = e.step != null ? note(e.step, e.alt) : noteOfMidi(e.midi, voice.flat); notes.push({ key: n.key, beats: e.dur }); t = q(e.on + e.dur); }
   const bl = voice.num * 4 / voice.den, p0 = voice.pickup || 0; let pickup; if (first < p0 - EPS) pickup = q(p0 - first); else { const w = q((first - p0) % bl); pickup = w < EPS || bl - w < EPS ? 0 : q(bl - w); }
-  return cleanPiece({ clef: voice.clef, num: voice.num, den: voice.den, bpm: voice.bpm, pickup, notes });
+  return cleanPiece({ clef: voice.clef, fifths: voice.fifths || 0, num: voice.num, den: voice.den, bpm: voice.bpm, pickup, notes });
 }
 
 // ---------- MIDI-Datei ----------
@@ -164,7 +180,7 @@ export function parseMidi(buf, shift = 0) {
     for (const ch of chans) { const raw = tr.notes.filter(n => n.ch === ch).map(n => ({ on: qz(n.t0), len: (n.t1 - n.t0) / divv, midi: n.midi + shift })).sort((a, b) => a.on - b.on), ons = [...new Set(raw.map(e => e.on))];
       const events = raw.map(e => { const nx = ons[ons.indexOf(e.on) + 1], gap = nx != null ? nx - e.on : null; let dur = gap != null && e.len >= gap * 0.5 - 0.02 ? gap : nearestValue(e.len); if (gap != null && dur > gap) dur = gap; return { on: e.on, dur: q(dur), midi: e.midi, step: null, alt: 0 }; }).filter(e => e.dur > 0);
       if (!events.length) continue; const avg = events.reduce((a, e) => a + e.midi, 0) / events.length;
-      voices.push({ label: [tr.name || (tracks.length > 1 ? 'Spur ' + (tracks.indexOf(tr) + 1) : 'Melodie'), chans.length > 1 ? 'Kanal ' + (ch + 1) : ''].filter(Boolean).join(' · '), clef: avg >= 58 ? 'treble' : 'bass', num: [2, 3, 4, 5, 6, 7, 9, 12].includes(num) ? num : 4, den: [2, 4, 8].includes(den) ? den : 4, bpm: clampBpm(tempo || 120), pickup: 0, flat: sf != null && sf < 0, count: ons.length, chords: hasChords(events), events }); } }
+      voices.push({ label: [tr.name || (tracks.length > 1 ? 'Spur ' + (tracks.indexOf(tr) + 1) : 'Melodie'), chans.length > 1 ? 'Kanal ' + (ch + 1) : ''].filter(Boolean).join(' · '), clef: avg >= 58 ? 'treble' : 'bass', num: [2, 3, 4, 5, 6, 7, 9, 12].includes(num) ? num : 4, den: [2, 4, 8].includes(den) ? den : 4, bpm: clampBpm(tempo || 120), pickup: 0, fifths: sf || 0, flat: sf != null && sf < 0, count: ons.length, chords: hasChords(events), events }); } }
   return { title: '', voices };
 }
 const VALUES = [0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.5, 2, 3, 4, 6, 8];

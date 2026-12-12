@@ -369,7 +369,7 @@ function staffNotes(r, clef) {
     const step = stepOf(e.pos, clef), letter = ((step % 7) + 7) % 7; let alt; if (e.alt != null) { alt = e.alt; mem[step] = alt; } else alt = step in mem ? mem[step] : ka[letter];
     const prev = out[out.length - 1]; // Akkord: gleicher Hals oder (ohne Hals) gleiche Stelle
     const chord = prev && !prev.rest && !prev.bar && ((e.stem && prev.sx != null && Math.abs(prev.sx - e.sx) <= 0.35 * S && prev.comp === e.comp) || (!e.stem && !prev.stem && Math.abs(prev.x - e.x) < 0.5 * S));
-    const n = { step, alt, dur: e.dur, x: e.x, sx: e.sx, stem: e.stem, comp: e.comp, chord: !!chord };
+    const n = { step, alt, clef, dur: e.dur, x: e.x, sx: e.sx, stem: e.stem, comp: e.comp, chord: !!chord };
     if (chord) n.dur = prev.dur; else barSum += e.dur; out.push(n); }
   barSums.push(barSum);
   return { notes: out, barSums };
@@ -385,8 +385,13 @@ export function recognize(img, opts = {}) {
   const votes = {}; for (const r of res) votes[r.fifths] = (votes[r.fifths] || 0) + 1; const fifths = +Object.keys(votes).sort((a, b) => votes[b] - votes[a] || Math.abs(b) - Math.abs(a))[0]; // Gleichstand: übersehen ist wahrscheinlicher als erfunden
   for (const r of res) r.fifths = fifths; // Tonartwechsel mitten im Stück sind bei Übestücken selten
   // Klaviersystem: Violin/Bass im Wechsel → zwei Stimmen (rechte und linke Hand)
-  const grand = res.length >= 2 && res.length % 2 === 0 && res.every((r, i) => r.clef === (i % 2 ? 'bass' : 'treble'));
-  const groups = grand ? [{ label: 'Obere Zeile · rechte Hand', idx: res.map((_, i) => i).filter(i => i % 2 === 0) }, { label: 'Untere Zeile · linke Hand', idx: res.map((_, i) => i).filter(i => i % 2 === 1) }] : [{ label: 'Melodie', idx: res.map((_, i) => i) }];
+  // (auch wenn das Foto mitten im System endet oder ein Schlüssel einmal nicht erkannt wurde)
+  const all = res.map((_, i) => i), sure = all.filter(i => !res[i].guessClef), fit = sure.filter(i => res[i].clef === (i % 2 ? 'bass' : 'treble')).length;
+  const grand = res.length >= 2 && sure.some(i => res[i].clef === 'bass') && sure.some(i => res[i].clef === 'treble') && fit >= Math.max(2, 0.75 * sure.length);
+  // Sonst nie Violin- und Bassschlüssel-Zeilen in eine Stimme mischen: Die tiefen Noten säßen sonst mit vielen Hilfslinien unter dem Violinsystem.
+  const mixed = !grand && res.some(r => r.clef === 'bass') && res.some(r => r.clef === 'treble');
+  const groups = grand ? [{ label: 'Obere Zeile · rechte Hand', idx: all.filter(i => i % 2 === 0) }, { label: 'Untere Zeile · linke Hand', idx: all.filter(i => i % 2 === 1) }]
+    : mixed ? [{ label: 'Zeilen im Violinschlüssel', idx: all.filter(i => res[i].clef === 'treble') }, { label: 'Zeilen im Bassschlüssel', idx: all.filter(i => res[i].clef === 'bass') }] : [{ label: 'Melodie', idx: all }];
   const voices = [];
   for (const gr of groups) { const clefs = gr.idx.map(i => res[i].clef), clef = clefs.filter(c => c === 'bass').length > clefs.length / 2 ? 'bass' : 'treble', seq = [], sums = [];
     for (const i of gr.idx) { const sn = staffNotes(res[i], res[i].clef); seq.push(...sn.notes); sums.push(...sn.barSums.filter(s => s > EPS)); }
@@ -399,7 +404,7 @@ export function recognize(img, opts = {}) {
   if (!voices.length) throw new Error('Ich habe Notenzeilen gefunden, aber keine Noten darin erkannt. Ist das Foto scharf und hell genug?');
   return { title: '', voices, info: { ms: Date.now() - t0, staves: res.length, angle: P.angle, scale: P.scale, fifths, clefs: res.map(r => r.clef), grand, perStaff: res.map(r => ({ clef: r.clef, fifths: r.fifths, n: r.events.filter(e => e.type === 'note').length, bars: r.bars })) } };
 }
-function ev(n, on) { const st = n.step, letter = ((st % 7) + 7) % 7, oct = Math.floor(st / 7) + 4; return { on, dur: n.dur, step: st, alt: n.alt, midi: 12 * (oct + 1) + SEMI[letter] + n.alt, tieStop: false, tieStart: false }; }
+function ev(n, on) { const st = n.step, letter = ((st % 7) + 7) % 7, oct = Math.floor(st / 7) + 4; return { on, dur: n.dur, step: st, alt: n.alt, midi: 12 * (oct + 1) + SEMI[letter] + n.alt, clef: n.clef, tieStop: false, tieStart: false }; }
 function hasChords(events) { const seen = new Set(); for (const e of events) { if (seen.has(e.on)) return true; seen.add(e.on); } return false; }
 
 /** Bild um 90° drehen (dir = 1: im Uhrzeigersinn). */
