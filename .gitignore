@@ -4,3 +4,4 @@ node_modules/
 quelltext/dist/
 quelltext/shots/
 quelltext/package-lock.json
+quelltext/out/
