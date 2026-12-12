@@ -413,11 +413,13 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.33 · 12.12.2026';
+export const VERSION = '2.34 · 12.12.2026';
+/** Die Beschreibung für Suchmaschinen steht fest in der Seite (#ueber), damit sie ohne Spiel lesbar ist; im Spiel erscheint sie oben unter „Info und Datenschutz“. */
+function ueber() { const a = typeof document !== 'undefined' && document.getElementById('ueber'); return a ? `<div class="ueber">${a.innerHTML.replace(/<(\/?)h1>/g, '<$1h3>').replace(/<(\/?)h2>/g, '<$1h3>')}</div>` : ''; }
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">
-    <h3>Die Notenbrücke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre, entwickelt von ${esc(ANB.name)} mit musikpädagogischem Fachwissen. Version ${VERSION}${CONFIG.beta ? ' · Beta-Fassung mit Funktionen zum Ausprobieren' : CONFIG.shop ? '' : ' · Test-Fassung'}.</p>
+    ${ueber()}<h3>Entwicklung und Version</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre, entwickelt von ${esc(ANB.name)} mit musikpädagogischem Fachwissen. Version ${VERSION}${CONFIG.beta ? ' · Beta-Fassung mit Funktionen zum Ausprobieren' : CONFIG.shop ? '' : ' · Test-Fassung'}.</p>
     <h3>Datenschutz in Kürze</h3><p><b>Mikrofon:</b> Das Spiel wertet den Ton direkt auf diesem Gerät aus, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder übertragen.</p>
     <p><b>Spielstände ohne Konto:</b> Name, Fortschritt und Übungszeiten liegen nur im Browser dieses Geräts. Sie verlassen das Gerät nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
     ${CONFIG.beta ? '<p><b>Eigene Stücke:</b> Eine Noten-Datei, die du lädst, wird nur auf diesem Gerät gelesen und nirgendwohin geschickt. Die Noten des Stücks gehören danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des Stücks.</p>' : ''}

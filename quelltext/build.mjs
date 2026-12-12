@@ -12,12 +12,14 @@ const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 // Die Test-Datei notenbruecke.html hat ebenfalls alles an, damit die Tests auch die Beta-Funktionen prüfen.
 const BETA_HEAD = '<meta name="robots" content="noindex, nofollow">\n<style>#betaTag{position:fixed;left:6px;bottom:6px;z-index:9999;pointer-events:none;font:700 13px/1 "Atkinson Hyperlegible",system-ui,sans-serif;letter-spacing:.06em;color:#26364B;background:#FFC94D;border:2px solid #26364B;border-radius:999px;padding:5px 10px;box-shadow:0 1px 4px rgba(0,0,0,.35);opacity:.92}@media (max-width:520px){#betaTag{font-size:11px;padding:3px 7px;left:4px;bottom:4px}}</style>\n';
 const page = (shop, root = shop ? '../' : '', beta = false) => { let h = fs.readFileSync('src/index.template.html', 'utf8').replace(/__ROOT__/g, root).replace('/*FONTS*/', () => fonts).replace('/*BUNDLE*/', () => (shop ? 'window.NB_SHOP=true;\n' : '') + (beta ? 'window.NB_BETA=true;\n' : '') + `window.NB_ROOT=${JSON.stringify(root)};\n` + js);
-  if (beta && shop) { h = h.replace('<title>Die Notenbrücke</title>', () => '<title>Die Notenbrücke · Beta</title>\n' + BETA_HEAD).replace('<body>', '<body>\n<div id="betaTag" aria-hidden="true">BETA · Testversion</div>'); if (!h.includes('id="betaTag"')) throw new Error('Beta-Schild nicht eingesetzt'); }
+  if (beta && shop) { h = h.replace(/<title>[^<]*<\/title>/, () => '<title>Die Notenbrücke · Beta</title>\n' + BETA_HEAD).replace(/<link rel="canonical"[^>]*>\n/, '').replace('<body>', '<body>\n<div id="betaTag" aria-hidden="true">BETA · Testversion</div>'); if (!h.includes('id="betaTag"')) throw new Error('Beta-Schild nicht eingesetzt'); }
   return h; };
 fs.mkdirSync('dist/shop', { recursive: true }); fs.mkdirSync('dist/beta', { recursive: true }); fs.writeFileSync('dist/notenbruecke.html', page(false, '', true)); fs.writeFileSync('dist/index.html', page(true, '')); fs.writeFileSync('dist/shop/index.html', page(true)); fs.writeFileSync('dist/beta/index.html', page(true, '../', true));
 // Installierbar: Manifest, Symbole und Service Worker liegen neben der Seite.
 fs.mkdirSync('dist/icons', { recursive: true }); for (const f of fs.readdirSync('static/icons')) fs.copyFileSync('static/icons/' + f, 'dist/icons/' + f);
 fs.mkdirSync('dist/vorlesen', { recursive: true }); for (const k of CLIPS) fs.copyFileSync(`static/vorlesen/${k}.mp3`, `dist/vorlesen/${k}.mp3`);
+// Für Suchmaschinen und geteilte Links: robots.txt, sitemap.xml, Vorschaubild (og.png).
+for (const f of ['robots.txt', 'sitemap.xml', 'og.png']) fs.copyFileSync('static/' + f, 'dist/' + f);
 fs.copyFileSync('static/sw.js', 'dist/sw.js'); fs.copyFileSync('static/manifest.webmanifest', 'dist/manifest.webmanifest'); fs.copyFileSync('static/manifest.shop.webmanifest', 'dist/shop/manifest.webmanifest');
 { const m = JSON.parse(fs.readFileSync('static/manifest.shop.webmanifest', 'utf8')); m.name = 'Die Notenbrücke Beta'; m.short_name = 'Notenbrücke β'; fs.writeFileSync('dist/beta/manifest.webmanifest', JSON.stringify(m, null, 1)); }
 // Lehrer-Seite (eigene kleine Seite, gleiche Server-Adresse wie das Spiel)
