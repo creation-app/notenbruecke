@@ -237,6 +237,41 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 #stage.port .collwrap{flex-direction:column-reverse}#stage.port .crdetail{width:auto;align-self:stretch}#stage.phone .crdetail,#stage.port .crdetail{position:static}#stage.port .place{flex-direction:column;gap:8px}#stage.port .place p{min-width:0}#stage.phone:not(.port) .place{margin:2px 0 8px}#stage.phone:not(.port) .place .staffpic{width:158px;height:180px}#stage.phone:not(.port) #screen .answers.small .btn.ans{min-height:62px;font-size:30px}#stage.port.phone .place{flex-direction:row;align-items:flex-start;gap:12px;margin:4px 0 8px}#stage.port.phone .place .staffpic{width:168px;height:192px;flex:none}#stage.port.phone .place .muted{font-size:15px;line-height:1.25;margin:4px 0 0}#stage.port.phone .place .note{margin:6px 0}#stage.port #screen .answers.small{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}#stage.port #screen .answers.small .btn.ans{min-width:0;width:auto;min-height:66px;font-size:30px;padding:0}#stage.port .heroes{flex-wrap:wrap}
 #stage.port .board{display:block;overflow-x:auto;font-size:18px}#stage.port .board th,#stage.port .board td{padding:6px 8px}#stage.port .trow{flex-wrap:wrap}
 #stage.port .trnums .bigno{font-size:46px}#stage.port .trstars{flex-wrap:wrap}
+
+/* Karte im Spielstil (2.31): dunkles Spielmenü statt Papierbogen, Welt schimmert durch, gesperrte Level ruhig mit Schloss */
+#screen.map{background:rgba(16,24,38,.22)}
+#screen.map .sheet{background:rgba(30,43,62,.9);border:4px solid var(--k);box-shadow:8px 8px 0 rgba(16,24,38,.6),inset 0 0 0 3px #3A5276;color:var(--cream)}
+#screen.map .chip,#screen.map .node,#screen.map .btn,#screen.map .dailybar,#screen.map .fbbar,#screen.map .card{color:var(--k)}
+#screen.map .mapq{color:var(--ye);text-shadow:2px 2px 0 var(--k)}#screen.map .mapq small{color:#C9D6E8}
+#screen.map .pill{background:#101826;box-shadow:0 0 0 3px #3A5276}#screen.map .pill.goal.ok{background:var(--g2)}
+#screen.map .chip{background:var(--cream);box-shadow:4px 4px 0 #101826}
+#screen.map .tabs{gap:10px}
+#screen.map .tab{background:var(--cream);color:var(--k);box-shadow:4px 4px 0 #101826}
+#screen.map .tab.sel{background:var(--ye);color:var(--k);box-shadow:4px 4px 0 #101826,inset 0 -6px 0 #E8B93A}
+#screen.map .tab:disabled{opacity:1;background:repeating-linear-gradient(135deg,#2A3B55 0 10px,#26364B 10px 20px);border:3px dashed #6F84A3;color:#AFC0D8;box-shadow:none;font-size:17px;font-weight:700}
+#screen.map .tab:disabled small{font-weight:400;color:#C9D6E8}
+.padlock{width:15px;height:18px;fill:currentColor;vertical-align:-2px;margin-right:8px}.padlock .kh{fill:#26364B}
+#screen.map .node{box-shadow:5px 5px 0 #101826}
+#screen.map .node.done{background:#fff}
+#screen.map .node .stars i{width:24px;height:24px}#screen.map .node .stars i.on{background:#FFB321}
+#screen.map .node:disabled{background:repeating-linear-gradient(135deg,#34465F 0 10px,#2F4058 10px 20px);border:3px dashed #6F84A3;border-left-width:3px;box-shadow:none;color:#AFC0D8;padding-left:14px}
+#screen.map .node:disabled b{font-weight:700;opacity:.85}
+#screen.map .node:disabled .num{color:#8EA3C2}
+#screen.map .node:disabled .padlock{margin-top:auto;width:20px;height:24px;color:#8EA3C2}#screen.map .node:disabled .padlock .kh{fill:#2F4058}
+#screen.map .node.next{background:#FFF4C2;color:var(--k);padding-top:20px}
+#screen.map .go-here{right:auto;left:-6px;top:-18px;font-size:16px;box-shadow:3px 3px 0 var(--k);animation:hop 1s steps(2) infinite}
+@keyframes hop{50%{transform:translateY(-3px)}}
+#screen.map .mapnav{border-top:4px solid #3A5276}
+#screen.map .morerow .btn{background:var(--cream);box-shadow:4px 4px 0 #101826}
+#screen.map .playrow .btn{box-shadow:4px 4px 0 #101826}
+#screen.map .dailybar,#screen.map .fbbar{box-shadow:4px 4px 0 #101826}
+/* Startbildschirm: Nebenwege als kleine Knöpfe in einer Reihe, „Neues Spiel“ hüpft leicht */
+.title .logo{color:var(--ye)}.title .logo::first-line{color:var(--cream)}
+.tlinks{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px}.tlinks .tsigned{margin:0;align-self:center}
+.title .tlink{margin:0;background:rgba(255,241,214,.94);color:var(--k);text-shadow:none;text-decoration:none;border:3px solid var(--k);box-shadow:3px 3px 0 var(--k);font-size:18px;padding:8px 16px;min-height:44px}
+.title .tlink:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--k)}
+.title .btn.big{animation:hop 1.2s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){#screen.map .go-here,.title .btn.big{animation:none}}
 </style>
 </head>
 <body>
@@ -8295,8 +8330,7 @@ window.NB_ROOT="../";
     };
     const acc = !accountsOn() ? "" : signed.length ? `<p class="tsigned">Angemeldet als <b>${signed.map((p) => esc(p.acct.name)).join(", ")}</b></p>` : '<button class="tlink" data-act="acc">Ich habe schon ein Konto</button>';
     app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBR\xDCCKE</div><p class="sub">Ein Abenteuer auf f\xFCnf Linien</p>
-    <div class="tmain"><button class="btn big" data-act="go">${has ? "Weiterspielen" : "Neues Spiel"}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ""}</div>${acc}
-    <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, {
+    <div class="tmain"><button class="btn big" data-act="go">${has ? "Weiterspielen" : "Neues Spiel"}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ""}</div><div class="tlinks">${acc}<button class="tlink" data-act="info">Info und Datenschutz</button></div></div>`, {
       acc: () => {
         app.audio.ensure();
         loginForm(app, () => title(app));
@@ -8606,7 +8640,7 @@ window.NB_ROOT="../";
   }
   function fogTab(p, i) {
     const pv = prevWorld(i), left = WORLDS[i].need - doneCount(p, pv);
-    return `Im Nebel${worldUnlocked(p, pv) && left > 0 ? `<small>noch ${left} Level in \u201E${esc(WORLDS[pv].short)}\u201C</small>` : ""}`;
+    return `${LOCK}Im Nebel${worldUnlocked(p, pv) && left > 0 ? `<small>noch ${left} Level in \u201E${esc(WORLDS[pv].short)}\u201C</small>` : ""}`;
   }
   function map(app, world) {
     app.refreshLook();
@@ -8639,12 +8673,12 @@ window.NB_ROOT="../";
     const mBlock = `<h3 class="mapq mq2 ${mOpen ? "first" : ""}">Meisterpr\xFCfungen <small>${mOpen ? "Alle Noten dieser Welt \u2013 schneller und ohne Hilfen. Hol dir die Gold-Kronen!" : "Sie \xF6ffnen sich, wenn du alle Level dieser Welt geschafft hast."}</small></h3>
     <div class="nodes masters">${masterLevels(world).map((l) => {
       const c = crownOf(p, l);
-      return `<button class="node master t-${l.type} ${c ? "done" : ""}" ${mOpen ? "" : "disabled"} data-act="lvl" data-id="${l.id}"><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!mOpen ? '<small class="lock">noch zu</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : crown(c)}</button>`;
+      return `<button class="node master t-${l.type} ${c ? "done" : ""}" ${mOpen ? "" : "disabled"} data-act="lvl" data-id="${l.id}"><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!mOpen ? LOCK : app.locked(l) ? '<small class="lock full">Vollversion</small>' : crown(c)}</button>`;
     }).join("")}</div>`;
     app.screen(`<div class="maphead"><button class="chip" data-act="prof" aria-label="Profil wechseln"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}" data-size="36"></span><b>${esc(p.name)}</b></button>
     <div class="row tight"><span class="pill goal ${today >= goal ? "ok" : ""}" role="img" aria-label="Tagesziel: ${today} von ${goal} Minuten">Heute ge\xFCbt: ${Math.min(today, goal)} von ${goal} Minuten<i style="width:${Math.min(100, 100 * today / goal)}%"></i></span><span class="pill">${totalStars(p)} Sterne</span>${kr.any ? `<span class="pill kr">${kr.gold} von ${kr.total} Gold-Kronen</span>` : ""}</div></div>
     ${first ? "" : `${feedbackBar(p)}${dailyBar(p)}`}
-    <h3 class="mapq">${first ? "Dein Abenteuer beginnt hier: Tippe auf das leuchtende Level!" : "W\xE4hle eine Welt und dann ein Level:"}</h3>
+    ${first ? '<h3 class="mapq">Dein Abenteuer beginnt hier: Tippe auf das leuchtende Level!</h3>' : ""}
     <div class="tabs" role="tablist">${WORLDS.map((w, i) => {
       const open = worldUnlocked(p, i);
       return `<button role="tab" aria-selected="${i === world}" class="tab ${i === world ? "sel" : ""}" ${open ? "" : "disabled"} data-act="world" data-w="${i}">${open ? esc(w.name) + (worldMastered(p, i) ? " " + crown(3, "mini") : "") : fogTab(p, i)}</button>`;
@@ -8653,7 +8687,7 @@ window.NB_ROOT="../";
     <div class="nodes">${ls.map((l, i) => {
       const open = levelUnlocked(p, l), rec = p.levels[l.id];
       const nx = l === nextL && !app.locked(l);
-      return `<button class="node t-${l.type} ${rec ? "done" : ""} ${nx ? "next" : ""}" ${open ? "" : "disabled"} data-act="lvl" data-id="${l.id}">${nx ? `<span class="go-here">${first ? "Hier geht\u2019s los!" : "Weiter"}</span>` : ""}<span class="num">${i + 1}</span><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!open ? '<small class="lock">im Nebel</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`;
+      return `<button class="node t-${l.type} ${rec ? "done" : ""} ${nx ? "next" : ""}" ${open ? "" : "disabled"} data-act="lvl" data-id="${l.id}"${open ? "" : ` aria-label="Level ${i + 1}: ${esc(l.title)}, noch im Nebel"`}>${nx ? `<span class="go-here">${first ? "Hier geht\u2019s los!" : "Weiter"}</span>` : ""}<span class="num">${i + 1}</span><b>${esc(l.title)}</b>${open ? `<small>${TYPE_LABEL[l.type]}</small>` : ""}${!open ? LOCK : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`;
     }).join("")}</div>${mOpen ? "" : mBlock}
     <nav class="mapnav" aria-label="Bereiche"><div class="playrow"><button class="btn play tr" data-act="train"><b>Freies Training</b><small>Tempo \xFCben, ohne Level</small></button>${first ? "" : endlessTile(p) + songTile(p)}</div>
     <div class="morerow"><button class="btn" data-act="coll"><b>Sammlung</b></button><button class="btn" data-act="pass"><b>\xDCbungspass</b></button><button class="btn" data-act="book"><b>Geschichte</b></button><button class="btn" data-act="set" aria-label="Einstellungen: ${accountsOn() ? "Konto, Ton, Mikro" : "Ton, Mikro, Code"}"><b>Einstellungen</b></button></div></nav>`, {
@@ -8669,7 +8703,7 @@ window.NB_ROOT="../";
       world: (e) => map(app, +e.dataset.w),
       lvl: (e) => levelCard(app, findLevel(e.dataset.id)),
       ...feedbackHandlers(app, () => map(app, world))
-    }, "wide");
+    }, "wide map");
     {
       const nx = document.querySelector("#screen .node.next");
       if (nx && nx.scrollIntoView) nx.scrollIntoView({ block: "nearest" });
@@ -9273,7 +9307,7 @@ window.NB_ROOT="../";
     <h3>Verantwortlich</h3><p>${esc(ANBIETER.name)}${ANBIETER.email ? ` \xB7 ${esc(ANBIETER.email)}` : ""}</p>${legalLinks()}
     <h3>Quellen</h3><p>Schriften: Atkinson Hyperlegible und Press Start 2P (SIL Open Font License). Notenschl\xFCssel aus Noto Music (SIL Open Font License). QR-Code: qrcode-generator (MIT-Lizenz). Musik und Grafik entstanden eigens f\xFCr dieses Spiel. Die Melodien in den Leveln sind \xFCberlieferte Lieder sowie Werke von Beethoven.</p></div>`, { back }, "wide");
   }
-  var idsOf, worldIds, seenKey, esc, crown, CROWN_NAME, stars, safeN, day, standalone, isApple, VERSION;
+  var idsOf, worldIds, seenKey, esc, crown, CROWN_NAME, stars, safeN, LOCK, day, standalone, isApple, VERSION;
   var init_screens = __esm({
     "src/screens.js"() {
       init_music();
@@ -9323,10 +9357,11 @@ window.NB_ROOT="../";
           return null;
         }
       };
+      LOCK = '<svg class="padlock" viewBox="0 0 10 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 0h6v1H2zM1 1h1v4H1zM8 1h1v4H8zM0 5h10v7H0z"/><path class="kh" d="M4 7h2v3H4z"/></svg>';
       day = (t) => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.30 \xB7 11.12.2026";
+      VERSION = "2.31 \xB7 12.12.2026";
     }
   });
 
