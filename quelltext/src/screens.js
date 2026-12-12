@@ -52,8 +52,7 @@ export function title(app) {
   // Das Konto drängt sich nicht vor: neue Spieler legen erst ein Profil an, das Konto wird nach dem ersten Fortschritt angeboten (accountNews) und steht in den Einstellungen. Hier nur der Weg zurück zu einem vorhandenen Konto.
   const acc = !accountsOn() ? '' : signed.length ? `<p class="tsigned">Angemeldet als <b>${signed.map(p => esc(p.acct.name)).join(', ')}</b></p>` : '<button class="tlink" data-act="acc">Ich habe schon ein Konto</button>';
   app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBRÜCKE</div><p class="sub">Ein Abenteuer auf fünf Linien</p>
-    <div class="tmain"><button class="btn big" data-act="go">${has ? 'Weiterspielen' : 'Neues Spiel'}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ''}</div>${acc}
-    <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, { acc: () => { app.audio.ensure(); loginForm(app, () => title(app)); },
+    <div class="tmain"><button class="btn big" data-act="go">${has ? 'Weiterspielen' : 'Neues Spiel'}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ''}</div><div class="tlinks">${acc}<button class="tlink" data-act="info">Info und Datenschutz</button></div></div>`, { acc: () => { app.audio.ensure(); loginForm(app, () => title(app)); },
     go: () => { start(); has ? profiles(app) : newProf(app); },
     quick: () => { start(); if (app.state.profiles.length === 1) { app.state.current = app.state.profiles[0].id; app.save(); app.applyProfile(); trainSetup(app); } else profiles(app, 'train'); }, info: () => about(app, () => title(app)) }, 'clear');
 }
@@ -153,9 +152,10 @@ export function petCard(app, ids, then) {
     { ok: then, take: () => { p.buddy = one; app.save(); app.refreshLook(); app.audio.sfx('ok'); then(); } });
 }
 /** Eine Welt im Nebel: kurz, und nur bei der nächsten Welt steht, wie viele Level noch fehlen. */
+const LOCK = '<svg class="padlock" viewBox="0 0 10 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 0h6v1H2zM1 1h1v4H1zM8 1h1v4H8zM0 5h10v7H0z"/><path class="kh" d="M4 7h2v3H4z"/></svg>';
 function fogTab(p, i) {
   const pv = prevWorld(i), left = WORLDS[i].need - doneCount(p, pv);
-  return `Im Nebel${worldUnlocked(p, pv) && left > 0 ? `<small>noch ${left} Level in „${esc(WORLDS[pv].short)}“</small>` : ''}`;
+  return `${LOCK}Im Nebel${worldUnlocked(p, pv) && left > 0 ? `<small>noch ${left} Level in „${esc(WORLDS[pv].short)}“</small>` : ''}`;
 }
 export function map(app, world) {
   app.refreshLook();
@@ -167,18 +167,18 @@ export function map(app, world) {
   const ls = levelsOf(world), mOpen = masterOpen(p, world), kr = crownCount(p), goal = p.goal || 5, today = Math.floor((p.days[dayKey()] || 0) / 60);
   const first = !Object.keys(p.levels || {}).length, nextL = ls.find(l => levelUnlocked(p, l) && !p.levels[l.id]); // allererste Karte: nur das Nötigste, und klar zeigen, wo es losgeht
   const mBlock = `<h3 class="mapq mq2 ${mOpen ? 'first' : ''}">Meisterprüfungen <small>${mOpen ? 'Alle Noten dieser Welt – schneller und ohne Hilfen. Hol dir die Gold-Kronen!' : 'Sie öffnen sich, wenn du alle Level dieser Welt geschafft hast.'}</small></h3>
-    <div class="nodes masters">${masterLevels(world).map(l => { const c = crownOf(p, l); return `<button class="node master t-${l.type} ${c ? 'done' : ''}" ${mOpen ? '' : 'disabled'} data-act="lvl" data-id="${l.id}"><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!mOpen ? '<small class="lock">noch zu</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : crown(c)}</button>`; }).join('')}</div>`;
+    <div class="nodes masters">${masterLevels(world).map(l => { const c = crownOf(p, l); return `<button class="node master t-${l.type} ${c ? 'done' : ''}" ${mOpen ? '' : 'disabled'} data-act="lvl" data-id="${l.id}"><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!mOpen ? LOCK : app.locked(l) ? '<small class="lock full">Vollversion</small>' : crown(c)}</button>`; }).join('')}</div>`;
   app.screen(`<div class="maphead"><button class="chip" data-act="prof" aria-label="Profil wechseln"><span data-hero="${p.hero}" data-hat="${hatOf(p, totalStars(p))}" data-size="36"></span><b>${esc(p.name)}</b></button>
     <div class="row tight"><span class="pill goal ${today >= goal ? 'ok' : ''}" role="img" aria-label="Tagesziel: ${today} von ${goal} Minuten">Heute geübt: ${Math.min(today, goal)} von ${goal} Minuten<i style="width:${Math.min(100, 100 * today / goal)}%"></i></span><span class="pill">${totalStars(p)} Sterne</span>${kr.any ? `<span class="pill kr">${kr.gold} von ${kr.total} Gold-Kronen</span>` : ''}</div></div>
     ${first ? '' : `${feedbackBar(p)}${dailyBar(p)}`}
-    <h3 class="mapq">${first ? 'Dein Abenteuer beginnt hier: Tippe auf das leuchtende Level!' : 'Wähle eine Welt und dann ein Level:'}</h3>
+    ${first ? '<h3 class="mapq">Dein Abenteuer beginnt hier: Tippe auf das leuchtende Level!</h3>' : ''}
     <div class="tabs" role="tablist">${WORLDS.map((w, i) => { const open = worldUnlocked(p, i); return `<button role="tab" aria-selected="${i === world}" class="tab ${i === world ? 'sel' : ''}" ${open ? '' : 'disabled'} data-act="world" data-w="${i}">${open ? esc(w.name) + (worldMastered(p, i) ? ' ' + crown(3, 'mini') : '') : fogTab(p, i)}</button>`; }).join('')}</div>
     ${mOpen ? mBlock + '<h3 class="mapq mq2">Alle Level dieser Welt</h3>' : ''}
-    <div class="nodes">${ls.map((l, i) => { const open = levelUnlocked(p, l), rec = p.levels[l.id]; const nx = l === nextL && !app.locked(l); return `<button class="node t-${l.type} ${rec ? 'done' : ''} ${nx ? 'next' : ''}" ${open ? '' : 'disabled'} data-act="lvl" data-id="${l.id}">${nx ? `<span class="go-here">${first ? 'Hier geht’s los!' : 'Weiter'}</span>` : ''}<span class="num">${i + 1}</span><b>${esc(l.title)}</b><small>${TYPE_LABEL[l.type]}</small>${!open ? '<small class="lock">im Nebel</small>' : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`; }).join('')}</div>${mOpen ? '' : mBlock}
+    <div class="nodes">${ls.map((l, i) => { const open = levelUnlocked(p, l), rec = p.levels[l.id]; const nx = l === nextL && !app.locked(l); return `<button class="node t-${l.type} ${rec ? 'done' : ''} ${nx ? 'next' : ''}" ${open ? '' : 'disabled'} data-act="lvl" data-id="${l.id}"${open ? '' : ` aria-label="Level ${i + 1}: ${esc(l.title)}, noch im Nebel"`}>${nx ? `<span class="go-here">${first ? 'Hier geht’s los!' : 'Weiter'}</span>` : ''}<span class="num">${i + 1}</span><b>${esc(l.title)}</b>${open ? `<small>${TYPE_LABEL[l.type]}</small>` : ''}${!open ? LOCK : app.locked(l) ? '<small class="lock full">Vollversion</small>' : stars(rec ? rec.stars : 0)}</button>`; }).join('')}</div>${mOpen ? '' : mBlock}
     <nav class="mapnav" aria-label="Bereiche"><div class="playrow"><button class="btn play tr" data-act="train"><b>Freies Training</b><small>Tempo üben, ohne Level</small></button>${first ? '' : endlessTile(p) + songTile(p)}</div>
     <div class="morerow"><button class="btn" data-act="coll"><b>Sammlung</b></button><button class="btn" data-act="pass"><b>Übungspass</b></button><button class="btn" data-act="book"><b>Geschichte</b></button><button class="btn" data-act="set" aria-label="Einstellungen: ${accountsOn() ? 'Konto, Ton, Mikro' : 'Ton, Mikro, Code'}"><b>Einstellungen</b></button></div></nav>`, {
     prof: () => profiles(app), daily: () => app.needFull('Die Tagesaufgabe') || dailyCard(app), endless: () => app.needFull('Der Endlos-Modus') || endlessCard(app), songs: () => app.needFull('Das Liederbuch') || songBook(app), train: () => app.needFull('Das freie Training') || trainSetup(app), coll: () => collection(app), pass: () => pass(app), set: () => settings(app), book: () => storyBook(app, null, () => map(app, world)),
-    world: e => map(app, +e.dataset.w), lvl: e => levelCard(app, findLevel(e.dataset.id)), ...feedbackHandlers(app, () => map(app, world)) }, 'wide');
+    world: e => map(app, +e.dataset.w), lvl: e => levelCard(app, findLevel(e.dataset.id)), ...feedbackHandlers(app, () => map(app, world)) }, 'wide map');
   { const nx = document.querySelector('#screen .node.next'); if (nx && nx.scrollIntoView) nx.scrollIntoView({ block: 'nearest' }); }
   if (CONFIG.shop && !app.licensed) for (const b of document.querySelectorAll('#screen [data-act="daily"], #screen [data-act="endless"], #screen [data-act="songs"], #screen .mapnav [data-act="train"] b')) { const t = b.querySelector ? (b.querySelector('b') || b) : b; if (!t.querySelector('.lockfull')) t.insertAdjacentHTML('beforeend', ' <span class="lockfull">Vollversion</span>'); }
 }
@@ -409,7 +409,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.30 · 11.12.2026';
+export const VERSION = '2.31 · 12.12.2026';
 /** Info, Datenschutz und Quellen. */
 export function about(app, back) {
   app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zurück</button></div><div class="book">
