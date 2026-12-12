@@ -5,12 +5,13 @@ import { N, nameHtml } from './music.js';
 import { songs, songById, songRec, songOpen, missingNotes, TEMPOS, songStarTotal } from './songs.js';
 import { pieceShelf, shelfHandlers } from './pieceui.js';
 import { pieces } from './piece.js';
+import { CONFIG } from './config.js';
 
 export function songLevel(song, mode, bpm) { return { id: 'lied-' + song.id, type: 'song', song, mode, bpm: bpm || song.bpm, title: song.title, theme: 'abend', clef: 'treble', notes: song.keys, fresh: [] }; }
 const played = p => songs().filter(s => songRec(p, s.id).step > 0).length;
 /** Die Kachel unten auf der Karte. */
 export function songTile(p) {
-  const all = songs(), open = all.filter(s => songOpen(p, s)).length, done = played(p), own = pieces(p).length;
+  const all = songs(), open = all.filter(s => songOpen(p, s)).length, done = played(p), own = CONFIG.beta ? pieces(p).length : 0;
   return `<button class="btn play songtile" data-act="songs"><b>Liederbuch</b><small>${done ? `${done} von ${all.length} Liedern${own ? ` · ${own} ${own === 1 ? 'eigenes' : 'eigene'}` : ''}` : open ? `${open === 1 ? '1 Lied' : open + ' Lieder'} zum Spielen` : 'Echte Lieder vom Blatt'}</small></button>`;
 }
 export function songBook(app) {
