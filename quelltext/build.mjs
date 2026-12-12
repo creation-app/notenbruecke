@@ -19,7 +19,7 @@ fs.mkdirSync('dist/shop', { recursive: true }); fs.mkdirSync('dist/beta', { recu
 fs.mkdirSync('dist/icons', { recursive: true }); for (const f of fs.readdirSync('static/icons')) fs.copyFileSync('static/icons/' + f, 'dist/icons/' + f);
 fs.mkdirSync('dist/vorlesen', { recursive: true }); for (const k of CLIPS) fs.copyFileSync(`static/vorlesen/${k}.mp3`, `dist/vorlesen/${k}.mp3`);
 // Für Suchmaschinen und geteilte Links: robots.txt, sitemap.xml, Vorschaubild (og.png).
-for (const f of ['robots.txt', 'sitemap.xml', 'og.png']) fs.copyFileSync('static/' + f, 'dist/' + f);
+for (const f of ['robots.txt', 'sitemap.xml', 'og.png', 'google2da601cf9f3e12bc.html']) fs.copyFileSync('static/' + f, 'dist/' + f);
 fs.copyFileSync('static/sw.js', 'dist/sw.js'); fs.copyFileSync('static/manifest.webmanifest', 'dist/manifest.webmanifest'); fs.copyFileSync('static/manifest.shop.webmanifest', 'dist/shop/manifest.webmanifest');
 { const m = JSON.parse(fs.readFileSync('static/manifest.shop.webmanifest', 'utf8')); m.name = 'Die Notenbrücke Beta'; m.short_name = 'Notenbrücke β'; fs.writeFileSync('dist/beta/manifest.webmanifest', JSON.stringify(m, null, 1)); }
 // Lehrer-Seite (eigene kleine Seite, gleiche Server-Adresse wie das Spiel)
