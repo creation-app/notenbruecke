@@ -24,8 +24,8 @@ function clefInfo(s) { if (!s.set) return `${P.noteCount(s)} Noten · ${clefWord
 export function pieceShelf(p) {
   if (!CONFIG.beta) return ''; // Eigene Stücke (Datei, Foto, Eintippen) vorerst nur in der Beta-Fassung
   const list = P.pieces(p);
-  return `<div class="shelf"><h3>Meine Stücke</h3><div class="nodes songs">${list.map(s => { const r = songRec(p, 'p-' + s.id); return `<button class="node song own ${r.step ? 'done' : ''}" data-act="piece" data-id="${s.id}"><b>${esc(s.title)}</b><small>${clefInfo(s)}</small><span class="srow"><small>Der Reihe nach</small>${stars(r.step)}</span><span class="srow"><small>Im Tempo</small>${stars(r.tempo)}</span></button>`; }).join('')}
-    ${list.length < P.MAX_PIECES ? `<button class="node song add" data-act="newpiece"><span class="plus" aria-hidden="true">+</span><b>Eigenes Stück</b><small>Übe genau die Noten aus dem Stück, das du gerade spielst.</small></button>` : ''}</div></div>`;
+  return `<div class="shelf"><h3>Meine Stücke <span class="betatag">Beta</span></h3><div class="nodes songs">${list.map(s => { const r = songRec(p, 'p-' + s.id); return `<button class="node song own ${r.step ? 'done' : ''}" data-act="piece" data-id="${s.id}"><b>${esc(s.title)}</b><small>${clefInfo(s)}</small><span class="srow"><small>Der Reihe nach</small>${stars(r.step)}</span><span class="srow"><small>Im Tempo</small>${stars(r.tempo)}</span></button>`; }).join('')}
+    ${list.length < P.MAX_PIECES ? `<button class="node song add" data-act="newpiece"><span class="plus" aria-hidden="true">+</span><b>Eigenes Stück <span class="betatag">Beta</span></b><small>Auch vom Foto. Übe genau die Noten aus dem Stück, das du gerade spielst.</small></button>` : ''}</div></div>`;
 }
 export const shelfHandlers = app => ({ piece: e => { const s = P.pieceById(app.profile, e.dataset.id); if (s) pieceCard(app, s); }, newpiece: () => pieceNew(app) });
 

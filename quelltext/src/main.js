@@ -152,7 +152,7 @@ class App {
     S.fill(sc);
     // Vorlesen: Bildschirme mit [data-read] bekommen einen Knopf; mit „automatisch vorlesen“ geht es gleich los.
     { const parts = canSpeak() ? [...sc.querySelectorAll('[data-read]')].filter(x => hasClip(x.innerText)) : []; if (parts.length) { const sheet = sc.firstElementChild, text = () => parts.map(x => x.innerText);
-        const btn = c => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">🔊</span> Vorlesen</button>`, row = sheet.querySelector('.story') && sheet.querySelector('.row');
+        const btn = c => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">🔊</span> Vorlesen<span class="betatag">Beta</span></button>`, row = sheet.querySelector('.story') && sheet.querySelector('.row');
         if (row) row.insertAdjacentHTML('afterbegin', btn('inrow')); else sheet.insertAdjacentHTML('afterbegin', btn('')); const rb = sheet.querySelector('.readbtn');
         const go = () => { if (speaking()) { stopSpeak(); rb.classList.remove('on'); return; } rb.classList.add('on'); speak(text(), () => rb.classList.remove('on')); track('vorlesen/' + (this.profile && this.profile.read ? 'automatisch' : 'knopf')); };
         handlers = { ...handlers, __read: go }; if (this.profile && this.profile.read) setTimeout(() => { if (sc.contains(rb)) go(); }, 250); } }

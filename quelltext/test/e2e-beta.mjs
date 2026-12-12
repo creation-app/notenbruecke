@@ -25,12 +25,12 @@ ok(await page.evaluate(() => !__config.beta), 'offiziell: CONFIG.beta aus');
 await page.evaluate(() => __screens.levelCard(__nb, __levels[0])); await page.waitForTimeout(150);
 ok(!(await page.$('#screen .readbtn')), 'offiziell: kein Vorlese-Knopf auf der Level-Karte');
 await page.evaluate(() => __screens.settings(__nb)); await page.waitForTimeout(100);
-ok(!(await page.textContent('#screen')).includes('vorlesen'), 'offiziell: keine Vorlese-Einstellung');
+ok(!(await page.textContent('#screen')).includes('vorlesen') && !(await page.$('.betatag')), 'offiziell: keine Vorlese-Einstellung, kein Beta-Zeichen');
 await page.evaluate(() => __screens.about(__nb, () => {})); await page.waitForTimeout(100);
 { const t = await page.textContent('#screen'); ok(!t.includes('Llama') && !t.includes('Eigene Stücke') && !t.includes('Beta'), 'offiziell: Info ohne Vorlesestimme, eigene Stücke und Beta'); }
 await page.evaluate(() => { __screens.map(__nb); if (!document.querySelector('#screen [data-act="songs"]')) __screens.map(__nb); }); await page.waitForTimeout(100); await act('songs'); await page.waitForTimeout(150);
 { const t = await page.textContent('#screen'); ok(t.includes('Echte Lieder vom Blatt') && !(await page.$('#screen [data-act="newpiece"]')) && !t.includes('Meine Stücke'), 'offiziell: Liederbuch ohne „Eigenes Stück“'); }
-ok(await page.$('#betaTag') === null, 'offiziell: kein Beta-Schild sichtbar');
+ok(await page.$('#betaTag') === null && await page.$('.betatag') === null, 'offiziell: kein Beta-Schild sichtbar');
 // Ein Stück im Spielstand (z. B. aus der Beta) bleibt erhalten, wird aber nicht gezeigt
 const piece = await page.evaluate(() => { const s = __pc.savePiece(__nb.profile, { title: 'Testlied', clef: 'treble', notes: __pc.textToNotes('c1 d1 e1'), num: 4, den: 4, bpm: 90 }); __nb.save(); return s && s.id; });
 ok(!!piece, 'Stück im Spielstand angelegt');
@@ -41,15 +41,16 @@ ok(!(await page.textContent('#screen')).includes('Testlied'), 'offiziell: eigene
 await page.goto(base + 'beta/'); await page.waitForTimeout(500);
 ok(await page.evaluate(() => __config.beta && __config.shop), '/beta/: CONFIG.beta und Kauf-Fassung an');
 ok(await page.isVisible('#betaTag'), '/beta/: Beta-Schild sichtbar'); await page.screenshot({ path: 'shots/beta-start.png' });
+ok(await page.isVisible('#betaBox') && (await page.textContent('#betaBox')).includes('Liederbuch') && (await page.textContent('#betaBox')).includes('Vorlesen'), '/beta/: Startbildschirm erklärt, wo die Beta-Funktionen sind');
 ok(await page.evaluate(() => __nb.state.profiles.some(p => p.name === 'Mia')), '/beta/: Profil „Mia“ aus dem offiziellen Spiel ist da (gleicher Spielstand)');
 if (!(await page.evaluate(() => !!__nb.profile))) { await page.evaluate(() => { __nb.state.current = __nb.state.profiles[0].id; __nb.applyProfile(); }); }
 await full();
 await page.evaluate(() => __screens.levelCard(__nb, __levels[0])); await page.waitForTimeout(150);
-ok(!!(await page.$('#screen .readbtn')), '/beta/: Vorlese-Knopf auf der Level-Karte');
+ok(!!(await page.$('#screen .readbtn .betatag')), '/beta/: Vorlese-Knopf auf der Level-Karte, mit Beta-Zeichen'); await page.screenshot({ path: 'shots/beta-level.png' });
 await page.evaluate(() => __screens.about(__nb, () => {})); await page.waitForTimeout(100);
 { const t = await page.textContent('#screen'); ok(t.includes('Built with Llama') && t.includes('Eigene Stücke') && t.includes('Beta-Fassung'), '/beta/: Info mit Vorlesestimme (Built with Llama), eigene Stücke, Beta-Hinweis'); }
 await page.evaluate(() => { __screens.map(__nb); if (!document.querySelector('#screen [data-act="songs"]')) __screens.map(__nb); }); await page.waitForTimeout(100); await act('songs'); await page.waitForTimeout(150);
-ok(!!(await page.$('#screen [data-act="newpiece"]')) && (await page.textContent('#screen')).includes('Testlied'), '/beta/: Liederbuch mit „Eigenes Stück“ und dem gespeicherten Stück');
+ok(!!(await page.$('#screen [data-act="newpiece"] .betatag')) && !!(await page.$('#screen .shelf h3 .betatag')) && (await page.textContent('#screen')).includes('Testlied'), '/beta/: Liederbuch mit „Eigenes Stück“ und dem gespeicherten Stück');
 await page.screenshot({ path: 'shots/beta-liederbuch.png' });
 ok(await page.evaluate(() => { return fetch(window.NB_ROOT + 'vorlesen/' + '017fdba4.mp3').then(r => r.ok, () => false); }), '/beta/: Aufnahmen unter ../vorlesen/ erreichbar');
 

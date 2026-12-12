@@ -12,7 +12,7 @@ const played = p => songs().filter(s => songRec(p, s.id).step > 0).length;
 /** Die Kachel unten auf der Karte. */
 export function songTile(p) {
   const all = songs(), open = all.filter(s => songOpen(p, s)).length, done = played(p), own = CONFIG.beta ? pieces(p).length : 0;
-  return `<button class="btn play songtile" data-act="songs"><b>Liederbuch</b><small>${done ? `${done} von ${all.length} Liedern${own ? ` · ${own} ${own === 1 ? 'eigenes' : 'eigene'}` : ''}` : open ? `${open === 1 ? '1 Lied' : open + ' Lieder'} zum Spielen` : 'Echte Lieder vom Blatt'}</small></button>`;
+  return `<button class="btn play songtile" data-act="songs"><b>Liederbuch${CONFIG.beta ? ' <span class="betatag">Beta</span>' : ''}</b><small>${done ? `${done} von ${all.length} Liedern${own ? ` · ${own} ${own === 1 ? 'eigenes' : 'eigene'}` : ''}` : open ? `${open === 1 ? '1 Lied' : open + ' Lieder'} zum Spielen` : 'Echte Lieder vom Blatt'}</small></button>`;
 }
 export function songBook(app) {
   if (app.needFull && app.needFull('Das Liederbuch')) return;

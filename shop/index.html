@@ -144,6 +144,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .spinner{width:54px;height:54px;border:8px solid #E3D5B8;border-top-color:var(--k);border-radius:50%;animation:spin 1s linear infinite;margin:18px auto}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}.pcphoto{margin:6px 0 10px}.pcphoto summary{cursor:pointer;font-weight:700;padding:6px 0}.pcphoto img{display:block;max-width:100%;max-height:60vh;border:3px solid var(--k);margin-top:6px}.petcard .tip{font-size:15px;line-height:1.3;max-width:520px}#stage.phone:not(.port) .petcard > [data-pet] canvas{height:84px !important;width:auto !important}#stage.phone:not(.port) .petcard .lead{font-size:17px}#stage.phone:not(.port) .petcard .btn{margin-top:4px}.pwstep{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#FFF7DD;border:3px solid var(--k);padding:6px 10px;margin:6px 0}.pwstep span{font-size:18px}.pwl{margin:4px 0 8px}.offers .card{padding:10px 14px 14px;margin:0}.offers .card h3{margin:0}.offers .card p{margin:2px 0 8px}.offers .card .small{font-size:18px}.offers .bigno{white-space:nowrap}.offers .card.best{box-shadow:6px 6px 0 var(--k),inset 0 0 0 3px var(--ye)}
 .muted.small{font-size:16px;margin:6px 0}.coderow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:52px}.coderow .tlink{margin:0;padding:6px 0}#codeBox{display:inline-flex;gap:8px;align-items:center}#codeBox[hidden]{display:none}#codeBox input{font:inherit;font-size:20px;padding:6px 10px;border:4px solid var(--k);width:220px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .pwfoot .legal{margin:0;width:100%;text-align:center}.pwfoot{justify-content:center}
+.betatag{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;letter-spacing:.04em;color:#26364B;background:#FFC94D;border:2px solid #26364B;border-radius:999px;padding:1px 7px;vertical-align:middle;white-space:nowrap}.betabox{margin:22px auto 0;max-width:560px;background:#FFF6D8;border:3px solid #26364B;box-shadow:4px 4px 0 #26364B;padding:10px 16px;text-align:left;font-size:17px;color:#26364B}.betabox b{font-size:18px}.betabox ul{margin:6px 0 0;padding-left:20px}.betabox li{margin:3px 0}
 .lockfull{display:inline-block;margin-left:6px;font-size:14px;font-weight:700;background:var(--ye);border:2px solid var(--k);padding:0 6px;vertical-align:middle}
 #stage.phone:not(.port) .pwl{font-size:17px;line-height:1.3}#stage.phone:not(.port) .offers .bigno{font-size:28px}#stage.phone:not(.port) .offers .card .small{font-size:15px}#stage.port .offers{grid-template-columns:1fr 1fr;gap:10px}#stage.port .offers .bigno{font-size:26px}
 .tlink{margin-top:18px;background:none;border:0;font:inherit;font-size:20px;font-weight:700;color:var(--cream);text-decoration:underline;text-underline-offset:4px;padding:10px 14px;cursor:pointer;text-shadow:2px 2px 0 var(--k)}
@@ -4163,7 +4164,7 @@ window.NB_ROOT="../";
   }
   function songTile(p) {
     const all = songs(), open = all.filter((s) => songOpen(p, s)).length, done2 = played(p), own = CONFIG.beta ? pieces(p).length : 0;
-    return `<button class="btn play songtile" data-act="songs"><b>Liederbuch</b><small>${done2 ? `${done2} von ${all.length} Liedern${own ? ` \xB7 ${own} ${own === 1 ? "eigenes" : "eigene"}` : ""}` : open ? `${open === 1 ? "1 Lied" : open + " Lieder"} zum Spielen` : "Echte Lieder vom Blatt"}</small></button>`;
+    return `<button class="btn play songtile" data-act="songs"><b>Liederbuch${CONFIG.beta ? ' <span class="betatag">Beta</span>' : ""}</b><small>${done2 ? `${done2} von ${all.length} Liedern${own ? ` \xB7 ${own} ${own === 1 ? "eigenes" : "eigene"}` : ""}` : open ? `${open === 1 ? "1 Lied" : open + " Lieder"} zum Spielen` : "Echte Lieder vom Blatt"}</small></button>`;
   }
   function songBook(app) {
     if (app.needFull && app.needFull("Das Liederbuch")) return;
@@ -5568,11 +5569,11 @@ window.NB_ROOT="../";
   function pieceShelf(p) {
     if (!CONFIG.beta) return "";
     const list = pieces(p);
-    return `<div class="shelf"><h3>Meine St\xFCcke</h3><div class="nodes songs">${list.map((s) => {
+    return `<div class="shelf"><h3>Meine St\xFCcke <span class="betatag">Beta</span></h3><div class="nodes songs">${list.map((s) => {
       const r = songRec(p, "p-" + s.id);
       return `<button class="node song own ${r.step ? "done" : ""}" data-act="piece" data-id="${s.id}"><b>${esc(s.title)}</b><small>${clefInfo(s)}</small><span class="srow"><small>Der Reihe nach</small>${stars(r.step)}</span><span class="srow"><small>Im Tempo</small>${stars(r.tempo)}</span></button>`;
     }).join("")}
-    ${list.length < MAX_PIECES ? `<button class="node song add" data-act="newpiece"><span class="plus" aria-hidden="true">+</span><b>Eigenes St\xFCck</b><small>\xDCbe genau die Noten aus dem St\xFCck, das du gerade spielst.</small></button>` : ""}</div></div>`;
+    ${list.length < MAX_PIECES ? `<button class="node song add" data-act="newpiece"><span class="plus" aria-hidden="true">+</span><b>Eigenes St\xFCck <span class="betatag">Beta</span></b><small>Auch vom Foto. \xDCbe genau die Noten aus dem St\xFCck, das du gerade spielst.</small></button>` : ""}</div></div>`;
   }
   function takePending(app) {
     const s = app.pendingPiece;
@@ -8744,7 +8745,7 @@ window.NB_ROOT="../";
     const acc = !accountsOn() ? "" : signed.length ? `<p class="tsigned">Angemeldet als <b>${signed.map((p) => esc(p.acct.name)).join(", ")}</b></p>` : '<button class="tlink" data-act="acc">Ich habe schon ein Konto</button>';
     app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBR\xDCCKE</div><p class="sub">Ein Abenteuer auf f\xFCnf Linien</p>
     <div class="tmain"><button class="btn big" data-act="go">${has ? "Weiterspielen" : "Neues Spiel"}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ""}</div>${acc}
-    <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, {
+    <button class="tlink" data-act="info">Info und Datenschutz</button>${CONFIG.beta ? `<div class="betabox" id="betaBox"><b>Beta-Funktionen zum Ausprobieren</b> <span class="betatag">Beta</span><ul><li><b>\u{1F50A} Vorlesen:</b> Knopf \u201EVorlesen\u201C oben auf jeder Level-Karte (automatisch: Einstellungen).</li><li><b>\u{1F3B5} Eigene St\xFCcke, auch vom Foto:</b> Karte \u2192 unten \u201ELiederbuch\u201C \u2192 \u201EEigenes St\xFCck\u201C.</li></ul></div>` : ""}</div>`, {
       acc: () => {
         app.audio.ensure();
         loginForm(app, () => title(app));
@@ -9444,7 +9445,7 @@ window.NB_ROOT="../";
     const p = app.profile, mic = { on: "an", off: "noch nicht eingeschaltet", denied: "nicht erlaubt", unsupported: "hier nicht verf\xFCgbar" }[app.audio.micState];
     const tg = (act, on, label3, hint) => `<button class="toggle ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label3}</b><small>${hint}</small></span></button>`;
     app.screen(`<div class="maphead"><h2>Einstellungen</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="setgrid">
-    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, "Texte automatisch vorlesen", "Geschichte und Aufgaben werden vorgelesen") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
+    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, 'Texte automatisch vorlesen <span class="betatag">Beta</span>', "Geschichte und Aufgaben werden vorgelesen") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
     <div class="card"><h3>Mikrofon</h3><p>Mikrofon: <b>${mic}</b></p><p>Kammerton: <b>${Math.round(p.a4 * 10) / 10} Hz</b></p><button class="btn sm" data-act="cal">Mikrofon testen und ${INSTR.name} einstimmen</button> <button class="btn sm" data-act="lvl">Nur Pegel anpassen</button><p class="muted">Pegel: ${(app.state.micGain || 1) > 1.2 ? `${String(app.state.micGain).replace(".", ",")}-fach verst\xE4rkt` : "normal"} (gilt f\xFCr dieses Ger\xE4t)</p><h3>Einstieg</h3><button class="btn sm" data-act="place">Einstufung machen</button><p class="muted">Ein kurzer Test findet heraus, welche Level du \xFCberspringen kannst.</p></div>
     ${accountsOn() ? `<div class="card"><h3>Konto</h3>${p.acct ? `<p>Angemeldet als <b>${esc(p.acct.name)}</b>.</p><p class="muted">${p.acct.expired ? "Bitte neu anmelden." : p.acct.err ? "Noch nicht gesichert \u2013 das Spiel versucht es sp\xE4ter nochmal." : `Online gesichert ${ago(p.acct.at)}.`}</p>` : "<p>Sichere deinen Spielstand online und spiele auf jedem Ger\xE4t weiter.</p>"}<button class="btn sm ${p.acct ? "" : "go"}" data-act="acc">${p.acct ? "Konto verwalten" : "Konto anlegen oder anmelden"}</button></div>` : ""}
     ${CONFIG.apiUrl ? `<div class="card"><h3>Feedback und W\xFCnsche</h3><p>Was gef\xE4llt dir, was fehlt dir? Deine W\xFCnsche entscheiden mit, was als N\xE4chstes gebaut wird.</p><button class="btn sm go" data-act="fb">Feedback geben</button> <button class="btn sm" data-act="fbprob">Problem melden</button></div>` : ""}
@@ -11671,7 +11672,7 @@ window.NB_ROOT="../";
         const parts = canSpeak() ? [...sc.querySelectorAll("[data-read]")].filter((x) => hasClip(x.innerText)) : [];
         if (parts.length) {
           const sheet = sc.firstElementChild, text = () => parts.map((x) => x.innerText);
-          const btn = (c) => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">\u{1F50A}</span> Vorlesen</button>`, row = sheet.querySelector(".story") && sheet.querySelector(".row");
+          const btn = (c) => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">\u{1F50A}</span> Vorlesen<span class="betatag">Beta</span></button>`, row = sheet.querySelector(".story") && sheet.querySelector(".row");
           if (row) row.insertAdjacentHTML("afterbegin", btn("inrow"));
           else sheet.insertAdjacentHTML("afterbegin", btn(""));
           const rb = sheet.querySelector(".readbtn");
