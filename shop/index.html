@@ -144,6 +144,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .spinner{width:54px;height:54px;border:8px solid #E3D5B8;border-top-color:var(--k);border-radius:50%;animation:spin 1s linear infinite;margin:18px auto}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}.pcphoto{margin:6px 0 10px}.pcphoto summary{cursor:pointer;font-weight:700;padding:6px 0}.pcphoto img{display:block;max-width:100%;max-height:60vh;border:3px solid var(--k);margin-top:6px}.petcard .tip{font-size:15px;line-height:1.3;max-width:520px}#stage.phone:not(.port) .petcard > [data-pet] canvas{height:84px !important;width:auto !important}#stage.phone:not(.port) .petcard .lead{font-size:17px}#stage.phone:not(.port) .petcard .btn{margin-top:4px}.pwstep{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#FFF7DD;border:3px solid var(--k);padding:6px 10px;margin:6px 0}.pwstep span{font-size:18px}.pwl{margin:4px 0 8px}.offers .card{padding:10px 14px 14px;margin:0}.offers .card h3{margin:0}.offers .card p{margin:2px 0 8px}.offers .card .small{font-size:18px}.offers .bigno{white-space:nowrap}.offers .card.best{box-shadow:6px 6px 0 var(--k),inset 0 0 0 3px var(--ye)}
 .muted.small{font-size:16px;margin:6px 0}.coderow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:52px}.coderow .tlink{margin:0;padding:6px 0}#codeBox{display:inline-flex;gap:8px;align-items:center}#codeBox[hidden]{display:none}#codeBox input{font:inherit;font-size:20px;padding:6px 10px;border:4px solid var(--k);width:220px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .pwfoot .legal{margin:0;width:100%;text-align:center}.pwfoot{justify-content:center}
+.betatag{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;letter-spacing:.04em;color:#26364B;background:#FFC94D;border:2px solid #26364B;border-radius:999px;padding:1px 7px;vertical-align:middle;white-space:nowrap}.betabox{margin:22px auto 0;max-width:560px;background:#FFF6D8;border:3px solid #26364B;box-shadow:4px 4px 0 #26364B;padding:10px 16px;text-align:left;font-size:17px;color:#26364B}.betabox b{font-size:18px}.betabox ul{margin:6px 0 0;padding-left:20px}.betabox li{margin:3px 0}
 .lockfull{display:inline-block;margin-left:6px;font-size:14px;font-weight:700;background:var(--ye);border:2px solid var(--k);padding:0 6px;vertical-align:middle}
 #stage.phone:not(.port) .pwl{font-size:17px;line-height:1.3}#stage.phone:not(.port) .offers .bigno{font-size:28px}#stage.phone:not(.port) .offers .card .small{font-size:15px}#stage.port .offers{grid-template-columns:1fr 1fr;gap:10px}#stage.port .offers .bigno{font-size:26px}
 .tlink{margin-top:18px;background:none;border:0;font:inherit;font-size:20px;font-weight:700;color:var(--cream);text-decoration:underline;text-underline-offset:4px;padding:10px 14px;cursor:pointer;text-shadow:2px 2px 0 var(--k)}
@@ -1797,6 +1798,8 @@ window.NB_ROOT="../";
       API_URL = "https://notenbruecke-api.notenbruecke.workers.dev";
       CONFIG = {
         shop: typeof window !== "undefined" && !!window.NB_SHOP,
+        beta: typeof window !== "undefined" && !!window.NB_BETA,
+        // Beta-Fassung unter /beta/: gleiches Spiel und Konto, dazu Funktionen zum Ausprobieren (eigene Stücke, Vorlesen)
         root: typeof window !== "undefined" && window.NB_ROOT != null ? window.NB_ROOT : typeof window !== "undefined" && window.NB_SHOP ? "../" : "",
         // Weg zur Hauptadresse (für Rechtsseiten, Service Worker)
         freeCount: 5,
@@ -4160,8 +4163,8 @@ window.NB_ROOT="../";
     return { id: "lied-" + song2.id, type: "song", song: song2, mode, bpm: bpm || song2.bpm, title: song2.title, theme: "abend", clef: "treble", notes: song2.keys, fresh: [] };
   }
   function songTile(p) {
-    const all = songs(), open = all.filter((s) => songOpen(p, s)).length, done2 = played(p), own = pieces(p).length;
-    return `<button class="btn play songtile" data-act="songs"><b>Liederbuch</b><small>${done2 ? `${done2} von ${all.length} Liedern${own ? ` \xB7 ${own} ${own === 1 ? "eigenes" : "eigene"}` : ""}` : open ? `${open === 1 ? "1 Lied" : open + " Lieder"} zum Spielen` : "Echte Lieder vom Blatt"}</small></button>`;
+    const all = songs(), open = all.filter((s) => songOpen(p, s)).length, done2 = played(p), own = CONFIG.beta ? pieces(p).length : 0;
+    return `<button class="btn play songtile" data-act="songs"><b>Liederbuch${CONFIG.beta ? ' <span class="betatag">Beta</span>' : ""}</b><small>${done2 ? `${done2} von ${all.length} Liedern${own ? ` \xB7 ${own} ${own === 1 ? "eigenes" : "eigene"}` : ""}` : open ? `${open === 1 ? "1 Lied" : open + " Lieder"} zum Spielen` : "Echte Lieder vom Blatt"}</small></button>`;
   }
   function songBook(app) {
     if (app.needFull && app.needFull("Das Liederbuch")) return;
@@ -4233,6 +4236,7 @@ window.NB_ROOT="../";
       init_songs();
       init_pieceui();
       init_piece();
+      init_config();
       played = (p) => songs().filter((s) => songRec(p, s.id).step > 0).length;
     }
   });
@@ -5563,12 +5567,13 @@ window.NB_ROOT="../";
     return `${s.set.length} verschiedene Noten \xB7 ${cs.size > 1 ? "Violin- und Bassschl\xFCssel" : clefWord([...cs][0])}`;
   }
   function pieceShelf(p) {
+    if (!CONFIG.beta) return "";
     const list = pieces(p);
-    return `<div class="shelf"><h3>Meine St\xFCcke</h3><div class="nodes songs">${list.map((s) => {
+    return `<div class="shelf"><h3>Meine St\xFCcke <span class="betatag">Beta</span></h3><div class="nodes songs">${list.map((s) => {
       const r = songRec(p, "p-" + s.id);
       return `<button class="node song own ${r.step ? "done" : ""}" data-act="piece" data-id="${s.id}"><b>${esc(s.title)}</b><small>${clefInfo(s)}</small><span class="srow"><small>Der Reihe nach</small>${stars(r.step)}</span><span class="srow"><small>Im Tempo</small>${stars(r.tempo)}</span></button>`;
     }).join("")}
-    ${list.length < MAX_PIECES ? `<button class="node song add" data-act="newpiece"><span class="plus" aria-hidden="true">+</span><b>Eigenes St\xFCck</b><small>\xDCbe genau die Noten aus dem St\xFCck, das du gerade spielst.</small></button>` : ""}</div></div>`;
+    ${list.length < MAX_PIECES ? `<button class="node song add" data-act="newpiece"><span class="plus" aria-hidden="true">+</span><b>Eigenes St\xFCck <span class="betatag">Beta</span></b><small>Auch vom Foto. \xDCbe genau die Noten aus dem St\xFCck, das du gerade spielst.</small></button>` : ""}</div></div>`;
   }
   function takePending(app) {
     const s = app.pendingPiece;
@@ -6207,6 +6212,7 @@ window.NB_ROOT="../";
       init_training();
       init_stats();
       init_omr();
+      init_config();
       SLOT = 22;
       X0 = 40;
       freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -6448,7 +6454,7 @@ window.NB_ROOT="../";
       plain = (t) => String(t || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
       hasClip = (text) => CLIPS.has(clipKey(text));
       url = (k) => (typeof window !== "undefined" && window.NB_ROOT || "") + "vorlesen/" + k + ".mp3";
-      canSpeak = () => typeof window !== "undefined" && typeof window.Audio === "function" && CLIPS.size > 0;
+      canSpeak = () => typeof window !== "undefined" && !!window.NB_BETA && typeof window.Audio === "function" && CLIPS.size > 0;
       SILENCE = "data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
       el = null;
       queue2 = [];
@@ -8739,7 +8745,7 @@ window.NB_ROOT="../";
     const acc = !accountsOn() ? "" : signed.length ? `<p class="tsigned">Angemeldet als <b>${signed.map((p) => esc(p.acct.name)).join(", ")}</b></p>` : '<button class="tlink" data-act="acc">Ich habe schon ein Konto</button>';
     app.screen(`<div class="title"><div class="logo">DIE<br>NOTENBR\xDCCKE</div><p class="sub">Ein Abenteuer auf f\xFCnf Linien</p>
     <div class="tmain"><button class="btn big" data-act="go">${has ? "Weiterspielen" : "Neues Spiel"}</button>${has ? '<button class="btn" data-act="quick">Freies Training</button>' : ""}</div>${acc}
-    <button class="tlink" data-act="info">Info und Datenschutz</button></div>`, {
+    <button class="tlink" data-act="info">Info und Datenschutz</button>${CONFIG.beta ? `<div class="betabox" id="betaBox"><b>Beta-Funktionen zum Ausprobieren</b> <span class="betatag">Beta</span><ul><li><b>\u{1F50A} Vorlesen:</b> Knopf \u201EVorlesen\u201C oben auf jeder Level-Karte (automatisch: Einstellungen).</li><li><b>\u{1F3B5} Eigene St\xFCcke, auch vom Foto:</b> Karte \u2192 unten \u201ELiederbuch\u201C \u2192 \u201EEigenes St\xFCck\u201C.</li></ul></div>` : ""}</div>`, {
       acc: () => {
         app.audio.ensure();
         loginForm(app, () => title(app));
@@ -9439,7 +9445,7 @@ window.NB_ROOT="../";
     const p = app.profile, mic = { on: "an", off: "noch nicht eingeschaltet", denied: "nicht erlaubt", unsupported: "hier nicht verf\xFCgbar" }[app.audio.micState];
     const tg = (act, on, label3, hint) => `<button class="toggle ${on ? "on" : ""}" role="switch" aria-checked="${on}" data-act="${act}"><i></i><span><b>${label3}</b><small>${hint}</small></span></button>`;
     app.screen(`<div class="maphead"><h2>Einstellungen</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="setgrid">
-    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, "Texte automatisch vorlesen", "Geschichte und Aufgaben werden vorgelesen") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
+    <div class="card"><h3>Spielen</h3>${tg("mode", p.mode === "profi", "Profi-Spielart", "Stoppuhr, Serien und weniger Tipps")}${tg("keys", p.keys, INSTR.pad, INSTR.padDesc)}${tg("mute", !app.audio.muted, "Ton", "Alles an oder aus: Musik, Spielkl\xE4nge, Erfolgsmelodie")}${tg("music", p.music !== false, "Titelmusik", "L\xE4uft nur in den Men\xFCs, nie im Level")}${canSpeak() ? tg("read", !!p.read, 'Texte automatisch vorlesen <span class="betatag">Beta</span>', "Geschichte und Aufgaben werden vorgelesen") : ""}<button class="btn sm" data-act="song">Titelmusik: ${(SONGS[app.state.song] || SONGS.tanz).name} (wechseln)</button> <button class="btn sm" data-act="goal">Tagesziel: ${p.goal || 5} Minuten (\xE4ndern)</button> <button class="btn sm" data-act="instr">Instrument: ${INSTR.name} (wechseln)</button></div>
     <div class="card"><h3>Mikrofon</h3><p>Mikrofon: <b>${mic}</b></p><p>Kammerton: <b>${Math.round(p.a4 * 10) / 10} Hz</b></p><button class="btn sm" data-act="cal">Mikrofon testen und ${INSTR.name} einstimmen</button> <button class="btn sm" data-act="lvl">Nur Pegel anpassen</button><p class="muted">Pegel: ${(app.state.micGain || 1) > 1.2 ? `${String(app.state.micGain).replace(".", ",")}-fach verst\xE4rkt` : "normal"} (gilt f\xFCr dieses Ger\xE4t)</p><h3>Einstieg</h3><button class="btn sm" data-act="place">Einstufung machen</button><p class="muted">Ein kurzer Test findet heraus, welche Level du \xFCberspringen kannst.</p></div>
     ${accountsOn() ? `<div class="card"><h3>Konto</h3>${p.acct ? `<p>Angemeldet als <b>${esc(p.acct.name)}</b>.</p><p class="muted">${p.acct.expired ? "Bitte neu anmelden." : p.acct.err ? "Noch nicht gesichert \u2013 das Spiel versucht es sp\xE4ter nochmal." : `Online gesichert ${ago(p.acct.at)}.`}</p>` : "<p>Sichere deinen Spielstand online und spiele auf jedem Ger\xE4t weiter.</p>"}<button class="btn sm ${p.acct ? "" : "go"}" data-act="acc">${p.acct ? "Konto verwalten" : "Konto anlegen oder anmelden"}</button></div>` : ""}
     ${CONFIG.apiUrl ? `<div class="card"><h3>Feedback und W\xFCnsche</h3><p>Was gef\xE4llt dir, was fehlt dir? Deine W\xFCnsche entscheiden mit, was als N\xE4chstes gebaut wird.</p><button class="btn sm go" data-act="fb">Feedback geben</button> <button class="btn sm" data-act="fbprob">Problem melden</button></div>` : ""}
@@ -9636,7 +9642,7 @@ window.NB_ROOT="../";
       location.href = r.url;
     };
     app.screen(`<div class="maphead"><div><small class="kicker">F\xFCr Eltern</small><h2>Weiterspielen mit der Vollversion</h2></div><button class="btn sm" data-act="back">Zur\xFCck</button></div>
-    <p class="lead pwl">${app.licensed && isFinite(app.accessUntil) ? `Deine Vollversion ist bis zum ${day(app.accessUntil)} freigeschaltet. Mit einem Abo geht es danach ohne Unterbrechung weiter.` : what ? `<b>${esc(what)}</b> geh\xF6rt zur Vollversion.` : app.freeLeft ? `Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft \u2013 super!`} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschl\xFCssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder, eigene St\xFCcke und freies Training.</p>
+    <p class="lead pwl">${app.licensed && isFinite(app.accessUntil) ? `Deine Vollversion ist bis zum ${day(app.accessUntil)} freigeschaltet. Mit einem Abo geht es danach ohne Unterbrechung weiter.` : what ? `<b>${esc(what)}</b> geh\xF6rt zur Vollversion.` : app.freeLeft ? `Zum Ausprobieren sind die ersten ${CONFIG.freeCount} Level der ersten Welt frei.` : `Die ${CONFIG.freeCount} Probe-Level sind geschafft \u2013 super!`} Mit der Vollversion geht es weiter: alle Welten mit ${n} Leveln, Bassschl\xFCssel und Vorzeichen, Gitarre, Tagesaufgabe mit Eiern, Endlos-Modus, Lieder${CONFIG.beta ? ", eigene St\xFCcke" : ""} und freies Training.</p>
     ${a ? "" : `<div class="pwstep"><span><b>1.</b> Konto anlegen (kostenlos) \u2013 <b>2.</b> Abo w\xE4hlen</span><button class="btn sm go" data-act="acct">Konto anlegen</button></div>`}
     <div class="offers"><div class="card"><h3>Monat</h3><p class="bigno">${CONFIG.priceMonth.replace(" ", "&nbsp;")}</p><p class="small">pro Monat, monatlich k\xFCndbar</p>${buy("Abo starten", "month")}</div>
     <div class="card best"><h3>Jahr</h3><p class="bigno">${CONFIG.priceYear.replace(" ", "&nbsp;")}</p><p class="small">pro Jahr \u2013 nur ${(parseFloat(CONFIG.priceYear.replace(",", ".")) / 12).toFixed(2).replace(".", ",")}&nbsp;\u20AC im Monat</p>${buy("Abo starten", "year")}</div></div>
@@ -9701,15 +9707,15 @@ window.NB_ROOT="../";
   }
   function about(app, back) {
     app.screen(`<div class="maphead"><h2>Info und Datenschutz</h2><button class="btn sm" data-act="back">Zur\xFCck</button></div><div class="book">
-    <h3>Die Notenbr\xFCcke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre, entwickelt von ${esc(ANBIETER.name)} mit musikp\xE4dagogischem Fachwissen. Version ${VERSION}${CONFIG.shop ? "" : " \xB7 Test-Fassung"}.</p>
+    <h3>Die Notenbr\xFCcke</h3><p>Ein Lernspiel zum Notenlesen am Klavier und auf der Gitarre, entwickelt von ${esc(ANBIETER.name)} mit musikp\xE4dagogischem Fachwissen. Version ${VERSION}${CONFIG.beta ? " \xB7 Beta-Fassung mit Funktionen zum Ausprobieren" : CONFIG.shop ? "" : " \xB7 Test-Fassung"}.</p>
     <h3>Datenschutz in K\xFCrze</h3><p><b>Mikrofon:</b> Das Spiel wertet den Ton direkt auf diesem Ger\xE4t aus, um die gespielte Note zu erkennen. Es wird nichts aufgenommen, gespeichert oder \xFCbertragen.</p>
     <p><b>Spielst\xE4nde ohne Konto:</b> Name, Fortschritt und \xDCbungszeiten liegen nur im Browser dieses Ger\xE4ts. Sie verlassen das Ger\xE4t nur, wenn du selbst einen Code, QR-Code oder Link weitergibst.</p>
-    <p><b>Eigene St\xFCcke:</b> Eine Noten-Datei, die du l\xE4dst, wird nur auf diesem Ger\xE4t gelesen und nirgendwohin geschickt. Die Noten des St\xFCcks geh\xF6ren danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des St\xFCcks.</p>
+    ${CONFIG.beta ? "<p><b>Eigene St\xFCcke:</b> Eine Noten-Datei, die du l\xE4dst, wird nur auf diesem Ger\xE4t gelesen und nirgendwohin geschickt. Die Noten des St\xFCcks geh\xF6ren danach zu deinem Spielstand. In einem Link zum Teilen stecken nur die Noten und der Name des St\xFCcks.</p>" : ""}
     ${CONFIG.apiUrl ? `<p><b>Mit Konto (freiwillig):</b> Gespeichert werden Benutzername, Passwort (nur als nicht umkehrbarer Hash, also f\xFCr niemanden lesbar), auf Wunsch eine E-Mail-Adresse sowie der Spielstand (Fortschritt, \xDCbungszeiten, Einstellungen). Die Daten liegen in einer Datenbank beim Dienst Cloudflare und sind nur f\xFCr den Anbieter der Notenbr\xFCcke einsehbar. Sie werden nicht weitergegeben. Auf Wunsch l\xF6schen wir das Konto jederzeit${ANBIETER.email ? ` \u2013 kurze E-Mail an ${esc(ANBIETER.email)} gen\xFCgt` : ""}. Es werden keine Cookies verwendet.</p>${CONFIG.shop && CONFIG.payments ? "<p><b>Abo (freiwillig):</b> Bezahlt wird \xFCber Stripe. Deine Zahlungsdaten gibst du nur dort ein, wir sehen sie nicht. Wir erfahren den Stand des Abos und die E-Mail-Adresse, die du beim Bezahlen angibst. An diese Adresse schicken wir zum Beispiel die Best\xE4tigung einer K\xFCndigung.</p>" : ""}
     <p><b>Z\xE4hlung:</b> Anonym wird gez\xE4hlt, was wie oft und wie lange gespielt wird, wo es hakt (zum Beispiel oft falsche Noten oder Probleme mit dem Mikrofon) und mit welchem Ger\xE4tetyp und Browser \u2013 ohne Namen, ohne Cookies, ohne Ger\xE4te-Kennung. Auf dem Server landen nur Tagessummen. St\xFCrzt das Spiel ab, wird die technische Fehlermeldung mit Version und Ger\xE4tetyp gemeldet.</p><p><b>Feedback (freiwillig):</b> Sterne, W\xFCnsche und dein Text kommen ohne Name und Konto an, zusammen mit Version, Ger\xE4tetyp, Instrument und grob, wie weit du im Spiel bist.</p>` : "<p><b>Z\xE4hlung:</b> Derzeit wird nichts gez\xE4hlt und nichts an Dritte gesendet.</p>"}
     <p><b>Bereitstellung:</b> Die Seite wird \xFCber GitHub Pages ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse.</p>
     <h3>Verantwortlich</h3><p>${esc(ANBIETER.name)}${ANBIETER.email ? ` \xB7 ${esc(ANBIETER.email)}` : ""}</p>${legalLinks()}
-    <h3>Quellen</h3><p>Schriften: Atkinson Hyperlegible und Press Start 2P (SIL Open Font License). Notenschl\xFCssel aus Noto Music (SIL Open Font License). QR-Code: qrcode-generator (MIT-Lizenz). Vorlesestimme: mit dem Sprachmodell Kartoffel-Orpheus von Sebastian Bodza erzeugt \u2013 Built with Llama (Llama 3.2 Community License); Klang-Decoder SNAC (MIT-Lizenz). Musik und Grafik entstanden eigens f\xFCr dieses Spiel. Die Melodien in den Leveln sind \xFCberlieferte Lieder sowie Werke von Beethoven.</p></div>`, { back }, "wide");
+    <h3>Quellen</h3><p>Schriften: Atkinson Hyperlegible und Press Start 2P (SIL Open Font License). Notenschl\xFCssel aus Noto Music (SIL Open Font License). QR-Code: qrcode-generator (MIT-Lizenz).${CONFIG.beta ? " Vorlesestimme: mit dem Sprachmodell Kartoffel-Orpheus von Sebastian Bodza erzeugt \u2013 Built with Llama (Llama 3.2 Community License); Klang-Decoder SNAC (MIT-Lizenz)." : ""} Musik und Grafik entstanden eigens f\xFCr dieses Spiel. Die Melodien in den Leveln sind \xFCberlieferte Lieder sowie Werke von Beethoven.</p></div>`, { back }, "wide");
   }
   var idsOf, worldIds, seenKey, esc, crown, CROWN_NAME, stars, safeN, day, standalone, isApple, VERSION;
   var init_screens = __esm({
@@ -9765,7 +9771,7 @@ window.NB_ROOT="../";
       day = (t) => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.32 \xB7 12.12.2026";
+      VERSION = "2.33 \xB7 12.12.2026";
     }
   });
 
@@ -11407,6 +11413,10 @@ window.NB_ROOT="../";
           if (done2()) this.toast("Abo aktiv \u2013 alle Welten sind offen. Viel Spa\xDF!");
           else if (this.licensed) this.toast("Vollversion freigeschaltet. Viel Spa\xDF!");
         })();
+      } else if (h.startsWith("#p=") && !CONFIG.beta) {
+        track("stueck/zur-beta");
+        flushStats();
+        location.replace(CONFIG.root + "beta/" + location.hash);
       } else if (h.startsWith("#p=")) {
         clear();
         try {
@@ -11662,7 +11672,7 @@ window.NB_ROOT="../";
         const parts = canSpeak() ? [...sc.querySelectorAll("[data-read]")].filter((x) => hasClip(x.innerText)) : [];
         if (parts.length) {
           const sheet = sc.firstElementChild, text = () => parts.map((x) => x.innerText);
-          const btn = (c) => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">\u{1F50A}</span> Vorlesen</button>`, row = sheet.querySelector(".story") && sheet.querySelector(".row");
+          const btn = (c) => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">\u{1F50A}</span> Vorlesen<span class="betatag">Beta</span></button>`, row = sheet.querySelector(".story") && sheet.querySelector(".row");
           if (row) row.insertAdjacentHTML("afterbegin", btn("inrow"));
           else sheet.insertAdjacentHTML("afterbegin", btn(""));
           const rb = sheet.querySelector(".readbtn");

@@ -16,7 +16,8 @@ export const plain = t => String(t || '').replace(/<[^>]*>/g, '').replace(/&nbsp
 export function clipKey(text) { const s = plain(text); let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
 export const hasClip = text => CLIPS.has(clipKey(text));
 const url = k => (typeof window !== 'undefined' && window.NB_ROOT || '') + 'vorlesen/' + k + '.mp3';
-export const canSpeak = () => typeof window !== 'undefined' && typeof window.Audio === 'function' && CLIPS.size > 0;
+// Vorlesen gibt es vorerst nur in der Beta-Fassung (/beta/). Aufnahmen und Code bleiben, im offiziellen Spiel ist es nur ausgeblendet.
+export const canSpeak = () => typeof window !== 'undefined' && !!window.NB_BETA && typeof window.Audio === 'function' && CLIPS.size > 0;
 
 // Ein einziges Audio-Element: Einmal per Fingertipp gestartet, darf es auf iPhone/iPad danach auch von selbst weiterspielen.
 // Darum spielt es beim Start sofort ein winziges Stück Stille und bekommt die Aufnahme erst danach.
