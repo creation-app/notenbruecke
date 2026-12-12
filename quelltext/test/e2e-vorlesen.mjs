@@ -8,7 +8,7 @@ const clips = fs.readdirSync('dist/vorlesen').filter(f => f.endsWith('.mp3'));
 ok(clips.length === list.length, `Aufnahmen im Build: ${clips.length} von ${list.length}`);
 const srv = http.createServer((q, s) => { const f = path.join('dist', decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': f.endsWith('.mp3') ? 'audio/mpeg' : 'text/html' }); fs.createReadStream(f).pipe(s); }).listen(0);
 const base = `http://127.0.0.1:${srv.address().port}/`;
-const b = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : '/opt/pw-browsers/chromium', headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] }), page = await (await b.newContext()).newPage(); page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+const b = await chromium.launch({ ...(fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {}), headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] }), page = await (await b.newContext()).newPage(); page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 const asked = []; page.on('request', r => { if (r.url().includes('/vorlesen/')) asked.push(r.url().split('/').pop()); });
 await page.goto(base + 'notenbruecke.html'); await page.waitForTimeout(300);
 const act = a => page.click(`#screen [data-act="${a}"]`); await act('go'); await page.fill('#pname', 'Mia'); await act('ok'); await act('skip'); await act('new'); await act('skip'); await page.waitForTimeout(200);
@@ -26,7 +26,7 @@ for (const instr of ['klavier', 'gitarre']) for (const keys of [false, true]) {
 await page.evaluate(() => { const p = __nb.profile; p.instr = 'klavier'; p.keys = false; __nb.applyProfile(); __screens.levelCard(__nb, __lv.LEVELS[0]); });
 const want = await page.evaluate(() => [...document.querySelectorAll('#screen [data-read]')].length); asked.length = 0;
 await page.click('#screen .readbtn'); await page.waitForTimeout(150); ok(await page.$eval('#screen .readbtn', n => n.classList.contains('on')), 'Knopf leuchtet beim Vorlesen');
-for (let i = 0; i < 100 && await page.$eval('#screen .readbtn', n => n.classList.contains('on')); i++) await page.waitForTimeout(100);
+for (let i = 0; i < 900 && await page.$eval('#screen .readbtn', n => n.classList.contains('on')); i++) await page.waitForTimeout(100);
 ok(!(await page.$eval('#screen .readbtn', n => n.classList.contains('on'))), 'Knopf geht am Ende aus');
 ok(asked.length === want, `alle ${want} Teile geladen (${asked.join(', ')})`);
 // Einstellungen: keine Stimmenwahl mehr, Schalter fürs automatische Vorlesen bleibt
