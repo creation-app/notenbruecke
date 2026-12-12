@@ -1,0 +1,752 @@
+[
+ {
+  "key": "017fdba4",
+  "text": "Der Nebel sprüht Zauberzeichen über alle Saiten. Sein letzter Trick!",
+  "speak": "Der Nebel sprüht Zauberzeichen über alle Saiten. Sein letzter Trick!",
+  "wo": "Level ge7"
+ },
+ {
+  "key": "02b14ad3",
+  "text": "Die dickste Saite: das tiefe e, ganz ohne Finger. Tiefer geht es auf der Gitarre nicht.",
+  "speak": "Die dickste Saite: das tiefe e, ganz ohne Finger. Tiefer geht es auf der Gitarre nicht.",
+  "wo": "Level gc5"
+ },
+ {
+  "key": "04d1b553",
+  "text": "Die Notenwesen flüstern dir Wörter zu. Schreib sie mit Noten auf!",
+  "speak": "Die Notenwesen flüstern dir Wörter zu. Schreib sie mit Noten auf!",
+  "wo": "Level h10"
+ },
+ {
+  "key": "05c5f9de",
+  "text": "Die Notenwesen bleiben bei dir. Besuche sie in deiner Sammlung – und komm wieder, damit kein Ton je wieder verstummt.",
+  "speak": "Die Notenwesen bleiben bei dir. Besuche sie in deiner Sammlung, und komm wieder, damit kein Ton je wieder verstummt.",
+  "wo": "klavier Welt 3 Ende"
+ },
+ {
+  "key": "0af9c86a",
+  "text": "Die g-Saite klingt leer wie die Linie, um die sich der Violinschlüssel ringelt. Im 2. Bund wartet das a.",
+  "speak": "Die g-Saite klingt leer wie die Linie, um die sich der Violinschlüssel ringelt. Im 2. Bund wartet das a.",
+  "wo": "Level gb1"
+ },
+ {
+  "key": "0d210a0c",
+  "text": "Zwei Notenwesen rufen leise durch den Nebel: das mittlere c und das g auf der Schlüssel-Linie. Hol sie zurück!",
+  "speak": "Zwei Notenwesen rufen leise durch den Nebel: das mittlere c und das g auf der Schlüssel-Linie. Hol sie zurück!",
+  "wo": "Level h1"
+ },
+ {
+  "key": "0f9b2355",
+  "text": "Der Bassschlüssel ist dein Kompass: Seine zwei Punkte bewachen die Linie, auf der das kleine f wohnt.",
+  "speak": "Der Bassschlüssel ist dein Kompass: Seine zwei Punkte bewachen die Linie, auf der das kleine f wohnt.",
+  "wo": "klavier Welt 2 Anfang"
+ },
+ {
+  "key": "110e85da",
+  "text": "Der Wächter der Tiefe ist riesig und stumm. Das Lied der Tiefsee bringt ihn zum Klingen.",
+  "speak": "Der Wächter der Tiefe ist riesig und stumm. Das Lied der Tiefsee bringt ihn zum Klingen.",
+  "wo": "Level t13"
+ },
+ {
+  "key": "11c854c7",
+  "text": "Der zweite Wächter liebt Kanons. Spiel ihm Bruder Jakob vor – vom mittleren g bis hinunter zum d.",
+  "speak": "Der zweite Wächter liebt Kanons. Spiel ihm Bruder Jakob vor, vom mittleren g bis hinunter zum d.",
+  "wo": "Level gb8"
+ },
+ {
+  "key": "1316c099",
+  "text": "Mit dem letzten tiefen Ton zerreißt der Graue Nebel wie ein alter Vorhang. Dahinter: Farben, Stimmen, Musik.",
+  "speak": "Mit dem letzten tiefen Ton zerreißt der Graue Nebel wie ein alter Vorhang. Dahinter: Farben, Stimmen, Musik.",
+  "wo": "gitarre Welt 3 Ende"
+ },
+ {
+  "key": "19f4e02a",
+  "text": "Der Nebel wehrt sich mit einem Sturm. Zeig ihm, wie schnell du lesen kannst.",
+  "speak": "Der Nebel wehrt sich mit einem Sturm. Zeig ihm, wie schnell du lesen kannst.",
+  "wo": "Level h12"
+ },
+ {
+  "key": "1a178343",
+  "text": "Eine Saite weiter wartet die h-Saite: leer klingt das h, mit dem Zeigefinger das c.",
+  "speak": "Eine Saite weiter wartet die h-Saite: leer klingt das h, mit dem Zeigefinger das c.",
+  "wo": "Level ga4"
+ },
+ {
+  "key": "1a6cb5bc",
+  "text": "Unter dem Tal beginnt die Tiefe. Hier brummen die dunklen Töne der beiden dicken Saiten.",
+  "speak": "Unter dem Tal beginnt die Tiefe. Hier brummen die dunklen Töne der beiden dicken Saiten.",
+  "wo": "gitarre Welt 3 Anfang"
+ },
+ {
+  "key": "1aa55cd3",
+  "text": "Genau in der Mitte, auf einer einzigen kleinen Linie, wohnt das mittlere c. Von dort aus erreichst du beide Welten.",
+  "speak": "Genau in der Mitte, auf einer einzigen kleinen Linie, wohnt das mittlere c. Von dort aus erreichst du beide Welten.",
+  "wo": "klavier Welt 4 Anfang"
+ },
+ {
+  "key": "206c469e",
+  "text": "Lies jede Note und spiele sie auf dem Klavier. Für jede Note hast du nur begrenzt Zeit – und es wird immer knapper. Achte auf eine ruhige Umgebung: Jeder falsche Ton, den das Mikrofon hört, kostet ein Leben. Du hast drei Leben.",
+  "speak": "Lies jede Note und spiele sie auf dem Klavier. Für jede Note hast du nur begrenzt Zeit, und es wird immer knapper. Achte auf eine ruhige Umgebung: Jeder falsche Ton, den das Mikrofon hört, kostet ein Leben. Du hast drei Leben.",
+  "wo": "klavier Endlos jump"
+ },
+ {
+  "key": "21219c4b",
+  "text": "Die große Oktave: Hier wohnen die Töne mit den großen Buchstaben.",
+  "speak": "Die große Oktave: Hier wohnen die Töne mit den großen Buchstaben.",
+  "wo": "Level t9"
+ },
+ {
+  "key": "218e93f1",
+  "text": "Ein Strudel reißt die Noten mit. Halte den Blick auf den Linien.",
+  "speak": "Ein Strudel reißt die Noten mit. Halte den Blick auf den Linien.",
+  "wo": "Level t7"
+ },
+ {
+  "key": "22bf159f",
+  "text": "Hinter dem Meer liegt das Land der Zauberzeichen. Hier trägt mancher Ton ein Zeichen: Das Kreuz hebt ihn einen halben Schritt, das b senkt ihn.",
+  "speak": "Hinter dem Meer liegt das Land der Zauberzeichen. Hier trägt mancher Ton ein Zeichen: Das Kreuz hebt ihn einen halben Schritt, das b senkt ihn.",
+  "wo": "klavier Welt 3 Anfang"
+ },
+ {
+  "key": "2366389d",
+  "text": "Es regnet Noten von drei Saiten. Achte auf die Höhe: Linie oder Zwischenraum?",
+  "speak": "Es regnet Noten von drei Saiten. Achte auf die Höhe: Linie oder Zwischenraum?",
+  "wo": "Level gb2"
+ },
+ {
+  "key": "239daa31",
+  "text": "Es regnet Kreuze! Schau genau hin, bevor du tippst.",
+  "speak": "Es regnet Kreuze! Schau genau hin, bevor du tippst.",
+  "wo": "Level ge3"
+ },
+ {
+  "key": "244e12c0",
+  "text": "Setze jede Note an die richtige Stelle. Es kommen alle Noten dieser Welt – zügig und ohne Fehler! Für Gold: mindestens 11 von 12 beim ersten Versuch und im Schnitt höchstens 6 Sekunden pro Note.",
+  "speak": "Setze jede Note an die richtige Stelle. Es kommen alle Noten dieser Welt, zügig und ohne Fehler! Für Gold: mindestens 11 von 12 beim ersten Versuch und im Schnitt höchstens 6 Sekunden pro Note.",
+  "wo": "klavier Meisterprüfung bau"
+ },
+ {
+  "key": "27a4a90c",
+  "text": "Ihre Noten wohnen unter dem System, auf kleinen Hilfslinien. Zähle sie in Ruhe ab.",
+  "speak": "Ihre Noten wohnen unter dem System, auf kleinen Hilfslinien. Zähle sie in Ruhe ab.",
+  "wo": "gitarre Welt 3 Anfang"
+ },
+ {
+  "key": "2adf0d77",
+  "text": "Lies jede Note und spiele sie auf dem Klavier – es kommen alle Noten dieser Welt, und es gibt keine Tipps. Für Gold: mindestens 15 von 16 beim ersten Versuch und im Schnitt höchstens 3,5 Sekunden pro Note.",
+  "speak": "Lies jede Note und spiele sie auf dem Klavier, es kommen alle Noten dieser Welt, und es gibt keine Tipps. Für Gold: mindestens 15 von 16 beim ersten Versuch und im Schnitt höchstens 3,5 Sekunden pro Note.",
+  "wo": "klavier Meisterprüfung jump"
+ },
+ {
+  "key": "2d8707c0",
+  "text": "Tief unten wird gebaut. Die Notenwesen diktieren, du schreibst.",
+  "speak": "Tief unten wird gebaut. Die Notenwesen diktieren, du schreibst.",
+  "wo": "Level t10"
+ },
+ {
+  "key": "2dcebbc4",
+  "text": "Aus dem Meeresgrund steigen Blasen mit Zauberzeichen. Achte auf das Zeichen vor der Note!",
+  "speak": "Aus dem Meeresgrund steigen Blasen mit Zauberzeichen. Achte auf das Zeichen vor der Note!",
+  "wo": "Level z9"
+ },
+ {
+  "key": "3035cd1b",
+  "text": "Ein Rätsel: Zwei verschiedene Namen, aber dieselbe Taste. gis und as sind Zwillinge.",
+  "speak": "Ein Rätsel: Zwei verschiedene Namen, aber dieselbe Taste. gis und as sind Zwillinge.",
+  "wo": "Level z5"
+ },
+ {
+  "key": "34f45225",
+  "text": "Der zweite Wächter liebt die Stille. Eine Melodie voller Freude vertreibt ihn.",
+  "speak": "Der zweite Wächter liebt die Stille. Eine Melodie voller Freude vertreibt ihn.",
+  "wo": "Level h13"
+ },
+ {
+  "key": "36c864c9",
+  "text": "Schiebe die Note an die richtige Stelle und tippe auf „Setzen“.",
+  "speak": "Schiebe die Note an die richtige Stelle und tippe auf Setzen.",
+  "wo": "klavier Anleitung bau"
+ },
+ {
+  "key": "37d825e1",
+  "text": "Fünf Freunde, fünf Töne nebeneinander. Erst wenn alle da sind, hält die Brücke.",
+  "speak": "Fünf Freunde, fünf Töne nebeneinander. Erst wenn alle da sind, hält die Brücke.",
+  "wo": "Level h4"
+ },
+ {
+  "key": "3a2333a7",
+  "text": "Tippe den Namen der leuchtenden Note, bevor sie das Tor erreicht. 60 Sekunden!",
+  "speak": "Tippe den Namen der leuchtenden Note, bevor sie das Tor erreicht. 60 Sekunden!",
+  "wo": "klavier Anleitung regen"
+ },
+ {
+  "key": "3a686ebc",
+  "text": "Zwischen Himmel und Tiefe spannt sich die größte aller Brücken: zwei Systeme übereinander, oben für die rechte Hand, unten für die linke.",
+  "speak": "Zwischen Himmel und Tiefe spannt sich die größte aller Brücken: zwei Systeme übereinander, oben für die rechte Hand, unten für die linke.",
+  "wo": "klavier Welt 4 Anfang"
+ },
+ {
+  "key": "3c166925",
+  "text": "Ein Nebelwächter versperrt den Weg. Er weicht nur einer ganzen Melodie – spiel sie ihm vor!",
+  "speak": "Ein Nebelwächter versperrt den Weg. Er weicht nur einer ganzen Melodie, spiel sie ihm vor!",
+  "wo": "Level h8"
+ },
+ {
+  "key": "3e60d011",
+  "text": "Die schwarzen Tasten kennt der Nebel am wenigsten. Genau deshalb hat er sich hier verkrochen.",
+  "speak": "Die schwarzen Tasten kennt der Nebel am wenigsten. Genau deshalb hat er sich hier verkrochen.",
+  "wo": "klavier Welt 3 Anfang"
+ },
+ {
+  "key": "3eb55023",
+  "text": "Spiele die Melodie Note für Note auf der Gitarre.",
+  "speak": "Spiele die Melodie Note für Note auf der Gitarre.",
+  "wo": "gitarre Anleitung boss"
+ },
+ {
+  "key": "3fdbab09",
+  "text": "Deine zwei dünnsten Saiten zeigen dir den Weg: zuerst die hohe e-Saite, dann die h-Saite.",
+  "speak": "Deine zwei dünnsten Saiten zeigen dir den Weg: zuerst die hohe e-Saite, dann die h-Saite.",
+  "wo": "gitarre Welt 1 Anfang"
+ },
+ {
+  "key": "417a2bc5",
+  "text": "Der letzte Wächter des Himmels steht vor dem Schloss. Ein altes Lied öffnet das Tor.",
+  "speak": "Der letzte Wächter des Himmels steht vor dem Schloss. Ein altes Lied öffnet das Tor.",
+  "wo": "Level h15"
+ },
+ {
+  "key": "445bf8a2",
+  "text": "Kreuz und quer über alle sechs Saiten. Vor jedem Sprung: hoch, mittel oder tief?",
+  "speak": "Kreuz und quer über alle sechs Saiten. Vor jedem Sprung: hoch, mittel oder tief?",
+  "wo": "Level gd1"
+ },
+ {
+  "key": "46670f33",
+  "text": "Der Nebel sprüht Funken. Sein letzter Trick!",
+  "speak": "Der Nebel sprüht Funken. Sein letzter Trick!",
+  "wo": "Level z6"
+ },
+ {
+  "key": "46819622",
+  "text": "Zwischen e und g fehlt noch ein Ton. Das mittlere f sitzt im ersten Zwischenraum.",
+  "speak": "Zwischen e und g fehlt noch ein Ton. Das mittlere f sitzt im ersten Zwischenraum.",
+  "wo": "Level gb5"
+ },
+ {
+  "key": "47b7e540",
+  "text": "Das Klangreich ist frei. Und du kannst jetzt etwas, das dir niemand mehr nimmt: Du kannst Noten lesen.",
+  "speak": "Das Klangreich ist frei. Und du kannst jetzt etwas, das dir niemand mehr nimmt: Du kannst Noten lesen.",
+  "wo": "klavier Welt 3 Ende"
+ },
+ {
+  "key": "4a32294c",
+  "text": "Im 3. Bund der tiefen E-Saite wartet das letzte Notenwesen: das tiefe g.",
+  "speak": "Im 3. Bund der tiefen E-Saite wartet das letzte Notenwesen: das tiefe g.",
+  "wo": "Level gc6"
+ },
+ {
+  "key": "4d8a292e",
+  "text": "Zwischen c und g fehlt eine Stufe. Mit dem e baust du die erste Treppe in den Himmel.",
+  "speak": "Zwischen c und g fehlt eine Stufe. Mit dem e baust du die erste Treppe in den Himmel.",
+  "wo": "Level h2"
+ },
+ {
+  "key": "510de51f",
+  "text": "Die A-Saite brummt schon tiefer. Ihre Noten hängen an Hilfslinien unter dem System: das tiefe a und das tiefe h.",
+  "speak": "Die A-Saite brummt schon tiefer. Ihre Noten hängen an Hilfslinien unter dem System: das tiefe a und das tiefe h.",
+  "wo": "Level gc1"
+ },
+ {
+  "key": "519da74a",
+  "text": "Jetzt setzt du die Zeichen selbst: erst die Note, dann Kreuz oder b.",
+  "speak": "Jetzt setzt du die Zeichen selbst: erst die Note, dann Kreuz oder b.",
+  "wo": "Level ge6"
+ },
+ {
+  "key": "558777bb",
+  "text": "Der letzte Wächter hört nur auf ein Lied in D-Dur. Ohne das fis klingt es falsch – mit ihm leuchtet die Brücke.",
+  "speak": "Der letzte Wächter hört nur auf ein Lied in D-Dur. Ohne das fis klingt es falsch, mit ihm leuchtet die Brücke.",
+  "wo": "Level ge8"
+ },
+ {
+  "key": "5708dc8e",
+  "text": "Spiele die Melodie Note für Note auf dem Klavier.",
+  "speak": "Spiele die Melodie Note für Note auf dem Klavier.",
+  "wo": "klavier Anleitung boss"
+ },
+ {
+  "key": "58298592",
+  "text": "Sechs Saiten, alle Töne, eine Melodie: Die große Brücke trägt. Wer hier hinüberkommt, liest Gitarrennoten so, wie sie wirklich im Heft stehen.",
+  "speak": "Sechs Saiten, alle Töne, eine Melodie: Die große Brücke trägt. Wer hier hinüberkommt, liest Gitarrennoten so, wie sie wirklich im Heft stehen.",
+  "wo": "gitarre Welt 4 Ende"
+ },
+ {
+  "key": "587da3a6",
+  "text": "Die schwarzen Tasten sind Geheimgänge. Der Nebel kennt sie nicht – du schon.",
+  "speak": "Die schwarzen Tasten sind Geheimgänge. Der Nebel kennt sie nicht, du schon.",
+  "wo": "Level z3"
+ },
+ {
+  "key": "599a3c3b",
+  "text": "Bruder Jakob einmal ganz tief: Der Wächter staunt, wie warm die dicken Saiten klingen.",
+  "speak": "Bruder Jakob einmal ganz tief: Der Wächter staunt, wie warm die dicken Saiten klingen.",
+  "wo": "Level gd4"
+ },
+ {
+  "key": "5a4fbc6c",
+  "text": "Doch im Tal dahinter hängt noch grauer Dunst. Dort warten die mittleren Saiten.",
+  "speak": "Doch im Tal dahinter hängt noch grauer Dunst. Dort warten die mittleren Saiten.",
+  "wo": "gitarre Welt 1 Ende"
+ },
+ {
+  "key": "5af77dc7",
+  "text": "Unter der Brücke am mittleren c beginnt die Tiefe. Hier hat der Nebel die dunklen Töne versteckt.",
+  "speak": "Unter der Brücke am mittleren c beginnt die Tiefe. Hier hat der Nebel die dunklen Töne versteckt.",
+  "wo": "klavier Welt 2 Anfang"
+ },
+ {
+  "key": "5d5bf67a",
+  "text": "Auch die d-Saite kennt das fis – im 4. Bund, mit dem kleinen Finger.",
+  "speak": "Auch die d-Saite kennt das fis, im 4. Bund, mit dem kleinen Finger.",
+  "wo": "Level ge2"
+ },
+ {
+  "key": "5ecc1338",
+  "text": "Lies jede Note und spiele sie auf der Gitarre – es kommen alle Noten dieser Welt, und es gibt keine Tipps. Für Gold: mindestens 15 von 16 beim ersten Versuch und im Schnitt höchstens 3,5 Sekunden pro Note.",
+  "speak": "Lies jede Note und spiele sie auf der Gitarre, es kommen alle Noten dieser Welt, und es gibt keine Tipps. Für Gold: mindestens 15 von 16 beim ersten Versuch und im Schnitt höchstens 3,5 Sekunden pro Note.",
+  "wo": "gitarre Meisterprüfung jump"
+ },
+ {
+  "key": "62979eed",
+  "text": "Unten die linke Hand, oben die rechte. Die Brücke wächst nur, wenn beide mitbauen.",
+  "speak": "Unten die linke Hand, oben die rechte. Die Brücke wächst nur, wenn beide mitbauen.",
+  "wo": "Level b1"
+ },
+ {
+  "key": "67073dc3",
+  "text": "Kristallstufen führen weiter hinab. Zwei neue Töne warten.",
+  "speak": "Kristallstufen führen weiter hinab. Zwei neue Töne warten.",
+  "wo": "Level t6"
+ },
+ {
+  "key": "67f0ebac",
+  "text": "Im 3. Bund der h-Saite sitzt das hohe d. Damit hast du schon sechs Töne beisammen.",
+  "speak": "Im 3. Bund der h-Saite sitzt das hohe d. Damit hast du schon sechs Töne beisammen.",
+  "wo": "Level ga6"
+ },
+ {
+  "key": "67f81a71",
+  "text": "Kreuz und b, hoch und tief: Kein Zauberzeichen kann dich mehr täuschen. Jetzt liest du auch die Lieder, die in anderen Tonarten stehen.",
+  "speak": "Kreuz und b, hoch und tief: Kein Zauberzeichen kann dich mehr täuschen. Jetzt liest du auch die Lieder, die in anderen Tonarten stehen.",
+  "wo": "gitarre Welt 5 Ende"
+ },
+ {
+  "key": "681f7c3b",
+  "text": "Die Tiefe singt wieder. Vom höchsten Schloss bis zum Meeresgrund sind die Brücken zurück – und das mittlere c hält beide Welten zusammen.",
+  "speak": "Die Tiefe singt wieder. Vom höchsten Schloss bis zum Meeresgrund sind die Brücken zurück, und das mittlere c hält beide Welten zusammen.",
+  "wo": "klavier Welt 2 Ende"
+ },
+ {
+  "key": "68bf4b98",
+  "text": "Zwei Saiten, sechs Töne, immer im Wechsel. Je sicherer du springst, desto dünner wird der Nebel.",
+  "speak": "Zwei Saiten, sechs Töne, immer im Wechsel. Je sicherer du springst, desto dünner wird der Nebel.",
+  "wo": "Level ga9"
+ },
+ {
+  "key": "69b64108",
+  "text": "In diesen Zeichen hat sich der Nebel versteckt. Finde ihn!",
+  "speak": "In diesen Zeichen hat sich der Nebel versteckt. Finde ihn!",
+  "wo": "gitarre Welt 5 Anfang"
+ },
+ {
+  "key": "6a8b8682",
+  "text": "Die letzte Probe: alle Töne der Reihe nach, hinauf und wieder hinunter. Dann trägt die Brücke.",
+  "speak": "Die letzte Probe: alle Töne der Reihe nach, hinauf und wieder hinunter. Dann trägt die Brücke.",
+  "wo": "Level gd5"
+ },
+ {
+  "key": "6b202090",
+  "text": "Stufe für Stufe in die Tiefe. Die Töne werden dunkler, die Noten rutschen nach unten.",
+  "speak": "Stufe für Stufe in die Tiefe. Die Töne werden dunkler, die Noten rutschen nach unten.",
+  "wo": "Level t2"
+ },
+ {
+  "key": "6dc343a3",
+  "text": "Doch aus der Tiefe steigt noch immer grauer Dunst. Unter dem mittleren c wartet der nächste Weg.",
+  "speak": "Doch aus der Tiefe steigt noch immer grauer Dunst. Unter dem mittleren c wartet der nächste Weg.",
+  "wo": "klavier Welt 1 Ende"
+ },
+ {
+  "key": "6df8dda7",
+  "text": "Fast oben: Die oberste Linie ist schon zu sehen.",
+  "speak": "Fast oben: Die oberste Linie ist schon zu sehen.",
+  "wo": "Level h11"
+ },
+ {
+  "key": "7903b43f",
+  "text": "Der Graue Nebel flieht nach unten, in die Tiefe der dicken Saiten.",
+  "speak": "Der Graue Nebel flieht nach unten, in die Tiefe der dicken Saiten.",
+  "wo": "gitarre Welt 2 Ende"
+ },
+ {
+  "key": "79d166d4",
+  "text": "Der Himmel der hohen Töne. Irgendwo dort oben, auf der schwebenden Insel, steht das Schloss der Klänge – stumm und grau verhangen.",
+  "speak": "Der Himmel der hohen Töne. Irgendwo dort oben, auf der schwebenden Insel, steht das Schloss der Klänge, stumm und grau verhangen.",
+  "wo": "klavier Welt 1 Anfang"
+ },
+ {
+  "key": "86a11b2a",
+  "text": "Der Wächter der Tiefe ist riesig und stumm. Das Lied der tiefen Saiten bringt ihn zum Klingen.",
+  "speak": "Der Wächter der Tiefe ist riesig und stumm. Das Lied der tiefen Saiten bringt ihn zum Klingen.",
+  "wo": "Level gc9"
+ },
+ {
+  "key": "881a51cd",
+  "text": "Der Nebel wirbelt die Noten durcheinander. Erkenne sie, bevor sie im Tor verschwinden!",
+  "speak": "Der Nebel wirbelt die Noten durcheinander. Erkenne sie, bevor sie im Tor verschwinden!",
+  "wo": "Level h3"
+ },
+ {
+  "key": "89817422",
+  "text": "Tippe den Namen jeder Note. Es kommen alle Noten dieser Welt, und der Notenregen ist von Anfang an schnell. Für Gold: mindestens 34 Noten in 60 Sekunden und höchstens 3 Fehler.",
+  "speak": "Tippe den Namen jeder Note. Es kommen alle Noten dieser Welt, und der Notenregen ist von Anfang an schnell. Für Gold: mindestens 34 Noten in 60 Sekunden und höchstens 3 Fehler.",
+  "wo": "klavier Meisterprüfung regen"
+ },
+ {
+  "key": "8b5a66f9",
+  "text": "Das tiefe c sitzt auf einer einzigen Hilfslinie. Auf der Gitarre greifst du es im 3. Bund der A-Saite.",
+  "speak": "Das tiefe c sitzt auf einer einzigen Hilfslinie. Auf der Gitarre greifst du es im 3. Bund der A-Saite.",
+  "wo": "Level gc2"
+ },
+ {
+  "key": "8f25926c",
+  "text": "Setze jede Note an die richtige Stelle. Für jede Note hast du nur begrenzt Zeit – und es wird immer knapper. Du hast drei Leben.",
+  "speak": "Setze jede Note an die richtige Stelle. Für jede Note hast du nur begrenzt Zeit, und es wird immer knapper. Du hast drei Leben.",
+  "wo": "klavier Endlos bau"
+ },
+ {
+  "key": "9134d975",
+  "text": "Der Violinschlüssel zeigt dir den Weg: Er ringelt sich um die Linie, auf der das g¹ wohnt.",
+  "speak": "Der Violinschlüssel zeigt dir den Weg: Er ringelt sich um die Linie, auf der das g eins wohnt.",
+  "wo": "klavier Welt 1 Anfang"
+ },
+ {
+  "key": "913b2031",
+  "text": "Die d-Saite: Ihr leeres d hängt gleich unter dem System. Mit dem Mittelfinger greifst du das e.",
+  "speak": "Die d-Saite: Ihr leeres d hängt gleich unter dem System. Mit dem Mittelfinger greifst du das e.",
+  "wo": "Level gb4"
+ },
+ {
+  "key": "9377158f",
+  "text": "Das Klangreich ist frei. Und du kannst jetzt etwas, das dir niemand mehr nimmt: Du kannst Noten lesen – auf allen sechs Saiten.",
+  "speak": "Das Klangreich ist frei. Und du kannst jetzt etwas, das dir niemand mehr nimmt: Du kannst Noten lesen, auf allen sechs Saiten.",
+  "wo": "gitarre Welt 3 Ende"
+ },
+ {
+  "key": "9527b54e",
+  "text": "Rund um das mittlere c liegen die Töne dicht beieinander – mal im oberen, mal im unteren System.",
+  "speak": "Rund um das mittlere c liegen die Töne dicht beieinander, mal im oberen, mal im unteren System.",
+  "wo": "Level b3"
+ },
+ {
+  "key": "96695a69",
+  "text": "Der Nebel ist in die Tiefe geflohen. Auch hier unten tragen die Töne Zauberzeichen: fis und b, eine Oktave tiefer.",
+  "speak": "Der Nebel ist in die Tiefe geflohen. Auch hier unten tragen die Töne Zauberzeichen: fis und b, eine Oktave tiefer.",
+  "wo": "Level z8"
+ },
+ {
+  "key": "9c5766ed",
+  "text": "Vier Saiten, elf Töne. Wer hier sicher springt, kommt überall hin.",
+  "speak": "Vier Saiten, elf Töne. Wer hier sicher springt, kommt überall hin.",
+  "wo": "Level gb9"
+ },
+ {
+  "key": "a336132f",
+  "text": "Der Graue Nebel flieht dorthin, wo er sich am sichersten fühlt: ins Land der Zauberzeichen.",
+  "speak": "Der Graue Nebel flieht dorthin, wo er sich am sichersten fühlt: ins Land der Zauberzeichen.",
+  "wo": "klavier Welt 2 Ende"
+ },
+ {
+  "key": "a3737bfc",
+  "text": "Blubberblasen tragen Noten nach oben. Lies sie, bevor sie zerplatzen!",
+  "speak": "Blubberblasen tragen Noten nach oben. Lies sie, bevor sie zerplatzen!",
+  "wo": "Level t3"
+ },
+ {
+  "key": "a4c25313",
+  "text": "Alle Noten auf einmal. Wer jetzt ruhig bleibt, kann wirklich lesen.",
+  "speak": "Alle Noten auf einmal. Wer jetzt ruhig bleibt, kann wirklich lesen.",
+  "wo": "Level gd2"
+ },
+ {
+  "key": "a64b06d2",
+  "text": "Über der mittleren Linie beginnt die zweite Etage des Himmels.",
+  "speak": "Über der mittleren Linie beginnt die zweite Etage des Himmels.",
+  "wo": "Level h9"
+ },
+ {
+  "key": "a66a1324",
+  "text": "Ein Zauberzeichen auf der dünnsten Saite: Das Kreuz macht aus f ein fis. Ein Bund weiter, und schon klingt es heller.",
+  "speak": "Ein Zauberzeichen auf der dünnsten Saite: Das Kreuz macht aus f ein fis. Ein Bund weiter, und schon klingt es heller.",
+  "wo": "Level ge1"
+ },
+ {
+  "key": "a7e358b6",
+  "text": "Von ganz unten bis ganz oben spannt sich die größte aller Brücken: sechs Saiten, ein Weg.",
+  "speak": "Von ganz unten bis ganz oben spannt sich die größte aller Brücken: sechs Saiten, ein Weg.",
+  "wo": "gitarre Welt 4 Anfang"
+ },
+ {
+  "key": "af2744e8",
+  "text": "Der Wächter der Grotte schläft. Weck ihn mit einem Lied, das jeder kennt.",
+  "speak": "Der Wächter der Grotte schläft. Weck ihn mit einem Lied, das jeder kennt.",
+  "wo": "Level t8"
+ },
+ {
+  "key": "b0a4c264",
+  "text": "Noten aus beiden Systemen wirbeln durcheinander. Schau genau hin: oben oder unten?",
+  "speak": "Noten aus beiden Systemen wirbeln durcheinander. Schau genau hin: oben oder unten?",
+  "wo": "Level b2"
+ },
+ {
+  "key": "b3765c0d",
+  "text": "Jetzt kommen alle Töne durcheinander. Schau genau hin: hoch, mittel oder tief?",
+  "speak": "Jetzt kommen alle Töne durcheinander. Schau genau hin: hoch, mittel oder tief?",
+  "wo": "gitarre Welt 4 Anfang"
+ },
+ {
+  "key": "b8085da5",
+  "text": "Der letzte Wächter singt ganz tief – aber in F-Dur. Hör auf das b: Ohne es klingt das Lied schief.",
+  "speak": "Der letzte Wächter singt ganz tief, aber in F-Dur. Hör auf das b: Ohne es klingt das Lied schief.",
+  "wo": "Level z12"
+ },
+ {
+  "key": "b809813a",
+  "text": "Setz die Zeichen selbst: erst die Note, dann Kreuz oder b.",
+  "speak": "Setz die Zeichen selbst: erst die Note, dann Kreuz oder b.",
+  "wo": "Level z4"
+ },
+ {
+  "key": "babe1c45",
+  "text": "Das Schloss der Klänge leuchtet wieder! Aus allen Fenstern klingt es – und die Notenwesen des Himmels tanzen auf den Linien.",
+  "speak": "Das Schloss der Klänge leuchtet wieder! Aus allen Fenstern klingt es, und die Notenwesen des Himmels tanzen auf den Linien.",
+  "wo": "klavier Welt 1 Ende"
+ },
+ {
+  "key": "bbbb669a",
+  "text": "Auch unter Wasser brauchen die Wege Brücken. Schreib die Noten an ihren Platz.",
+  "speak": "Auch unter Wasser brauchen die Wege Brücken. Schreib die Noten an ihren Platz.",
+  "wo": "Level t5"
+ },
+ {
+  "key": "bde812b0",
+  "text": "Das b ist ein Zauberzeichen nach unten: Es macht aus h ein b – auf der g-Saite im 3. Bund.",
+  "speak": "Das b ist ein Zauberzeichen nach unten: Es macht aus h ein b, auf der g-Saite im 3. Bund.",
+  "wo": "Level ge5"
+ },
+ {
+  "key": "c6959cd7",
+  "text": "Über dem System, gleich über der obersten Linie, wohnt das hohe g. Dein Ringfinger holt es im 3. Bund.",
+  "speak": "Über dem System, gleich über der obersten Linie, wohnt das hohe g. Dein Ringfinger holt es im 3. Bund.",
+  "wo": "Level ga2"
+ },
+ {
+  "key": "c69ef23c",
+  "text": "Mit dem letzten Ton zerreißt der Graue Nebel wie ein alter Vorhang. Dahinter: Farben, Stimmen, Musik.",
+  "speak": "Mit dem letzten Ton zerreißt der Graue Nebel wie ein alter Vorhang. Dahinter: Farben, Stimmen, Musik.",
+  "wo": "klavier Welt 3 Ende"
+ },
+ {
+  "key": "cabd6894",
+  "text": "Das Tal singt wieder – mit Liedern, die jeder mitsummen kann.",
+  "speak": "Das Tal singt wieder, mit Liedern, die jeder mitsummen kann.",
+  "wo": "gitarre Welt 2 Ende"
+ },
+ {
+  "key": "cafafb1d",
+  "text": "Unter Wasser wird gebaut. Erst die Note, dann das Zeichen – Kreuz oder b.",
+  "speak": "Unter Wasser wird gebaut. Erst die Note, dann das Zeichen, Kreuz oder b.",
+  "wo": "Level z11"
+ },
+ {
+  "key": "cc2d17c4",
+  "text": "Jetzt schreibst du selbst ins große System. Achte darauf, in welches der beiden die Note gehört.",
+  "speak": "Jetzt schreibst du selbst ins große System. Achte darauf, in welches der beiden die Note gehört.",
+  "wo": "Level b4"
+ },
+ {
+  "key": "cd11b683",
+  "text": "Der Wächter der großen Brücke lässt nur durch, wer mit beiden Händen spielt.",
+  "speak": "Der Wächter der großen Brücke lässt nur durch, wer mit beiden Händen spielt.",
+  "wo": "Level b5"
+ },
+ {
+  "key": "cf932cad",
+  "text": "In der Leuchtgrotte schimmern das a und das h.",
+  "speak": "In der Leuchtgrotte schimmern das a und das h.",
+  "wo": "Level t4"
+ },
+ {
+  "key": "d20f6a1f",
+  "text": "Die g-Saite und die d-Saite holen sie zurück. Ihre Noten sitzen unten im System.",
+  "speak": "Die g-Saite und die d-Saite holen sie zurück. Ihre Noten sitzen unten im System.",
+  "wo": "gitarre Welt 2 Anfang"
+ },
+ {
+  "key": "d4bc9c7b",
+  "text": "Tiefenrausch! Der Nebel schickt alles, was er hat.",
+  "speak": "Tiefenrausch! Der Nebel schickt alles, was er hat.",
+  "wo": "Level t12"
+ },
+ {
+  "key": "d4e33286",
+  "text": "Der Meeresgrund. Tiefer geht es nur noch auf Hilfslinien.",
+  "speak": "Der Meeresgrund. Tiefer geht es nur noch auf Hilfslinien.",
+  "wo": "Level t11"
+ },
+ {
+  "key": "d572b17b",
+  "text": "Zwei Notenwesen rufen leise durch den Nebel: das hohe e – deine dünnste Saite, ganz ohne Finger – und das hohe f im 1. Bund.",
+  "speak": "Zwei Notenwesen rufen leise durch den Nebel: das hohe e, deine dünnste Saite, ganz ohne Finger, und das hohe f im 1. Bund.",
+  "wo": "Level ga1"
+ },
+ {
+  "key": "d9b968d9",
+  "text": "Jetzt schreibst du selbst – von der tiefsten Hilfslinie bis über die oberste Linie.",
+  "speak": "Jetzt schreibst du selbst, von der tiefsten Hilfslinie bis über die oberste Linie.",
+  "wo": "Level gd3"
+ },
+ {
+  "key": "db5da444",
+  "text": "Zwei Zauberzeichen: Das Kreuz macht aus f ein fis. Das b macht aus h ein b.",
+  "speak": "Zwei Zauberzeichen: Das Kreuz macht aus f ein fis. Das b macht aus h ein b.",
+  "wo": "Level z1"
+ },
+ {
+  "key": "dc6d0266",
+  "text": "Lies die leuchtende Note und spiele sie auf der Gitarre. Die richtige Saite zählt!",
+  "speak": "Lies die leuchtende Note und spiele sie auf der Gitarre. Die richtige Saite zählt!",
+  "wo": "gitarre Anleitung jump"
+ },
+ {
+  "key": "dda25710",
+  "text": "Lies jede Note und spiele sie auf der Gitarre. Für jede Note hast du nur begrenzt Zeit – und es wird immer knapper. Du hast drei Leben.",
+  "speak": "Lies jede Note und spiele sie auf der Gitarre. Für jede Note hast du nur begrenzt Zeit, und es wird immer knapper. Du hast drei Leben.",
+  "wo": "gitarre Endlos jump"
+ },
+ {
+  "key": "e01de046",
+  "text": "Ein Wolkenbruch aus Noten! Bleib ruhig und lies genau.",
+  "speak": "Ein Wolkenbruch aus Noten! Bleib ruhig und lies genau.",
+  "wo": "Level h7"
+ },
+ {
+  "key": "e0cbd2cc",
+  "text": "Hinter der großen Brücke liegt das Land der Zauberzeichen. Hier trägt mancher Ton ein Zeichen: Das Kreuz hebt ihn einen Bund höher, das b senkt ihn einen Bund tiefer.",
+  "speak": "Hinter der großen Brücke liegt das Land der Zauberzeichen. Hier trägt mancher Ton ein Zeichen: Das Kreuz hebt ihn einen Bund höher, das b senkt ihn einen Bund tiefer.",
+  "wo": "gitarre Welt 5 Anfang"
+ },
+ {
+  "key": "e0f3fb7a",
+  "text": "Zwei neue Zeichen: cis auf der h-Saite und gis auf der g-Saite. Beide liegen einen Bund höher als c und g.",
+  "speak": "Zwei neue Zeichen: cis auf der h-Saite und gis auf der g-Saite. Beide liegen einen Bund höher als c und g.",
+  "wo": "Level ge4"
+ },
+ {
+  "key": "e155b5e3",
+  "text": "Der letzte Wächter des Himmels steht vor dem Schloss. Eine Melodie voller Freude öffnet das Tor.",
+  "speak": "Der letzte Wächter des Himmels steht vor dem Schloss. Eine Melodie voller Freude öffnet das Tor.",
+  "wo": "Level ga10"
+ },
+ {
+  "key": "e22d20f1",
+  "text": "Lies jede Note und spiele sie auf der Gitarre. Für jede Note hast du nur begrenzt Zeit – und es wird immer knapper. Achte auf eine ruhige Umgebung: Jeder falsche Ton, den das Mikrofon hört, kostet ein Leben. Du hast drei Leben.",
+  "speak": "Lies jede Note und spiele sie auf der Gitarre. Für jede Note hast du nur begrenzt Zeit, und es wird immer knapper. Achte auf eine ruhige Umgebung: Jeder falsche Ton, den das Mikrofon hört, kostet ein Leben. Du hast drei Leben.",
+  "wo": "gitarre Endlos jump"
+ },
+ {
+  "key": "e34f9763",
+  "text": "Lies die leuchtende Note und spiele sie auf dem Klavier. Die richtige Oktave zählt!",
+  "speak": "Lies die leuchtende Note und spiele sie auf dem Klavier. Die richtige Oktave zählt!",
+  "wo": "klavier Anleitung jump"
+ },
+ {
+  "key": "e3a5254f",
+  "text": "Der Wächter des Tals schläft. Weck ihn mit einem Lied, das jedes Kind kennt.",
+  "speak": "Der Wächter des Tals schläft. Weck ihn mit einem Lied, das jedes Kind kennt.",
+  "wo": "Level gb3"
+ },
+ {
+  "key": "e402fb7d",
+  "text": "Je höher du steigst, desto dünner wird der Nebel. Das a und das h zeigen dir den Weg.",
+  "speak": "Je höher du steigst, desto dünner wird der Nebel. Das a und das h zeigen dir den Weg.",
+  "wo": "Level h6"
+ },
+ {
+  "key": "e48c5332",
+  "text": "Hinter dem Schloss liegt das Tal der mittleren Töne. Hier hat der Nebel die Lieder versteckt, die jeder kennt.",
+  "speak": "Hinter dem Schloss liegt das Tal der mittleren Töne. Hier hat der Nebel die Lieder versteckt, die jeder kennt.",
+  "wo": "gitarre Welt 2 Anfang"
+ },
+ {
+  "key": "e49c4ffe",
+  "text": "Tippe den Namen jeder Note, bevor sie das Tor erreicht. Der Notenregen wird immer schneller. Du hast drei Leben.",
+  "speak": "Tippe den Namen jeder Note, bevor sie das Tor erreicht. Der Notenregen wird immer schneller. Du hast drei Leben.",
+  "wo": "klavier Endlos regen"
+ },
+ {
+  "key": "eb294795",
+  "text": "Im Herzen des Nebels wartet ein Wächter. Nur eine berühmte Melodie kann ihn lösen.",
+  "speak": "Im Herzen des Nebels wartet ein Wächter. Nur eine berühmte Melodie kann ihn lösen.",
+  "wo": "Level z7"
+ },
+ {
+  "key": "ef26876a",
+  "text": "Jetzt baust du selbst: Schreib die Noten an ihren Platz, dann trägt die Brücke.",
+  "speak": "Jetzt baust du selbst: Schreib die Noten an ihren Platz, dann trägt die Brücke.",
+  "wo": "Level h5"
+ },
+ {
+  "key": "f0ed1970",
+  "text": "Zwischen den Felsen liegen Geheimgänge: cis und es. Der Nebel hofft, dass du sie übersiehst.",
+  "speak": "Zwischen den Felsen liegen Geheimgänge: cis und es. Der Nebel hofft, dass du sie übersiehst.",
+  "wo": "Level z10"
+ },
+ {
+  "key": "f1f10097",
+  "text": "Lies jede Note und spiele sie auf dem Klavier. Für jede Note hast du nur begrenzt Zeit – und es wird immer knapper. Du hast drei Leben.",
+  "speak": "Lies jede Note und spiele sie auf dem Klavier. Für jede Note hast du nur begrenzt Zeit, und es wird immer knapper. Du hast drei Leben.",
+  "wo": "klavier Endlos jump"
+ },
+ {
+  "key": "f60a82bf",
+  "text": "Über dem System geht es weiter – auf kleinen Hilfslinien, hoch über den Wolken.",
+  "speak": "Über dem System geht es weiter, auf kleinen Hilfslinien, hoch über den Wolken.",
+  "wo": "Level h14"
+ },
+ {
+  "key": "f69a4479",
+  "text": "Es regnet Zauberzeichen. Achte genau darauf, was vor der Note steht!",
+  "speak": "Es regnet Zauberzeichen. Achte genau darauf, was vor der Note steht!",
+  "wo": "Level z2"
+ },
+ {
+  "key": "f6ad1995",
+  "text": "Beide Hände, beide Schlüssel, eine Melodie: Die große Brücke trägt. Wer hier hinüberkommt, liest Klaviernoten so, wie sie wirklich im Heft stehen.",
+  "speak": "Beide Hände, beide Schlüssel, eine Melodie: Die große Brücke trägt. Wer hier hinüberkommt, liest Klaviernoten so, wie sie wirklich im Heft stehen.",
+  "wo": "klavier Welt 4 Ende"
+ },
+ {
+  "key": "f851c4fa",
+  "text": "Das mittlere c ist die Brücke zwischen oben und unten. Von hier steigst du hinab zum kleinen f.",
+  "speak": "Das mittlere c ist die Brücke zwischen oben und unten. Von hier steigst du hinab zum kleinen f.",
+  "wo": "Level t1"
+ },
+ {
+  "key": "fc4e628b",
+  "text": "Der Wächter der Grotte kennt nur ein Lied. Spiel es ihm – vom tiefen c an aufwärts.",
+  "speak": "Der Wächter der Grotte kennt nur ein Lied. Spiel es ihm, vom tiefen c an aufwärts.",
+  "wo": "Level gc4"
+ }
+]
