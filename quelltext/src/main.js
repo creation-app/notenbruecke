@@ -4,6 +4,7 @@ import * as LV from './levels.js';
 import * as DU from './dailyui.js';
 import * as PU from './pieceui.js';
 import { pieceById, decodePiece } from './piece.js';
+import * as PC from './piece.js';
 import * as EU from './endlessui.js';
 import * as SU from './songui.js';
 import { SongScene } from './song.js';
@@ -14,7 +15,7 @@ import { load, persist, addPractice, dayKey, importPayload } from './save.js';
 import { CONFIG } from './config.js';
 import { verifyKey, isActive } from './license.js';
 import { track, flushStats, once, activeToday, deviceInfo, setContext, reportProblem } from './stats.js';
-import { speak, stopSpeak, canSpeak, speaking, setVoiceName } from './speak.js';
+import { speak, stopSpeak, canSpeak, speaking, hasClip } from './speak.js';
 import * as UZ from './umzug.js';
 import * as ACC from './account.js';
 import { setInstr, INSTR, isGuitar } from './instrument.js';
@@ -93,6 +94,7 @@ class App {
     const h = decodeURIComponent(location.hash || ''); const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } };
     if (h.startsWith('#k=')) { clear(); try { await this.activate(h.slice(3)); S.notice(this, 'Vollversion freigeschaltet', this.license.until ? `Dein Abo läuft bis zum ${this.license.until.toLocaleDateString('de-DE')}. Viel Spaß!` : 'Alle Welten sind jetzt offen. Viel Spaß!'); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
     else if (h === '#bezahlt') { clear(); once(this.profile, '9-abo-bezahlt'); S.notice(this, 'Danke!', 'Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.'); (async () => { const done = () => this.licensed && (!CONFIG.payments || ACC.subState(this.profile)); for (let i = 0; i < 8 && !done(); i++) { await new Promise(r => setTimeout(r, 2500)); await ACC.refreshAccess(this, this.profile); } if (done()) this.toast('Abo aktiv – alle Welten sind offen. Viel Spaß!'); else if (this.licensed) this.toast('Vollversion freigeschaltet. Viel Spaß!'); })(); }
+    else if (h.startsWith('#p=') && !CONFIG.beta) { track('stueck/zur-beta'); flushStats(); location.replace(CONFIG.root + 'beta/' + location.hash); } // geteilte Stücke gibt es vorerst nur in der Beta-Fassung
     else if (h.startsWith('#p=')) { clear(); try { this.pendingPiece = decodePiece(h.slice(3)); PU.pendingNotice(this); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
     else if (h.startsWith('#umzug=')) { clear(); try { const moved = await UZ.unpack(h.slice(7)); this.state = UZ.mergeMoved(this.state, moved); this.save(); this.applyProfile(); S.title(this); if (this.profile) ACC.pull(this, this.profile); track('umzug/angekommen'); const n = moved.profiles.length; if (n) S.notice(this, 'Willkommen auf notenbruecke.de!', `Die Notenbrücke hat eine neue Adresse. ${n === 1 ? 'Dein Spielstand ist' : `Deine ${n} Spielstände sind`} mit umgezogen – es geht genau da weiter, wo du warst.`); } catch (e) { track('umzug/fehler'); S.notice(this, 'Umzug hat nicht geklappt', 'Dein Spielstand konnte nicht übernommen werden. Öffne bitte nochmal die alte Adresse – oder melde dich mit deinem Konto an.'); } }
     else if (h.startsWith('#s=')) { clear(); try { const p = await importPayload(h.slice(3)); S.confirmImport(this, p); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
@@ -126,7 +128,7 @@ class App {
     st.style.setProperty('--wy', top + 'px'); st.style.setProperty('--H', H); st.style.setProperty('--ksy', Math.max(1, Math.min(2.8, (ph - 290) / 150)).toFixed(2)); st.classList.toggle('port', port); st.classList.toggle('pbig', port && ph >= 700); st.classList.toggle('hud2', port && top > 100);
     for (const c of [this.world, this.$('text')]) { c.width = W; c.height = H; c.style.width = W + 'px'; c.style.height = H + 'px'; }
     this.ctx.setTransform(4, 0, 0, 4, 0, 0); this.ctx.imageSmoothingEnabled = false; G.setViewW(W / 4); this.$('panel').style.top = (600 + top) + 'px'; this.$('panel').style.height = ph + 'px'; if (this.panel) this.panel.fitAnswers(); st.classList.toggle('tall', !port && ph >= 300); }
-  applyProfile() { const p = this.profile; setInstr(p ? p.instr : 'klavier'); this.audio.shift = INSTR.shift; this.refreshLook(); this.audio.muted = !!this.state.muted; this.audio.setRef(this.state.micRef || (this.state.micGain ? GAIN_TARGET / this.state.micGain : 0)); /* ältere Einstellungen ohne Bezugspegel: aus der Verstärkung zurückrechnen */ this.audio.setGain(this.state.micGain || 1); this.audio.song = this.state.song || 'tanz'; setVoiceName(this.state.voice); if (p) { this.audio.setA4(p.a4); this.audio.musicOff = p.music === false; } if (this.audio.muted || this.audio.musicOff) this.audio.stopMusic(); if (this.paintSound) this.paintSound(); }
+  applyProfile() { const p = this.profile; setInstr(p ? p.instr : 'klavier'); this.audio.shift = INSTR.shift; this.refreshLook(); this.audio.muted = !!this.state.muted; this.audio.setRef(this.state.micRef || (this.state.micGain ? GAIN_TARGET / this.state.micGain : 0)); /* ältere Einstellungen ohne Bezugspegel: aus der Verstärkung zurückrechnen */ this.audio.setGain(this.state.micGain || 1); this.audio.song = this.state.song || 'tanz'; if (p) { this.audio.setA4(p.a4); this.audio.musicOff = p.music === false; } if (this.audio.muted || this.audio.musicOff) this.audio.stopMusic(); if (this.paintSound) this.paintSound(); }
   /** Ton für das ganze Gerät an oder aus (Musik, Spielklänge, Erfolgsmelodie). */
   setMuted(m) { this.state.muted = !!m; this.audio.muted = !!m; this.save(); if (m) { this.audio.stopMusic(); if (this.audio.bus) this.audio.bus.gain.value = 0; } else { this.audio.ensure(); if (this.musicReady && this.scene instanceof Backdrop && !this.calib) this.audio.startMusic(); } this.paintSound(); }
   save() { const ok = persist(this.store, this.state); if (!this._quiet) ACC.touch(this); return ok; }
@@ -149,8 +151,8 @@ class App {
     { const sheet = sc.firstElementChild, foot = sheet.querySelector(':scope > .mapnav, :scope > .stick'); if (foot) { const body = document.createElement('div'); body.className = 'sbody'; while (sheet.firstChild && sheet.firstChild !== foot) body.appendChild(sheet.firstChild); sheet.insertBefore(body, foot); sheet.classList.add('split'); } }
     S.fill(sc);
     // Vorlesen: Bildschirme mit [data-read] bekommen einen Knopf; mit „automatisch vorlesen“ geht es gleich los.
-    { const parts = [...sc.querySelectorAll('[data-read]')]; if (parts.length && canSpeak()) { const sheet = sc.firstElementChild, text = () => parts.map(x => x.innerText).join(' ');
-        const btn = c => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">🔊</span> Vorlesen</button>`, row = sheet.querySelector('.story') && sheet.querySelector('.row');
+    { const parts = canSpeak() ? [...sc.querySelectorAll('[data-read]')].filter(x => hasClip(x.innerText)) : []; if (parts.length) { const sheet = sc.firstElementChild, text = () => parts.map(x => x.innerText);
+        const btn = c => `<button class="readbtn ${c}" data-act="__read" aria-label="Text vorlesen"><span aria-hidden="true">🔊</span> Vorlesen<span class="betatag">Beta</span></button>`, row = sheet.querySelector('.story') && sheet.querySelector('.row');
         if (row) row.insertAdjacentHTML('afterbegin', btn('inrow')); else sheet.insertAdjacentHTML('afterbegin', btn('')); const rb = sheet.querySelector('.readbtn');
         const go = () => { if (speaking()) { stopSpeak(); rb.classList.remove('on'); return; } rb.classList.add('on'); speak(text(), () => rb.classList.remove('on')); track('vorlesen/' + (this.profile && this.profile.read ? 'automatisch' : 'knopf')); };
         handlers = { ...handlers, __read: go }; if (this.profile && this.profile.read) setTimeout(() => { if (sc.contains(rb)) go(); }, 250); } }
@@ -228,5 +230,5 @@ class App {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) window.addEventListener('load', () => { navigator.serviceWorker.register((CONFIG.root || './') + 'sw.js').catch(() => {}); });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__install = e; });
 window.addEventListener('appinstalled', () => { window.__install = null; });
-const start = () => { window.__flush = flushStats; window.__umzug = UZ; window.__nb = new App(); window.__levels = LEVELS; window.__lv = LV; window.__mu = MU; window.__gfx = G; window.__screens = S; window.__config = CONFIG; window.__train = TU; window.__acc = ACC; window.__setInstr = setInstr; window.__flushStats = flushStats; };
+const start = () => { window.__flush = flushStats; window.__umzug = UZ; window.__nb = new App(); window.__levels = LEVELS; window.__lv = LV; window.__mu = MU; window.__gfx = G; window.__screens = S; window.__config = CONFIG; window.__train = TU; window.__acc = ACC; window.__pc = PC; window.__pu = PU; window.__setInstr = setInstr; window.__flushStats = flushStats; };
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(start, start); else start();

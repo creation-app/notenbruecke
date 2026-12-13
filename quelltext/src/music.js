@@ -86,3 +86,25 @@ export function classify(targetMidi, heardMidi) {
   if ((((heardMidi - targetMidi) % 12) + 12) % 12 === 0) return heardMidi > targetMidi ? 'octave-high' : 'octave-low';
   return 'wrong';
 }
+
+// ---------- Tonart (Generalvorzeichen) ----------
+const KS_SHARPS = [3, 0, 4, 1, 5, 2, 6], KS_FLATS = [6, 2, 5, 1, 4, 0, 3]; // f c g d a e h  /  h e a d g c f
+/** Vorzeichen der Tonart je Stammton (0 = c … 6 = h): +1, -1 oder 0. fifths: +n Kreuze, -n Bes. */
+export function keyAlts(fifths) { const a = [0, 0, 0, 0, 0, 0, 0], f = Math.max(-7, Math.min(7, Math.round(+fifths || 0))); for (let i = 0; i < Math.abs(f); i++) a[(f > 0 ? KS_SHARPS : KS_FLATS)[i]] = f > 0 ? 1 : -1; return a; }
+/** Wo die Vorzeichen der Tonart im System stehen (Position wie staffPos), in der üblichen Reihenfolge. */
+export function keySigPositions(fifths, clef) {
+  const f = Math.max(-7, Math.min(7, Math.round(+fifths || 0))), treble = f > 0 ? [8, 5, 9, 6, 3, 7, 4] : [4, 7, 3, 6, 2, 5, 1], d = clef === 'bass' ? -2 : 0;
+  return treble.slice(0, Math.abs(f)).map(p => p + d);
+}
+/** Welches Zeichen vor die Note gehört, wenn die Tonart gilt: null = keins, 0 = Auflösungszeichen, ±1 = Kreuz/Be. mem: im Takt schon gesetzte Zeichen (step → alt). */
+export function shownAcc(n, fifths, mem) { const want = mem && n.step in mem ? mem[n.step] : keyAlts(fifths)[letterIdx(n)]; if (mem) mem[n.step] = n.alt; return n.alt === want ? null : n.alt; }
+/** Kurzer Name einer Tonart für die Auswahl: „ohne ♯/♭“, „2 ♯“, „3 ♭“. */
+export function keyName(fifths) { const f = Math.max(-7, Math.min(7, Math.round(+fifths || 0))); return f ? `${Math.abs(f)} ${f > 0 ? '♯' : '♭'}` : 'ohne ♯/♭'; }
+/** Bereich, in dem eine Note im Spiel ganz zu sehen ist: höchstens drei Hilfslinien unter oder über dem System. */
+export const VIS_LO = -6, VIS_HI = 14;
+/** Wie eine Note im System gezeigt wird: im gewünschten Schlüssel, sonst im anderen Schlüssel, sonst mit 8va/8vb (oct: +1 = eine Oktave höher klingend als gezeigt). */
+export function fitPos(n, clef, allowOther = false) {
+  const p = staffPos(n, clef); if (p >= VIS_LO && p <= VIS_HI) return { clef, pos: p, oct: 0 };
+  if (allowOther && clef !== 'grand') { const o = clef === 'bass' ? 'treble' : 'bass', q = staffPos(n, o); if (q >= VIS_LO && q <= VIS_HI) return { clef: o, pos: q, oct: 0 }; }
+  let oct = 0, q = p; while (q > VIS_HI && oct < 3) { q -= 7; oct++; } while (q < VIS_LO && oct > -3) { q += 7; oct--; } return { clef, pos: q, oct };
+}

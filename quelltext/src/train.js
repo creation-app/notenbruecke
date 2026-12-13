@@ -1,5 +1,5 @@
 // Spielart "Training": eine Note nach der anderen, so schnell und sicher wie möglich. Keine Geschichte, nur Tempo und Treffer.
-import { stemUp, N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, ledgerPositions } from './music.js';
+import { stemUp, N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, ledgerPositions, fitPos, shownAcc } from './music.js';
 import { pickNext, update as srsUpdate, newStat } from './srs.js';
 import { pool, sameSound, hasCreature, TRAIN_SECS, TRAIN_COUNT, SLOW_MS } from './training.js';
 import * as G from './gfx.js';
@@ -25,7 +25,7 @@ export class TrainScene {
   pick(prev) {
     const keys = [...new Set(this.pool.map(e => e.key))], stats = this.app.profile.notes; let e = null;
     for (let i = 0; i < 12; i++) { const k = pickNext(keys, stats, Math.random, prev ? prev.key : null), opts = this.pool.filter(x => x.key === k); e = opts[Math.floor(Math.random() * opts.length)]; if (!sameSound(prev, e)) break; }
-    const n = N(e.key); return { n, key: e.key, clef: e.clef, pos: staffPos(n, e.clef) };
+    const n = N(e.key), f = fitPos(n, e.clef), fifths = this.level.fifths || 0; return { n, key: e.key, clef: e.clef, pos: f.pos, oct: f.oct, acc: fifths ? shownAcc(n, fifths) : n.alt || null };
   }
   advance() {
     this.cur = this.next; this.next = this.pick(this.cur); this.curTried = false; this.noteStart = this.elapsed; this.slide = 0;
@@ -68,14 +68,15 @@ export class TrainScene {
   }
   draw(ctx, tx) {
     place();
-    const line = this.line, c = this.cur; G.drawBackground(ctx, this.bg, this.t * 4, this.t); G.drawStaff(ctx, line, 4, G.VIEW_W - 4, c.clef); G.drawClef(ctx, c.clef, 6, line);
+    const line = this.line, c = this.cur; G.drawBackground(ctx, this.bg, this.t * 4, this.t); G.drawStaff(ctx, line, 4, G.VIEW_W - 4, c.clef); G.drawClef(ctx, c.clef, 6, line); G.drawKeySig(ctx, this.level.fifths, c.clef, 40, line);
     this.app.drawBuddy(ctx, this, 72, 46, this.t, Math.sin(this.hop * Math.PI) * 7);
     if (this.count > 0) { const n = Math.ceil(this.count); label(tx, String(n), NOTE_X + 10, G.yOfPos(4), { size: 150 + 40 * (this.count - Math.floor(this.count)), color: '#FFFFFF', stroke: G.C.K }); return; }
     const off = (1 - this.slide) * (1 - this.slide) * (NEXT_X - NOTE_X), sh = this.shake > 0 ? Math.round(Math.sin(this.shake * 60) * 1.5) : 0, x = G.q(NOTE_X + off) + sh, y = G.yOfPos(c.pos);
     if (!this.done) {
-      const nx = this.next; if (nx.clef === c.clef) { ctx.globalAlpha = 0.38; const x2 = G.q(NEXT_X + off), y2 = G.yOfPos(nx.pos); G.drawLedgers(ctx, x2 - 9, 19, ledgerPositions(nx.pos, nx.clef), line); G.drawNote(ctx, x2, y2, { style: 'ink', up: stemUp(nx.pos, nx.clef), alt: nx.n.alt, line }); ctx.globalAlpha = 1; }
+      const nx = this.next; if (nx.clef === c.clef) { ctx.globalAlpha = 0.38; const x2 = G.q(NEXT_X + off), y2 = G.yOfPos(nx.pos); G.drawLedgers(ctx, x2 - 9, 19, ledgerPositions(nx.pos, nx.clef), line); G.drawNote(ctx, x2, y2, { style: 'ink', up: stemUp(nx.pos, nx.clef), acc: nx.acc, line }); ctx.globalAlpha = 1; }
       G.drawLedgers(ctx, x - 9, 19, ledgerPositions(c.pos, c.clef), line); G.drawGlow(ctx, x, y, 0.6 + 0.3 * Math.sin(this.t * 6));
-      G.drawNote(ctx, x, y, { halo: '#FFF1D6', style: this.shake > 0 ? 'ghost' : 'gold', up: stemUp(c.pos, c.clef), alt: c.n.alt, line: this.shake > 0 ? G.C.RED : G.C.K });
+      G.drawNote(ctx, x, y, { halo: '#FFF1D6', style: this.shake > 0 ? 'ghost' : 'gold', up: stemUp(c.pos, c.clef), acc: c.acc, line: this.shake > 0 ? G.C.RED : G.C.K });
+      if (c.oct) label(tx, c.oct > 0 ? (c.oct > 1 ? '15ma' : '8va') : (c.oct < -1 ? '15mb' : '8vb'), x, c.oct > 0 ? Math.min(y, G.yOfPos(8)) - 16 : Math.max(y, G.yOfPos(0)) + 16, { size: 16, color: '#FFFFFF', stroke: G.C.K });
     }
     this.parts.draw(ctx);
   }

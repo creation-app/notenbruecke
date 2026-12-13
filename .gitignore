@@ -2,3 +2,6 @@ node_modules/
 .wrangler/
 .dev.vars
 quelltext/dist/
+quelltext/shots/
+quelltext/package-lock.json
+quelltext/out/

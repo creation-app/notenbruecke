@@ -84,3 +84,14 @@ test('Bearbeiten: Schritte, Vorzeichen, nächste Oktave, Notenwerte, Takt', () =
   const s = P.toSong(P.cleanPiece({ id: 'ab', title: 'T', num: 3, den: 4, pickup: 1, n: 'c1 d1:2 -:1 e1:3' })); assert.equal(s.id, 'p-ab'); assert.deepEqual(s.notes.map(n => n.t0), [0, 1, 3, 4]); assert.equal(s.beats, 7); assert.equal(s.notes[2].rest, true); assert.deepEqual(s.keys, ['c1', 'd1', 'e1']); assert.equal(s.meter, 3);
   assert.equal(P.textToNotes('c1 quatsch d9 C -:0 e1:99 | f1:1.5').map(n => n.key).join(','), 'c1,C,f1', 'Ungültiges fällt weg'); assert.equal(P.textToNotes(Array(700).fill('c1').join(' ')).length, P.MAX_NOTES);
 });
+
+test('Tonart, Notenvorrat und Sichtbarkeit', async () => {
+  const M = await import('../src/music.js'), assert = (await import('node:assert')).default;
+  assert.deepStrictEqual(M.keySigPositions(2, 'treble'), [8, 5]); assert.deepStrictEqual(M.keySigPositions(-3, 'bass'), [2, 5, 1]);
+  assert.strictEqual(M.shownAcc(M.N('fis1'), 1), null); assert.strictEqual(M.shownAcc(M.N('f1'), 1), 0); assert.strictEqual(M.shownAcc(M.N('b1'), 0), -1);
+  const mem = {}; assert.strictEqual(M.shownAcc(M.N('c2'), 2, mem), 0); assert.strictEqual(M.shownAcc(M.N('c2'), 2, mem), null); assert.strictEqual(M.shownAcc(M.N('cis2'), 2, mem), 1);
+  assert.deepStrictEqual(M.fitPos(M.N('c1'), 'treble'), { clef: 'treble', pos: -2, oct: 0 }); const hi = M.fitPos(M.N('c4'), 'treble'); assert.ok(hi.oct === 1 && hi.pos <= 14);
+  const P = await import('../src/piece.js'), p = P.cleanPiece({ title: 'Mond', fifths: 4, set: [{ key: 'gis', clef: 'treble' }, { key: 'Cis', clef: 'bass' }, { key: 'gis', clef: 'treble' }], notes: [] });
+  assert.strictEqual(P.noteCount(p), 2); const back = P.decodePiece(P.encodePiece(p)); assert.strictEqual(back.fifths, 4); assert.deepStrictEqual(back.set, p.set);
+  const u = P.unpackPiece(P.packPiece(p)); assert.deepStrictEqual(u.set, p.set); assert.strictEqual(P.unpackPiece(P.packPiece(P.cleanPiece({ n: 'c1 d1' }))).set, undefined);
+});

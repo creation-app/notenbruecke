@@ -1,5 +1,5 @@
 // Spielart "Lied": eine Melodie vom Blatt – mit Notenwerten und Taktstrichen. Drei Arten: anhören, Note für Note, im Tempo.
-import { N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, ledgerPositions, stemUp } from './music.js';
+import { N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, ledgerPositions, stemUp, fitPos, shownAcc } from './music.js';
 import { update as srsUpdate, newStat } from './srs.js';
 import * as G from './gfx.js';
 import { INSTR, isGuitar, gripText } from './instrument.js';
@@ -11,9 +11,9 @@ export class SongScene {
   constructor(app, level) { this.app = app; this.level = level; this.isLevel = true; }
   enter() {
     const { app, level } = this, song = level.song; this.mode = level.mode; this.song = song; this.clef = level.clef || song.clef || 'treble'; this.theme = level.theme; this.bg = app.background(level.theme); this.line = G.THEMES[level.theme].line;
-    let x = X0; this.bars = []; const bl = song.meter, pk = song.pickup || 0; this.pulse = song.pulse || 1; this.pk = pk;
+    this.fifths = this.clef === 'grand' ? 0 : song.fifths || 0; this.ks = G.keySigWidth(this.fifths); let x = X0 + this.ks, mem = {}; this.bars = []; const bl = song.meter, pk = song.pickup || 0; this.pulse = song.pulse || 1; this.pk = pk;
     const onBar = t => { const off = t - pk; return t > 1e-6 && ((pk > 0 && Math.abs(off) < 1e-6) || (off > 1e-6 && Math.abs(off / bl - Math.round(off / bl)) < 1e-6)); };
-    this.items = song.notes.map(n => { if (onBar(n.t0)) { this.bars.push(x - 9 + BAR_GAP / 2); x += BAR_GAP; } const rest = !!n.rest, nn = rest ? null : N(n.key), it = { rest, n: nn, key: n.key, midi: rest ? null : midiOf(nn), pos: rest ? 4 : staffPos(nn, this.clef), beats: n.beats, t0: n.t0, x, st: rest ? 'rest' : 'todo' }; x += Math.max(n.beats * PXB, rest ? 12 : nn.alt ? 20 : 14); return it; });
+    this.items = song.notes.map(n => { if (onBar(n.t0)) { this.bars.push(x - 9 + BAR_GAP / 2); x += BAR_GAP; mem = {}; } const rest = !!n.rest, nn = rest ? null : N(n.key), f = rest ? null : fitPos(nn, this.clef), acc = rest ? null : song.piece ? shownAcc(nn, this.fifths, mem) : nn.alt || null, it = { rest, n: nn, key: n.key, midi: rest ? null : midiOf(nn), pos: rest ? 4 : f.pos, oct: rest ? 0 : f.oct, acc, beats: n.beats, t0: n.t0, x, st: rest ? 'rest' : 'todo' }; x += Math.max(n.beats * PXB, rest ? 12 : acc != null ? 20 : 14); return it; });
     this.count = this.items.filter(it => !it.rest).length; this.okN = 0;
     this.endX = x; this.bars.push(x - 9 + BAR_GAP / 2); this.i = 0; this.t = 0; this.first = 0; this.hits = 0; this.wrong = 0; this.tries = 0; this.done = false; this.doneT = 0; this.shake = 0; this.hint = false; this.parts = new G.Particles(); this.accMidi = null; this.accAt = -1e9; this.freed = [];
     this.bpm = level.bpm || song.bpm; { let lead = pk > 0 ? bl - pk : bl; if (lead < 2 * this.pulse - 1e-6) lead += bl; this.lead = lead; } this.beat = this.mode === 'step' ? 0 : -this.lead; this.lastClick = -1e9; this.camX = 0; this.started = false;
@@ -32,7 +32,7 @@ export class SongScene {
   xAt(beat) {
     const it = this.items; if (beat <= 0) return it[0].x + beat * PXB; for (let k = 0; k < it.length; k++) { const a = it[k], nx = k + 1 < it.length ? it[k + 1].x : this.endX; if (beat < a.t0 + a.beats) return a.x + (nx - a.x) * (beat - a.t0) / a.beats; } return this.endX + (beat - this.song.beats) * PXB;
   }
-  get playX() { return Math.max(60, Math.round(G.VIEW_W * 0.32)); }
+  get playX() { return Math.max(60 + (this.ks || 0), Math.round(G.VIEW_W * 0.32)); }
   onNote(midi) {
     if (this.done || this.mode === 'listen') return; const { app } = this, p = app.profile, now = performance.now();
     if (this.mode === 'tempo') {
@@ -71,15 +71,16 @@ export class SongScene {
   draw(ctx, tx) {
     const line = this.line, cam = Math.round(this.camX), { song } = this, top = G.yOfPos(8), bot = G.yOfPos(0);
     G.drawBackground(ctx, this.bg, this.t * 3 + cam * 0.3, this.t); G.drawStaff(ctx, line, 4, G.VIEW_W - 4, this.clef);
-    ctx.fillStyle = line; for (const bx of this.bars) { const sx = bx - cam; if (sx > HIDE - 6 && sx < G.VIEW_W - 3) ctx.fillRect(sx, top, 1, bot - top + 1); }
-    { const ex = this.bars[this.bars.length - 1] - cam; if (ex > HIDE - 6 && ex < G.VIEW_W - 6) ctx.fillRect(ex + 3, top, 2, bot - top + 1); }
+    ctx.fillStyle = line; for (const bx of this.bars) { const sx = bx - cam; if (sx > HIDE + this.ks - 6 && sx < G.VIEW_W - 3) ctx.fillRect(sx, top, 1, bot - top + 1); }
+    { const ex = this.bars[this.bars.length - 1] - cam; if (ex > HIDE + this.ks - 6 && ex < G.VIEW_W - 6) ctx.fillRect(ex + 3, top, 2, bot - top + 1); }
     if (this.mode !== 'step') { const px = this.playX; ctx.fillStyle = G.C.RED; for (let y = G.yOfPos(11); y < G.yOfPos(-3); y += 4) ctx.fillRect(px, y, 1, 2); }
-    this.items.forEach((it, k) => { const sx = it.x - cam; if (sx < HIDE || sx > G.VIEW_W + 12) return; if (it.rest) return G.drawRest(ctx, sx, it.beats, line); const y = G.yOfPos(it.pos), cur = this.mode === 'step' ? k === this.i && !this.done : it.st === 'todo' && Math.abs(this.beat - it.t0) < 0.5 && this.beat >= it.t0 - 0.5;
+    this.items.forEach((it, k) => { const sx = it.x - cam; if (sx < HIDE + this.ks || sx > G.VIEW_W + 12) return; if (it.rest) return G.drawRest(ctx, sx, it.beats, line); const y = G.yOfPos(it.pos), cur = this.mode === 'step' ? k === this.i && !this.done : it.st === 'todo' && Math.abs(this.beat - it.t0) < 0.5 && this.beat >= it.t0 - 0.5;
       const x = sx + (cur && this.shake > 0 ? Math.round(Math.sin(this.shake * 60) * 1.5) : 0), up = stemUp(it.pos, this.clef), col = it.st === 'miss' ? G.C.RED : line;
       G.drawLedgers(ctx, x - 9, 19, ledgerPositions(it.pos, this.clef), line); if (cur) G.drawGlow(ctx, x, y, 0.6 + 0.3 * Math.sin(this.t * 6));
-      G.drawNote(ctx, x, y, { style: cur ? (this.shake > 0 ? 'ghost' : 'gold') : it.st === 'ok' ? 'ok' : it.st === 'miss' ? 'ghost' : 'ink', halo: cur ? '#FFF1D6' : null, up, alt: it.n.alt, line: cur && this.shake > 0 ? G.C.RED : cur ? G.C.K : col, beats: it.beats, stemLen: 19 }); });
-    G.drawClef(ctx, this.clef, 6, line); this.app.drawBuddy(ctx, this, 20, 36, this.t, 0); this.parts.draw(ctx, cam);
-    label(tx, String(song.num || song.meter), 40, G.yOfPos(6), { size: 30, color: this.theme === 'himmel' ? '#26364B' : '#FFFFFF', stroke: this.theme === 'himmel' ? null : G.C.K }); label(tx, String(song.den || 4), 40, G.yOfPos(2), { size: 30, color: this.theme === 'himmel' ? '#26364B' : '#FFFFFF', stroke: this.theme === 'himmel' ? null : G.C.K });
+      G.drawNote(ctx, x, y, { style: cur ? (this.shake > 0 ? 'ghost' : 'gold') : it.st === 'ok' ? 'ok' : it.st === 'miss' ? 'ghost' : 'ink', halo: cur ? '#FFF1D6' : null, up, acc: it.acc, line: cur && this.shake > 0 ? G.C.RED : cur ? G.C.K : col, beats: it.beats, stemLen: 19 });
+      if (it.oct) label(tx, it.oct > 0 ? (it.oct > 1 ? '15ma' : '8va') : (it.oct < -1 ? '15mb' : '8vb'), x, it.oct > 0 ? Math.min(y, G.yOfPos(8)) - 14 : Math.max(y, G.yOfPos(0)) + 14, { size: 15, color: '#FFFFFF', stroke: G.C.K }); });
+    G.drawClef(ctx, this.clef, 6, line); G.drawKeySig(ctx, this.fifths, this.clef, 40, line); this.app.drawBuddy(ctx, this, 20, 36, this.t, 0); this.parts.draw(ctx, cam);
+    label(tx, String(song.num || song.meter), 40 + this.ks, G.yOfPos(6), { size: 30, color: this.theme === 'himmel' ? '#26364B' : '#FFFFFF', stroke: this.theme === 'himmel' ? null : G.C.K }); label(tx, String(song.den || 4), 40 + this.ks, G.yOfPos(2), { size: 30, color: this.theme === 'himmel' ? '#26364B' : '#FFFFFF', stroke: this.theme === 'himmel' ? null : G.C.K });
     if (this.mode !== 'step' && this.beat < 0) { const n = Math.floor((this.beat + this.lead) / this.pulse + 1e-6) + 1; label(tx, String(Math.max(1, n)), G.VIEW_W * 0.55, G.yOfPos(4), { size: 150, color: '#FFFFFF', stroke: G.C.K }); }
   }
 }

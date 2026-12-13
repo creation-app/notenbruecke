@@ -1,6 +1,6 @@
 // Pixelgrafik: alles wird programmatisch auf ein festes Raster gezeichnet (keine Bilddateien).
 import { GLYPHS } from './glyphs.js';
-import { staffLines } from './music.js';
+import { staffLines, keySigPositions } from './music.js';
 
 export const C = { K: '#26364B', SKY: '#75CCF5', B1: '#2998E8', B2: '#174B83', G1: '#78B833', G2: '#467C35', GL: '#A5D84F',
   OR: '#FF9D35', YE: '#FFD966', CREAM: '#FFF1D6', RED: '#EF5350', W: '#FFFFFF' };
@@ -124,7 +124,7 @@ export function drawNote(ctx, x, y, o = {}) {
   if (o.stem !== false && !noStem) { ctx.fillStyle = line; const sl = o.stemLen || 27; if (o.up !== false) ctx.fillRect(x + 5, y - 1 - sl, 1, sl); else ctx.fillRect(x - 5, y + 2, 1, sl);
     if (flag) for (const f of flag2 ? [0, 5] : [0]) { if (o.up !== false) for (let k = 0; k < 6; k++) ctx.fillRect(x + 6 + Math.min(k, 3), y - 1 - sl + f + k * 2, k < 4 ? 2 : 1, 2); else for (let k = 0; k < 6; k++) ctx.fillRect(x - 4 + Math.min(k, 3), y + sl - f - k * 2, k < 4 ? 2 : 1, 2); } }
   if (dotted) { ctx.fillStyle = line; ctx.fillRect(x + 8, y - (Math.abs(y - STAFF_BOTTOM) % 10 === 0 ? 3 : 1), 2, 2); }
-  if (o.alt) { if (o.halo) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) drawAccidental(ctx, x - 13 + dx, y + dy, o.alt, o.halo); drawAccidental(ctx, x - 13, y, o.alt, line); } // halo: heller Rand, damit das Vorzeichen auf jedem Hintergrund lesbar ist
+  const acc = 'acc' in o ? o.acc : (o.alt || null); if (acc != null) { if (o.halo) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) drawAccidental(ctx, x - 13 + dx, y + dy, acc, o.halo); drawAccidental(ctx, x - 13, y, acc, line); } // halo: heller Rand, damit das Vorzeichen auf jedem Hintergrund lesbar ist
 }
 const REST4 = ['..X....', '..XX...', '...XX..', '....XX.', '...XXX.', '..XXX..', '..XX...', '...XX..', '....XX.', '..XXXX.', '.XXX...', '.XX....', '.XX....', '..XX...', '...X...'];
 const REST8 = ['.XX....', 'XXXX..X', '.XXXXXX', '.....X.', '....XX.', '....X..', '...XX..', '...X...', '..XX...', '..X....'];
@@ -137,7 +137,13 @@ export function drawRest(ctx, x, beats, col) {
 }
 const SHARP = ['..X..X.', '..X..XX', '..XXXX.', 'XXX..X.', '..X..X.', '..X..XX', '..XXXX.', 'XXX..X.', '..X..X.'];
 const FLAT = ['X....', 'X....', 'X....', 'X....', 'X.XX.', 'XX..X', 'X...X', 'X..X.', 'XXX..'];
-export function drawAccidental(ctx, x, y, alt, col) { fromMap(alt > 0 ? SHARP : FLAT, { X: col }, ctx, x - 3, alt > 0 ? y - 4 : y - 6); }
+const NATURAL = ['X...', 'X...', 'X...', 'X..X', 'XXXX', 'X..X', 'X..X', 'XXXX', 'X..X', '...X', '...X', '...X'];
+/** Versetzungszeichen: alt > 0 Kreuz, alt < 0 Be, alt === 0 Auflösungszeichen. */
+export function drawAccidental(ctx, x, y, alt, col) { if (alt === 0) return fromMap(NATURAL, { X: col }, ctx, x - 2, y - 6); fromMap(alt > 0 ? SHARP : FLAT, { X: col }, ctx, x - 3, alt > 0 ? y - 4 : y - 6); }
+/** Breite der Tonart-Vorzeichen hinter dem Schlüssel (in Weltpixeln, mit kleinem Abstand danach). */
+export function keySigWidth(fifths) { const n = Math.min(7, Math.abs(Math.round(+fifths || 0))); return n ? n * 7 + 6 : 0; }
+/** Tonart-Vorzeichen gleich hinter dem Schlüssel; x = Mitte des ersten Zeichens. */
+export function drawKeySig(ctx, fifths, clef, x, col) { const f = Math.round(+fifths || 0); if (!f || clef === 'grand') return; keySigPositions(f, clef).forEach((p, i) => drawAccidental(ctx, x + i * 7, yOfPos(p), f > 0 ? 1 : -1, col)); }
 export function drawLedgers(ctx, x, w, positions, col) { ctx.fillStyle = col; for (const p of positions) ctx.fillRect(x, yOfPos(p), w, 1); }
 export function drawStaff(ctx, col, x0 = 4, x1 = VIEW_W - 4, clef = 'treble') { ctx.fillStyle = col; for (const p of staffLines(clef)) ctx.fillRect(x0, yOfPos(p), x1 - x0, 1); }
 export function drawClef(ctx, clef, x, col) {
