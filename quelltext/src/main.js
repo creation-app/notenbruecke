@@ -70,8 +70,15 @@ class App {
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.quiet(); if (this.sec >= 1) this.flush(); flushStats(); const p = this.profile; if (p && p.acct && p.acct.dirty) ACC.sync(this, p, true); } else { this.audio.ensure(); if (this.scene && this.scene.isLevel) this.audio.keepAwake(true); else if (this.musicReady && this.scene instanceof Backdrop && !this.calib) this.audio.startMusic(); }
       if (document.hidden && this.scene && this.scene.isLevel && !this.paused && $('screen').hidden) S.pause(this); });
     const where = () => (this.scene && this.scene.level ? this.scene.level.type + '/' + this.scene.level.id : $('screen').hidden ? 'szene' : 'menue');
-    window.addEventListener('error', e => { reportProblem('absturz', (e && e.message) || 'Fehler', where(), S.VERSION.split(' ')[0]); if (!this._err) { this._err = true; this.toast('Etwas ist schiefgegangen. Bitte lade die Seite neu – dein Spielstand bleibt erhalten.'); } });
-    window.addEventListener('unhandledrejection', e => { const r = e && e.reason; reportProblem('versprechen', (r && (r.message || String(r))) || 'abgelehnt', where(), S.VERSION.split(' ')[0]); });
+    // Fehlerort mitschicken: Zeile/Spalte und die obersten Stack-Zeilen (Adressen gekürzt), damit eine Meldung zu finden ist.
+    const trace = err => { const st = err && err.stack ? String(err.stack) : ''; return st ? ' | ' + st.split('\n').map(l => l.trim().replace(/https?:\/\/[^\s)]*?\/(?=[^/\s)]*:\d)/g, '')).filter(Boolean).slice(0, 3).join(' < ') : ''; };
+    window.addEventListener('error', e => { const msg = (e && e.message) || 'Fehler';
+      // „Script error.“ ohne Datei und Zeile kommt nicht aus unserem Code (der steht im Seitenquelltext), sondern aus fremden Skripten,
+      // die der Browser einschleust (Safari-Erweiterungen, Inhaltsblocker, Übersetzen, Passwort-Ausfüllen …). Nur zählen, nicht als Absturz melden, keinen Hinweis zeigen.
+      if (/^script error\.?$/i.test(msg.trim()) && !(e && (e.filename || e.lineno))) { track('fremdfehler'); return; }
+      reportProblem('absturz', msg + (e && e.lineno ? ' @' + e.lineno + ':' + (e.colno || 0) : '') + trace(e && e.error), where(), S.VERSION.split(' ')[0]);
+      if (!this._err) { this._err = true; this.toast('Etwas ist schiefgegangen. Bitte lade die Seite neu – dein Spielstand bleibt erhalten.'); } });
+    window.addEventListener('unhandledrejection', e => { const r = e && e.reason; reportProblem('versprechen', ((r && (r.message || String(r))) || 'abgelehnt') + trace(r), where(), S.VERSION.split(' ')[0]); });
     // Hochkant (z. B. Handy mit Drehsperre): Das Spiel wird um 90° gedreht und füllt den Bildschirm, statt den Weg zu versperren.
     // Bühne passt sich dem Seitenverhältnis an: breite Bildschirme bekommen mehr Welt, hohe (iPad) ein höheres Bedienfeld – der Bildschirm ist immer ganz gefüllt.
     // Bühne passt sich dem Bildschirm an. Quer: breite Bildschirme bekommen mehr Welt, hohe (iPad) ein höheres Bedienfeld.
