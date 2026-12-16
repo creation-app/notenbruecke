@@ -9832,7 +9832,7 @@ window.NB_ROOT="";
       day = (t) => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.35 \xB7 13.12.2026";
+      VERSION = "2.36 \xB7 15.12.2026";
     }
   });
 
@@ -11362,8 +11362,17 @@ window.NB_ROOT="";
         if (document.hidden && this.scene && this.scene.isLevel && !this.paused && $("screen").hidden) pause(this);
       });
       const where = () => this.scene && this.scene.level ? this.scene.level.type + "/" + this.scene.level.id : $("screen").hidden ? "szene" : "menue";
+      const trace = (err) => {
+        const st = err && err.stack ? String(err.stack) : "";
+        return st ? " | " + st.split("\n").map((l) => l.trim().replace(/https?:\/\/[^\s)]*?\/(?=[^/\s)]*:\d)/g, "")).filter(Boolean).slice(0, 3).join(" < ") : "";
+      };
       window.addEventListener("error", (e) => {
-        reportProblem("absturz", e && e.message || "Fehler", where(), VERSION.split(" ")[0]);
+        const msg = e && e.message || "Fehler";
+        if (/^script error\.?$/i.test(msg.trim()) && !(e && (e.filename || e.lineno))) {
+          track("fremdfehler");
+          return;
+        }
+        reportProblem("absturz", msg + (e && e.lineno ? " @" + e.lineno + ":" + (e.colno || 0) : "") + trace(e && e.error), where(), VERSION.split(" ")[0]);
         if (!this._err) {
           this._err = true;
           this.toast("Etwas ist schiefgegangen. Bitte lade die Seite neu \u2013 dein Spielstand bleibt erhalten.");
@@ -11371,7 +11380,7 @@ window.NB_ROOT="";
       });
       window.addEventListener("unhandledrejection", (e) => {
         const r = e && e.reason;
-        reportProblem("versprechen", r && (r.message || String(r)) || "abgelehnt", where(), VERSION.split(" ")[0]);
+        reportProblem("versprechen", (r && (r.message || String(r)) || "abgelehnt") + trace(r), where(), VERSION.split(" ")[0]);
       });
       const fit = () => {
         const w = window.innerWidth, h = window.innerHeight, port = w < h, st = $("stage");
