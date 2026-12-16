@@ -1,3 +1,4 @@
+import { $t, EN, longDate } from './lang.js';
 // Einstieg: Spielschleife, Szenenwechsel, Speicher, HUD.
 import { petName, owns } from './pets.js';
 import * as LV from './levels.js';
@@ -53,14 +54,16 @@ class App {
     this.state = load(this.store); this.audio = new GameAudio(); this.panel = new Panel($('panel'), this); this.bgCache = {}; this.sec = 0; this.playTotal = 0; this.license = null; this.keysSession = false; this.paused = false;
     this.hud = { show: (t) => { $('hud').hidden = false; $('panel').hidden = false; $('sndBtn').hidden = true; $('hudTitle').textContent = t; this.hudCr(); }, hide: () => { $('hud').hidden = true; $('panel').hidden = true; $('sndBtn').hidden = false; },
       extra: h => { $('hudExtra').innerHTML = h; $('hudExtra').hidden = !h; },
-      progress: (i, n) => { const e = $('hudProg'); e.hidden = !n; if (n) { e.innerHTML = n <= 16 ? Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('') : `${i} / ${n}`; e.setAttribute('aria-label', `${i} von ${n}`); } } };
+      progress: (i, n) => { const e = $('hudProg'); e.hidden = !n; if (n) { e.innerHTML = n <= 16 ? Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('') : `${i} / ${n}`; e.setAttribute('aria-label', $t`${i} von ${n}`); } } };
     const SPK = on => `<svg aria-hidden="true" width="30" height="30" viewBox="0 0 10 10" shape-rendering="crispEdges"><g fill="#26364B"><rect x="1" y="4" width="2" height="2"/><rect x="3" y="3" width="1" height="4"/><rect x="4" y="2" width="1" height="6"/>${on ? '<rect x="6" y="3" width="1" height="1"/><rect x="7" y="4" width="1" height="2"/><rect x="6" y="6" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="4"/><rect x="8" y="7" width="1" height="1"/>' : '<rect x="6" y="3" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/>'}</g></svg>`;
-    this.paintSound = () => { for (const id of ['sndHud', 'sndBtn']) { const b = $(id), m = this.audio.muted; b.innerHTML = SPK(!m); b.classList.toggle('off', m); b.setAttribute('aria-label', m ? 'Ton einschalten' : 'Ton ausschalten'); b.setAttribute('aria-pressed', String(m)); } };
+    this.paintSound = () => { for (const id of ['sndHud', 'sndBtn']) { const b = $(id), m = this.audio.muted; b.innerHTML = SPK(!m); b.classList.toggle('off', m); b.setAttribute('aria-label', m ? $t('Ton einschalten') : $t('Ton ausschalten')); b.setAttribute('aria-pressed', String(m)); } };
     for (const id of ['sndHud', 'sndBtn']) $(id).addEventListener('click', () => this.setMuted(!this.audio.muted));
     // Gerät zugeklappt, Tab gewechselt oder App verlassen: sofort alles stumm schalten
     const quiet = () => { this.audio.stopMusic(); try { if (this.audio.bus) this.audio.bus.gain.value = 0; if (this.audio.ctx && this.audio.ctx.state === 'running') this.audio.ctx.suspend(); } catch (e) { /* egal */ } };
     window.addEventListener('pagehide', quiet); window.addEventListener('freeze', quiet); this.quiet = quiet;
     $('panel').addEventListener('click', e => { if (e.target.closest('#lvlBtn') && this.scene && this.scene.isLevel && !this.paused) { this.paused = true; S.levelCheck(this, () => { this.paused = false; this.closeScreen(); }); } });
+    // Sprachwechsel (Link mit data-lang): Wahl fürs Gerät merken, damit notenbruecke.de künftig gleich in dieser Sprache öffnet.
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-lang]'); if (a) { try { localStorage.setItem('nb-lang', a.dataset.lang); } catch (x) { /* ohne Speicher */ } track('sprache/wechsel-' + a.dataset.lang); } }, true);
     $('pauseBtn').addEventListener('click', () => { if (this.scene && this.scene.isLevel) S.pause(this); });
     const pt = e => { if (!this.scene || !this.scene.pointer || this.paused) return; const r = this.world.getBoundingClientRect(); const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height; this.scene.pointer(u * G.VIEW_W, (v * this.H - this.top) / 4); };
     $('stage').addEventListener('pointerdown', e => { if (e.target.closest('#panel,#screen,#hud')) return; pt(e); }); $('stage').addEventListener('pointermove', e => { if (e.buttons && !e.target.closest('#panel,#screen,#hud')) pt(e); });
@@ -77,7 +80,7 @@ class App {
       // die der Browser einschleust (Safari-Erweiterungen, Inhaltsblocker, Übersetzen, Passwort-Ausfüllen …). Nur zählen, nicht als Absturz melden, keinen Hinweis zeigen.
       if (/^script error\.?$/i.test(msg.trim()) && !(e && (e.filename || e.lineno))) { track('fremdfehler'); return; }
       reportProblem('absturz', msg + (e && e.lineno ? ' @' + e.lineno + ':' + (e.colno || 0) : '') + trace(e && e.error), where(), S.VERSION.split(' ')[0]);
-      if (!this._err) { this._err = true; this.toast('Etwas ist schiefgegangen. Bitte lade die Seite neu – dein Spielstand bleibt erhalten.'); } });
+      if (!this._err) { this._err = true; this.toast($t('Etwas ist schiefgegangen. Bitte lade die Seite neu – dein Spielstand bleibt erhalten.')); } });
     window.addEventListener('unhandledrejection', e => { const r = e && e.reason; reportProblem('versprechen', ((r && (r.message || String(r))) || 'abgelehnt') + trace(r), where(), S.VERSION.split(' ')[0]); });
     // Hochkant (z. B. Handy mit Drehsperre): Das Spiel wird um 90° gedreht und füllt den Bildschirm, statt den Weg zu versperren.
     // Bühne passt sich dem Seitenverhältnis an: breite Bildschirme bekommen mehr Welt, hohe (iPad) ein höheres Bedienfeld – der Bildschirm ist immer ganz gefüllt.
@@ -99,14 +102,14 @@ class App {
       if (!S.standalone()) { track('umzug/weitergeleitet'); flushStats(); location.replace(url); return; }
       const d = new Date().toISOString().slice(0, 10); if (this.state.umzugHint === d) return; this.state.umzugHint = d; this.save(); track('umzug/app-hinweis'); S.movedNotice(this, url); });
     const h = decodeURIComponent(location.hash || ''); const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } };
-    if (h.startsWith('#k=')) { clear(); try { await this.activate(h.slice(3)); S.notice(this, 'Vollversion freigeschaltet', this.license.until ? `Dein Abo läuft bis zum ${this.license.until.toLocaleDateString('de-DE')}. Viel Spaß!` : 'Alle Welten sind jetzt offen. Viel Spaß!'); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
-    else if (h === '#bezahlt') { clear(); once(this.profile, '9-abo-bezahlt'); S.notice(this, 'Danke!', 'Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.'); (async () => { const done = () => this.licensed && (!CONFIG.payments || ACC.subState(this.profile)); for (let i = 0; i < 8 && !done(); i++) { await new Promise(r => setTimeout(r, 2500)); await ACC.refreshAccess(this, this.profile); } if (done()) this.toast('Abo aktiv – alle Welten sind offen. Viel Spaß!'); else if (this.licensed) this.toast('Vollversion freigeschaltet. Viel Spaß!'); })(); }
+    if (h.startsWith('#k=')) { clear(); try { await this.activate(h.slice(3)); S.notice(this, $t('Vollversion freigeschaltet'), this.license.until ? $t`Dein Abo läuft bis zum ${EN ? longDate(this.license.until) : this.license.until.toLocaleDateString('de-DE')}. Viel Spaß!` : $t('Alle Welten sind jetzt offen. Viel Spaß!')); } catch (e) { S.notice(this, $t('Das hat nicht geklappt'), e.message); } }
+    else if (h === '#bezahlt') { clear(); once(this.profile, '9-abo-bezahlt'); S.notice(this, $t('Danke!'), $t('Dein Abo wird gerade freigeschaltet. Das dauert meist nur wenige Sekunden.')); (async () => { const done = () => this.licensed && (!CONFIG.payments || ACC.subState(this.profile)); for (let i = 0; i < 8 && !done(); i++) { await new Promise(r => setTimeout(r, 2500)); await ACC.refreshAccess(this, this.profile); } if (done()) this.toast($t('Abo aktiv – alle Welten sind offen. Viel Spaß!')); else if (this.licensed) this.toast($t('Vollversion freigeschaltet. Viel Spaß!')); })(); }
     else if (h.startsWith('#p=') && !CONFIG.beta) { track('stueck/zur-beta'); flushStats(); location.replace(CONFIG.root + 'beta/' + location.hash); } // geteilte Stücke gibt es vorerst nur in der Beta-Fassung
-    else if (h.startsWith('#p=')) { clear(); try { this.pendingPiece = decodePiece(h.slice(3)); PU.pendingNotice(this); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
-    else if (h.startsWith('#umzug=')) { clear(); try { const moved = await UZ.unpack(h.slice(7)); this.state = UZ.mergeMoved(this.state, moved); this.save(); this.applyProfile(); S.title(this); if (this.profile) ACC.pull(this, this.profile); track('umzug/angekommen'); const n = moved.profiles.length; if (n) S.notice(this, 'Willkommen auf notenbruecke.de!', `Die Notenbrücke hat eine neue Adresse. ${n === 1 ? 'Dein Spielstand ist' : `Deine ${n} Spielstände sind`} mit umgezogen – es geht genau da weiter, wo du warst.`); } catch (e) { track('umzug/fehler'); S.notice(this, 'Umzug hat nicht geklappt', 'Dein Spielstand konnte nicht übernommen werden. Öffne bitte nochmal die alte Adresse – oder melde dich mit deinem Konto an.'); } }
-    else if (h.startsWith('#s=')) { clear(); try { const p = await importPayload(h.slice(3)); S.confirmImport(this, p); } catch (e) { S.notice(this, 'Das hat nicht geklappt', e.message); } }
+    else if (h.startsWith('#p=')) { clear(); try { this.pendingPiece = decodePiece(h.slice(3)); PU.pendingNotice(this); } catch (e) { S.notice(this, $t('Das hat nicht geklappt'), e.message); } }
+    else if (h.startsWith('#umzug=')) { clear(); try { const moved = await UZ.unpack(h.slice(7)); this.state = UZ.mergeMoved(this.state, moved); this.save(); this.applyProfile(); S.title(this); if (this.profile) ACC.pull(this, this.profile); track('umzug/angekommen'); const n = moved.profiles.length; if (n) S.notice(this, $t('Willkommen auf notenbruecke.de!'), $t`Die Notenbrücke hat eine neue Adresse. ${n === 1 ? $t('Dein Spielstand ist') : $t`Deine ${n} Spielstände sind`} mit umgezogen – es geht genau da weiter, wo du warst.`); } catch (e) { track('umzug/fehler'); S.notice(this, $t('Umzug hat nicht geklappt'), $t('Dein Spielstand konnte nicht übernommen werden. Öffne bitte nochmal die alte Adresse – oder melde dich mit deinem Konto an.')); } }
+    else if (h.startsWith('#s=')) { clear(); try { const p = await importPayload(h.slice(3)); S.confirmImport(this, p); } catch (e) { S.notice(this, $t('Das hat nicht geklappt'), e.message); } }
   }
-  async activate(key) { const lic = await verifyKey(key); if (!isActive(lic)) throw new Error('Dieser Schlüssel ist abgelaufen.'); this.license = lic; this.state.licenseKey = String(key).replace(/\s+/g, ''); this.save(); track('freigeschaltet-' + lic.type); return lic; }
+  async activate(key) { const lic = await verifyKey(key); if (!isActive(lic)) throw new Error($t('Dieser Schlüssel ist abgelaufen.')); this.license = lic; this.state.licenseKey = String(key).replace(/\s+/g, ''); this.save(); track('freigeschaltet-' + lic.type); return lic; }
   /** Zugang bis (ms): das spätere Ende aus Schlüssel und Konto-Zugang (Code, Lehrer-Freischaltung, Abo). 0 = keiner. */
   get accessUntil() { const p = this.profile, k = this.license ? (this.license.until ? this.license.until.getTime() + 864e5 : Infinity) : 0; return Math.max(k, (p && p.acct && p.acct.token && !p.acct.expired && p.acct.until) || 0); } // Konto-Freischaltung nur mit gültiger Anmeldung; der Server bestätigt sie beim Start
   get licensed() { return this.accessUntil > Date.now(); }
@@ -142,7 +145,7 @@ class App {
   flush() {
     const p = this.profile;
     if (p && this.sec >= 1) { const k = dayKey(), before = p.days[k] || 0, goal = (p.goal || 5) * 60; addPractice(p, this.sec); this.playTotal += this.sec; this.sec = 0;
-      if (before < goal && p.days[k] >= goal) { this.toast(`Tagesziel geschafft: <b>${p.goal || 5} Minuten</b> geübt!`); this.audio.sfx('star'); track('tagesziel'); }
+      if (before < goal && p.days[k] >= goal) { this.toast($t`Tagesziel geschafft: <b>${p.goal || 5} Minuten</b> geübt!`); this.audio.sfx('star'); track('tagesziel'); }
       track('zeit/' + (this.scene && this.scene.level ? (this.scene.level.type === 'boss' ? 'melodie' : this.scene.level.type) : 'menue'), Math.round(this.playTotal)); this.playTotal = 0; }
     this.save();
   }
@@ -150,7 +153,7 @@ class App {
   backdrop(theme) { this.$('toast').hidden = true; if (this.musicReady) this.audio.startMusic(); if (this.scene && this.scene.isLevel) this.flush(); if (!(this.scene instanceof Backdrop) || this.scene.theme !== theme) this.scene = new Backdrop(this, theme); this.hud.hide(); this.bubble(null); this.calib = null; this.audio.keepAwake(false); }
   levelNoteKeys(level) { return level.notes; }
   keyTap(midi) { const sc = this.scene; if (sc && sc.onNote && this.keysOn && !this.paused && this.$('screen').hidden) { this.audio.ensure(); sc.onNote(midi); } }
-  hudCr() { const p = this.profile; this.$('hudCr').innerHTML = `Notenwesen <b>${p ? p.creatures.length : 0}</b>`; }
+  hudCr() { const p = this.profile; this.$('hudCr').innerHTML = $t`Notenwesen <b>${p ? p.creatures.length : 0}</b>`; }
 
   screen(html, handlers = {}, cls = '') {
     const sc = this.$('screen'); sc.hidden = false; sc.className = cls; sc.innerHTML = `<div class="sheet">${html}</div>`; stopSpeak();

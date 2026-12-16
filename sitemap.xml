@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
- <url><loc>https://notenbruecke.de/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+ <url><loc>https://notenbruecke.de/</loc><xhtml:link rel="alternate" hreflang="de" href="https://notenbruecke.de/"/><xhtml:link rel="alternate" hreflang="en" href="https://notenbruecke.de/en/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notenbruecke.de/"/><changefreq>weekly</changefreq><priority>1.0</priority></url>
+ <url><loc>https://notenbruecke.de/en/</loc><xhtml:link rel="alternate" hreflang="de" href="https://notenbruecke.de/"/><xhtml:link rel="alternate" hreflang="en" href="https://notenbruecke.de/en/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notenbruecke.de/"/><changefreq>weekly</changefreq><priority>1.0</priority></url>
  <url><loc>https://notenbruecke.de/impressum/</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
  <url><loc>https://notenbruecke.de/datenschutz/</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+ <url><loc>https://notenbruecke.de/en/imprint/</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+ <url><loc>https://notenbruecke.de/en/privacy/</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
 </urlset>

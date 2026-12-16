@@ -1,5 +1,6 @@
+import { $t } from './lang.js';
 // Spielart "Springen": Das Notensystem ist das Level. Richtiger Ton auf dem Klavier = Sprung auf die nächste Plattform.
-import { stemUp, N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, describePos, ledgerPositions } from './music.js';
+import { stemUp, N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, shownLetter, describePos, ledgerPositions } from './music.js';
 import { pickNext, update as srsUpdate, newStat, SLOW_PLAY_MS } from './srs.js';
 import * as G from './gfx.js';
 import { INSTR, isGuitar, gripText } from './instrument.js';
@@ -34,15 +35,15 @@ export class JumpScene {
   prompt(first) {
     const { app } = this, tg = this.target; this.tries = 0; const isNew = !app.profile.notes[tg.key] && !this.level.master && !this.endless; this.t0 = performance.now(); this.fresh = isNew; // Meisterprüfung: auch unbekannte Noten ohne Hilfe
     this.hint = isNew; app.panel.setHint(isNew ? midiOf(tg) : null);
-    app.panel.task(this.boss ? (app.listening ? `Spiele die Melodie Ton für Ton <b>${INSTR.on}</b>.` : `Spiele die Melodie Ton für Ton – <b>${INSTR.tapPad}</b>.`) : app.listening ? `Spiele die leuchtende Note <b>${INSTR.on}</b>.` : `Tippe die leuchtende Note <b>${INSTR.padWhere}</b>.`);
+    app.panel.task(this.boss ? (app.listening ? $t`Spiele die Melodie Ton für Ton <b>${INSTR.on}</b>.` : $t`Spiele die Melodie Ton für Ton – <b>${INSTR.tapPad}</b>.`) : app.listening ? $t`Spiele die leuchtende Note <b>${INSTR.on}</b>.` : $t`Tippe die leuchtende Note <b>${INSTR.padWhere}</b>.`);
     { const pos = staffPos(tg, this.clef), from = this.idx > 0 ? staffPos(this.targets[this.idx - 1], this.clef) : 0; app.bubbleSide(pos <= -5 || from <= -5); }
     app.hud.progress(this.endless ? 0 : this.idx, this.endless ? 0 : this.targets.length);
     if (this.endless) { this.noteMax = this.noteLeft = timeLimit('jump', this.idx); app.hud.extra(endlessHud(this.lives, this.idx, 'eBar')); }
-    else app.hud.extra(app.profile.mode === 'profi' || this.level.master ? `<span id="jTime">${fmtTime(this.elapsed)}</span>${this.combo > 1 ? ` &middot; <b>${this.combo}×</b> Serie` : ''}` : '');
-    if (isNew) app.bubble(isGuitar() ? `Neu: <b>${nameHtml(tg)}</b> – ${describePos(staffPos(tg, this.clef), this.clef)}. Greife: ${gripText(midiOf(tg))}.` : `Neu: <b>${nameHtml(tg)}</b> – ${describePos(staffPos(tg, this.clef), this.clef)}. Die Taste leuchtet.`, 0);
-    else if (first) app.bubble(this.endless ? 'Endlos: Wie weit kommst du? Du hast drei Leben!' : this.level.master ? 'Meisterprüfung: Lies jede Note und spiele sie – ohne Tipps!' : this.boss ? `Spiele die Melodie: <b>${this.level.title}</b>` : 'Welcher Ton baut die Brücke?', 4);
+    else app.hud.extra(app.profile.mode === 'profi' || this.level.master ? `<span id="jTime">${fmtTime(this.elapsed)}</span>${this.combo > 1 ? $t` &middot; <b>${this.combo}×</b> Serie` : ''}` : '');
+    if (isNew) app.bubble(isGuitar() ? $t`Neu: <b>${nameHtml(tg)}</b> – ${describePos(staffPos(tg, this.clef), this.clef)}. Greife: ${gripText(midiOf(tg))}.` : $t`Neu: <b>${nameHtml(tg)}</b> – ${describePos(staffPos(tg, this.clef), this.clef)}. Die Taste leuchtet.`, 0);
+    else if (first) app.bubble(this.endless ? $t('Endlos: Wie weit kommst du? Du hast drei Leben!') : this.level.master ? $t('Meisterprüfung: Lies jede Note und spiele sie – ohne Tipps!') : this.boss ? $t`Spiele die Melodie: <b>${this.level.title}</b>` : $t('Welcher Ton baut die Brücke?'), 4);
     else app.bubble(null);
-    if (first) app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, app.listening ? 'Ich höre noch nichts.' : '');
+    if (first) app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, app.listening ? $t('Ich höre noch nichts.') : '');
   }
   onNote(midi) {
     if (this.phase === 'jump') { this.queue = midi; return; }
@@ -53,42 +54,42 @@ export class JumpScene {
     if (cls === 'correct') {
       const first = this.tries === 0; p.notes[tg.key] = srsUpdate(p.notes[tg.key] || newStat(), first, !this.fresh && performance.now() - this.t0 > SLOW_PLAY_MS, tg.key);
       if (first) { this.firstTry++; this.combo++; } else this.combo = 0;
-      app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, `Perfekt! <b>${nameHtml(tg)}</b> erkannt!`, 'ok'); app.panel.flash(midi, 'good'); app.panel.setHint(null); app.bubble(null);
+      app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, $t`Perfekt! <b>${nameHtml(tg)}</b> erkannt!`, 'ok'); app.panel.flash(midi, 'good'); app.panel.setHint(null); app.bubble(null);
       if (!p.creatures.includes(tg.key)) { p.creatures.push(tg.key); this.freed.push(tg); this.freeAt = tg; }
       app.audio.sfx('ok'); this.phase = 'jump'; this.jumpT = 0; this.from = { ...this.hero }; this.accMidi = midi; this.accAt = now; this.ghost = null;
     } else {
       this.tries++; this.combo = 0; const ck = `${tg.key}>${heard.key}`; p.conf[ck] = (p.conf[ck] || 0) + 1;
       this.ghost = { note: heard, pos: staffPos(heard, this.clef), t: 0 }; this.oopsT = 0.5; app.audio.sfx('oops'); app.panel.flash(midi, 'bad');
-      if (cls === 'wrong') app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, `Das war <b>${nameHtml(heard)}</b>. Versuch es noch einmal!`, 'warn');
-      else app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, `Das ist ein <b>${letterName(tg)}</b>, aber eine Oktave zu ${cls === 'octave-high' ? 'hoch' : 'tief'}${isGuitar() ? ' – eine andere Saite' : ''}.`, 'warn');
+      if (cls === 'wrong') app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, $t`Das war <b>${nameHtml(heard)}</b>. Versuch es noch einmal!`, 'warn');
+      else app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, $t`Das ist ein <b>${shownLetter(tg)}</b>, aber eine Oktave zu ${cls === 'octave-high' ? $t('hoch') : $t('tief')}${isGuitar() ? $t(' – eine andere Saite') : ''}.`, 'warn');
       if (this.endless) this.loseLife(); // jeder falsche Ton kostet ein Leben, auch eine Oktav-Verwechslung
-      if (this.tries >= this.hintAfter && !this.hint) { this.hint = true; app.panel.setHint(tm); app.bubble(isGuitar() ? `Tipp: ${gripText(tm)}.` : 'Tipp: Die leuchtende Taste ist richtig.', isGuitar() ? 6 : 4); }
+      if (this.tries >= this.hintAfter && !this.hint) { this.hint = true; app.panel.setHint(tm); app.bubble(isGuitar() ? $t`Tipp: ${gripText(tm)}.` : $t('Tipp: Die leuchtende Taste ist richtig.'), isGuitar() ? 6 : 4); }
     }
   }
   /** Endlos: ein Leben weniger; beim letzten ist Schluss. */
   loseLife() {
     if (this.over) return; this.lives--; this.app.hud.extra(endlessHud(this.lives, this.idx, 'eBar')); this.noteLeft = this.noteMax;
-    if (this.lives <= 0) { this.over = true; this.phase = 'done'; this.doneT = 0; this.app.audio.sfx('miss'); this.app.bubble('Keine Leben mehr!', 2); this.app.panel.setHint(null); }
+    if (this.lives <= 0) { this.over = true; this.phase = 'done'; this.doneT = 0; this.app.audio.sfx('miss'); this.app.bubble($t('Keine Leben mehr!'), 2); this.app.panel.setHint(null); }
   }
   update(dt) {
     const { app } = this; this.t += dt; this.parts.update(dt); if (this.oopsT > 0) this.oopsT -= dt; if (this.landT > 0) this.landT -= dt;
     if (this.started && this.phase !== 'done') { this.elapsed += dt; const el = document.getElementById('jTime'); if (el) el.textContent = fmtTime(this.elapsed); }
     if (this.ghost && (this.ghost.t += dt) > 2.2) this.ghost = null;
-    if (this.endless && this.phase === 'listen' && this.started && !this.over) { this.noteLeft -= dt; const bar = document.getElementById('eBar'); if (bar) bar.style.width = Math.max(0, 100 * this.noteLeft / this.noteMax) + '%'; if (this.noteLeft <= 0) { app.audio.sfx('oops'); app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, 'Zu langsam! Die Zeit für diese Note ist um.', 'warn'); this.loseLife(); } }
+    if (this.endless && this.phase === 'listen' && this.started && !this.over) { this.noteLeft -= dt; const bar = document.getElementById('eBar'); if (bar) bar.style.width = Math.max(0, 100 * this.noteLeft / this.noteMax) + '%'; if (this.noteLeft <= 0) { app.audio.sfx('oops'); app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, $t('Zu langsam! Die Zeit für diese Note ist um.'), 'warn'); this.loseLife(); } }
     if (this.phase === 'jump') {
       this.jumpT += dt / JUMP_S; const u = Math.min(1, this.jumpT), to = this.plats[this.idx + 1], ty = G.yOfPos(to.pos);
       this.hero.x = this.from.x + (to.x - this.from.x) * u; this.hero.y = this.from.y + (ty - this.from.y) * u - Math.sin(Math.PI * u) * 22;
       if (u >= 1) {
         this.idx++; to.built = true; this.landT = 0.28; this.hero.y = ty; this.parts.burst(to.x, ty - 4, [G.C.YE, G.C.W, G.THEMES[this.theme].grass[0]], 16);
-        if (this.freeAt) { app.toast(`Notenwesen <b>${nameHtml(this.freeAt)}</b> befreit!`, this.freeAt); app.audio.sfx('free'); this.parts.burst(to.x, ty - 20, [G.C.YE, G.C.OR, G.C.W], 22); this.freeAt = null; }
-        if (this.idx >= this.targets.length) { this.phase = 'done'; this.doneT = 0; app.audio.sfx('done'); if (this.boss) { this.parts.burst(to.x + 54, ty - 24, ['#C9D1DC', '#FFFFFF', '#8E9BB0'], 40); app.toast('Der Nebelwächter löst sich auf!'); } app.hud.progress(this.idx, this.targets.length); app.bubble(null); }
+        if (this.freeAt) { app.toast($t`Notenwesen <b>${nameHtml(this.freeAt)}</b> befreit!`, this.freeAt); app.audio.sfx('free'); this.parts.burst(to.x, ty - 20, [G.C.YE, G.C.OR, G.C.W], 22); this.freeAt = null; }
+        if (this.idx >= this.targets.length) { this.phase = 'done'; this.doneT = 0; app.audio.sfx('done'); if (this.boss) { this.parts.burst(to.x + 54, ty - 24, ['#C9D1DC', '#FFFFFF', '#8E9BB0'], 40); app.toast($t('Der Nebelwächter löst sich auf!')); } app.hud.progress(this.idx, this.targets.length); app.bubble(null); }
         else { this.phase = 'listen'; this.prompt(false); const q = this.queue; this.queue = null; if (q != null) this.onNote(q); }
       }
     } else if (this.phase === 'done') {
       this.doneT += dt;
       if (this.doneT > 1.1 && !this.reported && this.endless) { this.reported = true; app.finishLevel(this.level, { score: this.idx, freed: this.freed }); }
       else if (this.doneT > 1.1 && !this.reported) { this.reported = true; app.finishLevel(this.level, { ratio: this.firstTry / this.targets.length, n: this.targets.length, time: this.elapsed, freed: this.freed,
-        line: `Beim ersten Versuch richtig: <b>${this.firstTry} von ${this.targets.length}</b>` }); }
+        line: $t`Beim ersten Versuch richtig: <b>${this.firstTry} von ${this.targets.length}</b>` }); }
     }
     this.camX += (this.hero.x - heroSX() - this.camX) * Math.min(1, dt * 6);
   }
@@ -127,7 +128,7 @@ export class JumpScene {
     this.parts.draw(ctx, cam);
     // Beschriftung
     for (const [pl, i, sx, style] of vis) { const y = G.yOfPos(pl.pos) + 2.2;
-      if (style === 'solid') { if (pl.note) noteLabel(tx, pl.note, sx, y, { size: 19, color: '#FFFFFF', stroke: G.C.K }); else label(tx, 'Start', sx, y, { size: 17, color: '#FFFFFF', stroke: G.C.K }); }
+      if (style === 'solid') { if (pl.note) noteLabel(tx, pl.note, sx, y, { size: 19, color: '#FFFFFF', stroke: G.C.K }); else label(tx, $t('Start'), sx, y, { size: 17, color: '#FFFFFF', stroke: G.C.K }); }
       else if (style === 'dashed' && this.hint) noteLabel(tx, pl.note, sx, y - 2, { size: 22, color: light ? G.C.CREAM : G.C.K });
       else if (style === 'ghost') label(tx, '?', sx, y - 2, { size: 22, color: '#FFFFFF', stroke: 'rgba(38,54,75,.5)' }); }
   }

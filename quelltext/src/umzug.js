@@ -1,3 +1,4 @@
+import { $t } from './lang.js';
 // Umzug von creation-app.github.io/notenbruecke auf notenbruecke.de. Spielstände ohne Konto liegen im Browser und gehören zur Adresse –
 // darum gibt die alte Adresse den ganzen Spielstand bei der Weiterleitung mit (im Anhang #umzug=…, gepackt), und die neue Adresse übernimmt ihn.
 // Die alte Adresse leitet erst weiter, wenn die neue wirklich erreichbar ist (HTTPS steht). Bis dahin läuft dort das Spiel wie immer.
@@ -17,8 +18,8 @@ export async function pack(text) {
 }
 export async function unpack(s) {
   s = String(s || ''); const kind = s[0], body = unb64u(s.slice(1));
-  const raw = kind === 'z' ? await pipe(body, new DecompressionStream('deflate-raw')) : kind === 'j' ? body : null; if (!raw) throw new Error('Unbekanntes Format.');
-  const st = JSON.parse(new TextDecoder().decode(raw)); if (!st || st.v !== 1 || !Array.isArray(st.profiles)) throw new Error('Kein Spielstand.'); return st;
+  const raw = kind === 'z' ? await pipe(body, new DecompressionStream('deflate-raw')) : kind === 'j' ? body : null; if (!raw) throw new Error($t('Unbekanntes Format.'));
+  const st = JSON.parse(new TextDecoder().decode(raw)); if (!st || st.v !== 1 || !Array.isArray(st.profiles)) throw new Error($t('Kein Spielstand.')); return st;
 }
 /** Wohin auf der neuen Adresse? /notenbruecke/shop/ → /, /notenbruecke/lehrer/ → /lehrer/ usw. */
 export function targetPath(pathname = location.pathname) { let p = pathname.startsWith(OLD_BASE) ? pathname.slice(OLD_BASE.length) : pathname; if (!p || p === '/' || /^\/(shop\/?|index\.html|shop\/index\.html)$/.test(p)) return '/'; return p; }

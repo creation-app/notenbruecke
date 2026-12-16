@@ -1,3 +1,4 @@
+import { $t } from './lang.js';
 // Freies Training: Regeln ohne Bildschirm – welche Noten, welche Disziplin, wie gerechnet und gewertet wird.
 import { SETS, LEVEL_SET } from './levels.js';
 import { N, midiOf } from './music.js';
@@ -18,7 +19,7 @@ export function hasCreature(key) { return guitar() || KNOWN.has(key); }
 // Gitarre: Bereiche nach Saiten (alles im Violinschlüssel notiert)
 const GA = SETS.gitarre.all, GRANGE = { g0: GA[0], g1: GA[1], g2: GA[2], gall: GA.slice(0, 4).flat().filter(k => N(k).alt === 0) }, GACC = (GA[4] || []).filter(k => N(k).alt !== 0);
 export const RANGES = { klavier: ['treble', 'bass', 'both'], gitarre: ['g0', 'g1', 'g2', 'gall'] };
-const RANGE_LABEL = { treble: 'Violinschlüssel', bass: 'Bassschlüssel', both: 'Beide Schlüssel', g0: 'Hohe Saiten', g1: 'Mittlere Saiten', g2: 'Tiefe Saiten', gall: 'Alle Saiten' };
+const RANGE_LABEL = { treble: $t('Violinschlüssel'), bass: $t('Bassschlüssel'), both: $t('Beide Schlüssel'), g0: $t('Hohe Saiten'), g1: $t('Mittlere Saiten'), g2: $t('Tiefe Saiten'), gall: $t('Alle Saiten') };
 const guitar = () => LEVEL_SET === 'gitarre';
 
 export function normalize(c = {}) {
@@ -43,8 +44,8 @@ export function pool(cfg, profile) {
 /** Kennung der Disziplin (für Rekorde). Wackelnoten-Runden haben keine: Die Noten wechseln ja. */
 export function disc(cfg) { return cfg.weak ? null : `${cfg.input}-${cfg.range}${cfg.acc ? '+v' : ''}-${cfg.len}`; }
 export function discLabel(cfg) {
-  const r = cfg.weak ? 'Meine Wackelnoten' : RANGE_LABEL[cfg.range] + (cfg.acc ? ' mit Vorzeichen' : ''), g = cfg.weak ? guitar() : !!GRANGE[cfg.range];
-  return `${r} · ${cfg.input === 'play' ? (g ? 'auf der Gitarre' : 'am Klavier') : 'Namen antippen'} · ${cfg.len === 'time' ? '60 Sekunden' : '20 Noten'}`;
+  const r = cfg.weak ? $t('Meine Wackelnoten') : RANGE_LABEL[cfg.range] + (cfg.acc ? $t(' mit Vorzeichen') : ''), g = cfg.weak ? guitar() : !!GRANGE[cfg.range];
+  return `${r} · ${cfg.input === 'play' ? (g ? $t('auf der Gitarre') : $t('am Klavier')) : $t('Namen antippen')} · ${cfg.len === 'time' ? $t('60 Sekunden') : $t('20 Noten')}`;
 }
 /** Die gemeinsame Disziplin für die Bestenliste. */
 export const BOARD_DISC = 'play-treble-time', BOARD_DISC_G = 'play-gall-time';
