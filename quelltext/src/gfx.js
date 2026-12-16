@@ -1,3 +1,4 @@
+import { $t } from './lang.js';
 // Pixelgrafik: alles wird programmatisch auf ein festes Raster gezeichnet (keine Bilddateien).
 import { GLYPHS } from './glyphs.js';
 import { staffLines, keySigPositions } from './music.js';
@@ -26,21 +27,21 @@ const BODY_FLY = ['KKKKRRKKKKKKK...', 'RRRRRKBBBBBBK...', 'KRRRRKBBYYBBKK..', '.
 const LEGS = { run1: ['..KKKKbKKKKbK...', '....KbbK...KbbK.', '....KKKK...KKKK.'], run2: ['..KKKKbKKKKbK...', '......KbbKbbK...', '......KKKKKKK...'], stand: ['..KKKKbKKKKbK...', '.....KbbK.KbbK..', '.....KKKK.KKKK..'], tuck: ['.....KbKKKKbK...', '....KbbK.KbbK...', '....KKK..KKK....'] };
 const EYES = { up: ['KK', 'KK', 'SS'], down: ['SS', 'KK', 'KK'], open: ['WK', 'KK', 'KK'], closed: ['SS', 'KK', 'SS'], happy: ['KK', 'SS', 'SS'], side: ['KW', 'KK', 'KK'] };
 export const HEROES = [
-  { name: 'Rot', R: '#EF5350', r: '#B83A3A', O: '#FF9D35', B: '#2998E8', b: '#174B83' },
-  { name: 'Grün', R: '#78B833', r: '#467C35', O: '#6B4A2B', B: '#FFD966', b: '#8A5A2B' },
-  { name: 'Lila', R: '#9B6BD6', r: '#6B3FA0', O: '#26364B', B: '#FF9D35', b: '#7A3E1A' },
-  { name: 'Blau', R: '#2998E8', r: '#174B83', O: '#FFD966', B: '#EF5350', b: '#8E2A2A' },
-  { name: 'Gold', R: '#FFD966', r: '#D9A441', O: '#B83A3A', B: '#467C35', b: '#26364B' },
-  { name: 'Türkis', R: '#3FC9B8', r: '#1F7F78', O: '#FFF1D6', B: '#9B6BD6', b: '#4A2A70' },
+  { name: $t('Rot'), R: '#EF5350', r: '#B83A3A', O: '#FF9D35', B: '#2998E8', b: '#174B83' },
+  { name: $t('Grün'), R: '#78B833', r: '#467C35', O: '#6B4A2B', B: '#FFD966', b: '#8A5A2B' },
+  { name: $t('Lila'), R: '#9B6BD6', r: '#6B3FA0', O: '#26364B', B: '#FF9D35', b: '#7A3E1A' },
+  { name: $t('Blau'), R: '#2998E8', r: '#174B83', O: '#FFD966', B: '#EF5350', b: '#8E2A2A' },
+  { name: $t('Gold'), R: '#FFD966', r: '#D9A441', O: '#B83A3A', B: '#467C35', b: '#26364B' },
+  { name: $t('Türkis'), R: '#3FC9B8', r: '#1F7F78', O: '#FFF1D6', B: '#9B6BD6', b: '#4A2A70' },
 ];
 export const HERO_W = 18, HERO_H = 24;
 // ---------- Hüte: mit Sternen freigeschaltet. Die Zeilen liegen über dem Kopf (2 Zeilen darüber, 3 über dem Haar). ----------
 export const HATS = [
-  { name: 'Ohne Hut', stars: 0, rows: [] },
-  { name: 'Stirnband', stars: 5, rows: ['', '', '', '', '..KEEEEEEEEEEEKE'] },
-  { name: 'Mütze', stars: 15, rows: ['.......WW.......', '.....KKWWKK.....', '....KEEEEEEEK...', '...KEEEEEEEEEEK.', '..KWWWWWWWWWWWK.'] },
-  { name: 'Zauberhut', stars: 30, rows: ['.......KPK......', '......KPPPK.....', '.....KPPYPPK....', '....KPPPPPPPPK..', '.KKPPPPPPPPPPPKK'] },
-  { name: 'Krone', stars: 50, rows: ['...Y...YY...Y...', '...YY.YYYY.YY...', '...YYYYYYYYYY...', '..KYEYYBBYYEYK..', '..KKKKKKKKKKKK..'] },
+  { name: $t('Ohne Hut'), stars: 0, rows: [] },
+  { name: $t('Stirnband'), stars: 5, rows: ['', '', '', '', '..KEEEEEEEEEEEKE'] },
+  { name: $t('Mütze'), stars: 15, rows: ['.......WW.......', '.....KKWWKK.....', '....KEEEEEEEK...', '...KEEEEEEEEEEK.', '..KWWWWWWWWWWWK.'] },
+  { name: $t('Zauberhut'), stars: 30, rows: ['.......KPK......', '......KPPPK.....', '.....KPPYPPK....', '....KPPPPPPPPK..', '.KKPPPPPPPPPPPKK'] },
+  { name: $t('Krone'), stars: 50, rows: ['...Y...YY...Y...', '...YY.YYYY.YY...', '...YYYYYYYYYY...', '..KYEYYBBYYEYK..', '..KKKKKKKKKKKK..'] },
 ];
 const HAT_PAL = { K: C.K, W: '#FFFFFF', Y: C.YE, E: '#EF5350', P: '#9B6BD6', B: '#2998E8' };
 /** Der Hut, den das Profil wirklich tragen darf (0, wenn die Sterne nicht reichen). */
@@ -70,7 +71,7 @@ export function makeHero(i, hat = 0) {
 // ---------- Notenwesen ----------
 /** Begleiter in drei Stufen: 0 klein, 1 mit Flügeln, 2 mit Flügeln und Krone. Er wächst, je sicherer seine Note sitzt. */
 export function buddyStage(stat) { const b = stat ? stat.box | 0 : 0; return b >= 3 ? 2 : b === 2 ? 1 : 0; }
-export const BUDDY_STAGE = ['klein', 'mit Flügeln', 'mit Flügeln und Krone'];
+export const BUDDY_STAGE = [$t('klein'), $t('mit Flügeln'), $t('mit Flügeln und Krone')];
 export function makeBuddy(letter, alt, stage) {
   const c = cv(22, 22), x = c.getContext('2d'), cr = makeCreature(letter, alt); x.imageSmoothingEnabled = false;
   if (stage === 0) { x.drawImage(cr, 5, 10, 12, 12); return c; }

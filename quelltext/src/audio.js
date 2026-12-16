@@ -1,3 +1,4 @@
+import { $t } from './lang.js';
 import { track } from './stats.js';
 // Mikrofon (Web Audio) und kurze, synthetische Spielklänge. Während ein Klang läuft, hört das Spiel nicht zu.
 import { detectPitch, NoteTracker } from './pitch.js';
@@ -14,13 +15,13 @@ export function pitch(name) { const m = /^([A-G])(#?)(\d)$/.exec(name); return 4
 // Achtel-Raster, 8 Takte. "-" hält den Ton, "." ist Pause. Alle Stücke sind eigens für das Spiel geschrieben.
 const song = (name, bpm, lead, bass, pad) => ({ name, bpm, lead: lead.join(' ').split(' '), bass: bass.split(' ').map(x => x.split('/')), pad: pad.split(' ').map(x => x.split('/')) });
 export const SONGS = {
-  original: song('Brückenlied', 126, ['E5 G5 C6 G5 E5 G5 A5 G5', 'F5 A5 C6 A5 G5 - E5 -', 'D5 F5 A5 F5 D5 F5 G5 F5', 'E5 - G5 - C5 - - .', 'E5 G5 C6 G5 E5 G5 A5 G5', 'F5 A5 C6 D6 E6 - C6 -', 'D6 C6 A5 F5 G5 A5 B5 D6', 'C6 - - - G5 C6 - .'],
+  original: song($t('Brückenlied'), 126, ['E5 G5 C6 G5 E5 G5 A5 G5', 'F5 A5 C6 A5 G5 - E5 -', 'D5 F5 A5 F5 D5 F5 G5 F5', 'E5 - G5 - C5 - - .', 'E5 G5 C6 G5 E5 G5 A5 G5', 'F5 A5 C6 D6 E6 - C6 -', 'D6 C6 A5 F5 G5 A5 B5 D6', 'C6 - - - G5 C6 - .'],
     'C2/G2 F2/C3 D2/A2 C2/G2 C2/G2 F2/C3 G2/D3 C2/G2', 'E4/G4 F4/A4 F4/A4 E4/G4 E4/G4 F4/A4 D4/G4 E4/G4'),
-  tanz: song('Brückentanz', 144, ['A4 C5 E5 C5 A4 C5 E5 A5', 'G5 - E5 - F5 E5 D5 -', 'D5 F5 A5 F5 D5 F5 A5 D6', 'C6 - B5 - A5 - - .', 'A4 C5 E5 C5 A4 C5 E5 A5', 'G5 - E5 - F5 G5 A5 -', 'B5 A5 G#5 E5 G#5 B5 D6 B5', 'A5 - E5 - A4 - - .'],
+  tanz: song($t('Brückentanz'), 144, ['A4 C5 E5 C5 A4 C5 E5 A5', 'G5 - E5 - F5 E5 D5 -', 'D5 F5 A5 F5 D5 F5 A5 D6', 'C6 - B5 - A5 - - .', 'A4 C5 E5 C5 A4 C5 E5 A5', 'G5 - E5 - F5 G5 A5 -', 'B5 A5 G#5 E5 G#5 B5 D6 B5', 'A5 - E5 - A4 - - .'],
     'A2/E3 C3/G3 D3/A3 A2/E3 A2/E3 F2/C3 E2/B2 A2/E3', 'C4/E4 E4/G4 D4/F4 C4/E4 C4/E4 F4/A4 E4/G#4 C4/E4'),
-  feder: song('Sprungfeder', 132, ['G5 . B5 D6 . B5 G5 .', 'A5 . C6 E6 . C6 A5 .', 'B5 D6 G6 D6 B5 D6 A5 D6', 'G5 - - . D5 G5 B5 .', 'G5 . B5 D6 . B5 G5 .', 'C6 . E6 G6 . E6 C6 .', 'D6 C6 B5 A5 F#5 A5 D6 F#6', 'G6 - - . G5 - - .'],
+  feder: song($t('Sprungfeder'), 132, ['G5 . B5 D6 . B5 G5 .', 'A5 . C6 E6 . C6 A5 .', 'B5 D6 G6 D6 B5 D6 A5 D6', 'G5 - - . D5 G5 B5 .', 'G5 . B5 D6 . B5 G5 .', 'C6 . E6 G6 . E6 C6 .', 'D6 C6 B5 A5 F#5 A5 D6 F#6', 'G6 - - . G5 - - .'],
     'G2/D3 A2/E3 G2/D3 G2/D3 G2/D3 C3/G3 D3/A3 G2/D3', 'G4/B4 A4/C5 G4/B4 G4/B4 G4/B4 E4/G4 F#4/A4 G4/B4'),
-  jagd: song('Nebeljagd', 150, ['D5 F5 A5 D6 A5 F5 D5 F5', 'C5 E5 G5 C6 G5 E5 C5 E5', 'A#4 D5 F5 A#5 F5 D5 A#4 D5', 'A4 C#5 E5 A5 - G5 E5 C#5', 'D5 F5 A5 D6 F6 D6 A5 F5', 'G5 A#5 D6 G6 D6 A#5 G5 A#5', 'A5 C#6 E6 A5 G5 E5 C#5 E5', 'D5 - A5 - D6 - - .'],
+  jagd: song($t('Nebeljagd'), 150, ['D5 F5 A5 D6 A5 F5 D5 F5', 'C5 E5 G5 C6 G5 E5 C5 E5', 'A#4 D5 F5 A#5 F5 D5 A#4 D5', 'A4 C#5 E5 A5 - G5 E5 C#5', 'D5 F5 A5 D6 F6 D6 A5 F5', 'G5 A#5 D6 G6 D6 A#5 G5 A#5', 'A5 C#6 E6 A5 G5 E5 C#5 E5', 'D5 - A5 - D6 - - .'],
     'D2/A2 C2/G2 A#1/F2 A1/E2 D2/A2 G2/D3 A2/E3 D2/A2', 'F4/A4 E4/G4 D4/F4 C#4/E4 F4/A4 G4/A#4 C#4/E4 F4/A4'),
 };
 export const SONG = SONGS.original;

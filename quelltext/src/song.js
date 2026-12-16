@@ -1,5 +1,6 @@
+import { $t } from './lang.js';
 // Spielart "Lied": eine Melodie vom Blatt – mit Notenwerten und Taktstrichen. Drei Arten: anhören, Note für Note, im Tempo.
-import { N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, ledgerPositions, stemUp, fitPos, shownAcc } from './music.js';
+import { N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, shownLetter, ledgerPositions, stemUp, fitPos, shownAcc } from './music.js';
 import { update as srsUpdate, newStat } from './srs.js';
 import * as G from './gfx.js';
 import { INSTR, isGuitar, gripText } from './instrument.js';
@@ -18,15 +19,15 @@ export class SongScene {
     this.endX = x; this.bars.push(x - 9 + BAR_GAP / 2); this.i = 0; this.t = 0; this.first = 0; this.hits = 0; this.wrong = 0; this.tries = 0; this.done = false; this.doneT = 0; this.shake = 0; this.hint = false; this.parts = new G.Particles(); this.accMidi = null; this.accAt = -1e9; this.freed = [];
     this.bpm = level.bpm || song.bpm; { let lead = pk > 0 ? bl - pk : bl; if (lead < 2 * this.pulse - 1e-6) lead += bl; this.lead = lead; } this.beat = this.mode === 'step' ? 0 : -this.lead; this.lastClick = -1e9; this.camX = 0; this.started = false;
     app.panel.showMic(this.mode !== 'listen'); { const ms = this.items.filter(it => !it.rest).map(it => it.midi); app.panel.keyboard(this.clef, song.piece ? 12 * Math.floor(Math.min(...ms) / 12) : undefined); } app.hud.show(song.title, true); app.hud.progress(0, this.count); while (this.items[this.i] && this.items[this.i].rest) this.i++;
-    if (this.mode === 'listen') { app.panel.task('Hör zu und <b>lies mit</b> – die leuchtende Note erklingt gerade.'); app.bubble('Hör gut zu und lies mit!', 4); }
-    else if (this.mode === 'tempo') { app.panel.task(app.listening ? `Spiele <b>im Takt</b> ${INSTR.on}: jede Note, wenn sie die Linie erreicht.` : `Tippe <b>im Takt</b> ${INSTR.padWhere}: jede Note, wenn sie die Linie erreicht.`); app.hud.extra(`<b>${Math.round(this.bpm)}</b> Schläge pro Minute`); app.bubble('Zähl mit: Nach dem Einzählen geht es los!', 4); }
+    if (this.mode === 'listen') { app.panel.task($t('Hör zu und <b>lies mit</b> – die leuchtende Note erklingt gerade.')); app.bubble($t('Hör gut zu und lies mit!'), 4); }
+    else if (this.mode === 'tempo') { app.panel.task(app.listening ? $t`Spiele <b>im Takt</b> ${INSTR.on}: jede Note, wenn sie die Linie erreicht.` : $t`Tippe <b>im Takt</b> ${INSTR.padWhere}: jede Note, wenn sie die Linie erreicht.`); app.hud.extra($t`<b>${Math.round(this.bpm)}</b> Schläge pro Minute`); app.bubble($t('Zähl mit: Nach dem Einzählen geht es los!'), 4); }
     else { this.prompt(true); }
   }
   get cur() { return this.items[this.i]; }
   prompt(first) {
     const { app } = this; this.tries = 0; this.hint = false; app.panel.setHint(null); app.hud.progress(this.okN, this.count);
-    app.panel.task(app.listening ? `Spiele das Lied <b>Note für Note</b> ${INSTR.on}.` : `Spiele das Lied <b>Note für Note</b> – ${INSTR.tapPad}.`);
-    if (first) { app.bubble('Lies die leuchtende Note und spiele sie. Lass dir Zeit!', 4); app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, app.listening ? 'Ich höre noch nichts.' : ''); }
+    app.panel.task(app.listening ? $t`Spiele das Lied <b>Note für Note</b> ${INSTR.on}.` : $t`Spiele das Lied <b>Note für Note</b> – ${INSTR.tapPad}.`);
+    if (first) { app.bubble($t('Lies die leuchtende Note und spiele sie. Lass dir Zeit!'), 4); app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, app.listening ? $t('Ich höre noch nichts.') : ''); }
   }
   /** Bildschirm-x zu einem Zeitpunkt (in Schlägen): zwischen den Noten gleichmäßig. */
   xAt(beat) {
@@ -46,12 +47,12 @@ export class SongScene {
     this.started = true; const cls = classify(it.midi, midi), heard = noteOfMidi(midi, it.n.alt < 0);
     if (cls === 'correct') {
       const first = this.tries === 0; if (first) this.first++; p.notes[it.key] = srsUpdate(p.notes[it.key] || newStat(), first, false, it.key); it.st = 'ok'; this.parts.burst(it.x, G.yOfPos(it.pos), [G.C.YE, G.C.W, G.C.GL], 12);
-      app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, `<b>${nameHtml(it.n)}</b> – richtig!`, 'ok'); app.panel.flash(midi, 'good'); app.audio.sfx('ok'); this.accMidi = midi; this.accAt = now; this.okN++; do this.i++; while (this.items[this.i] && this.items[this.i].rest); app.bubble(null);
+      app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, `<b>${nameHtml(it.n)}</b> – richtig!`, 'ok'); app.panel.flash(midi, 'good'); app.audio.sfx('ok'); this.accMidi = midi; this.accAt = now; this.okN++; do this.i++; while (this.items[this.i] && this.items[this.i].rest); app.bubble(null);
       if (this.i >= this.items.length) { this.done = true; app.hud.progress(this.okN, this.count); app.panel.setHint(null); } else this.prompt(false);
     } else {
       this.tries++; this.wrong++; this.shake = 0.4; const ck = `${it.key}>${heard.key}`; p.conf[ck] = (p.conf[ck] || 0) + 1; app.audio.sfx('oops'); app.panel.flash(midi, 'bad');
-      app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, cls === 'wrong' ? `Das war <b>${nameHtml(heard)}</b>. Schau nochmal genau hin!` : `Das ist ein <b>${letterName(it.n)}</b>, aber eine Oktave zu ${cls === 'octave-high' ? 'hoch' : 'tief'}.`, 'warn');
-      if (this.tries >= 2 && !this.hint) { this.hint = true; app.panel.setHint(it.midi); app.bubble(isGuitar() ? `Tipp: Das ist <b>${nameHtml(it.n)}</b>. ${gripText(it.midi)}.` : `Tipp: Das ist <b>${nameHtml(it.n)}</b>. Die Taste leuchtet.`, 5); }
+      app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, cls === 'wrong' ? $t`Das war <b>${nameHtml(heard)}</b>. Schau nochmal genau hin!` : $t`Das ist ein <b>${shownLetter(it.n)}</b>, aber eine Oktave zu ${cls === 'octave-high' ? $t('hoch') : $t('tief')}.`, 'warn');
+      if (this.tries >= 2 && !this.hint) { this.hint = true; app.panel.setHint(it.midi); app.bubble(isGuitar() ? $t`Tipp: Das ist <b>${nameHtml(it.n)}</b>. ${gripText(it.midi)}.` : $t`Tipp: Das ist <b>${nameHtml(it.n)}</b>. Die Taste leuchtet.`, 5); }
     }
   }
   click(strong) { const a = this.app.audio; if (a.muted || !a.ensure()) return; try { a.tone(strong ? 1568 : 1175, a.ctx.currentTime + 0.005, 0.045, 'square', strong ? 0.035 : 0.022); } catch (e) { /* kein Ton */ } }

@@ -1,3 +1,4 @@
+import { $t, $srv, LANG } from './lang.js';
 // Konto: Spielstand online sichern und auf anderen Geräten weiterspielen. Ohne Konto läuft alles wie bisher nur auf dem Gerät.
 import { CONFIG } from './config.js';
 import { mergeProfiles } from './merge.js';
@@ -14,8 +15,9 @@ export async function api(path, { method, body, token, keepalive } = {}) {
     const txt = body ? JSON.stringify(body) : undefined;
     const r = await fetch(CONFIG.apiUrl.replace(/\/+$/, '') + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: txt, signal: ctrl ? ctrl.signal : undefined, keepalive: !!keepalive && (!txt || txt.length < 60000) });
     let data = {}; try { data = await r.json(); } catch (e) { /* leer */ }
+    if (data && typeof data.error === 'string') data.error = $srv(data.error); // Fehlertexte vom Server: im Englischen übersetzen
     return { ...data, ok: r.ok, status: r.status };
-  } catch (e) { return { ok: false, status: 0, error: 'Keine Verbindung zum Server. Bist du online?' }; } finally { if (t) clearTimeout(t); }
+  } catch (e) { return { ok: false, status: 0, error: $t('Keine Verbindung zum Server. Bist du online?') }; } finally { if (t) clearTimeout(t); }
 }
 /** Inhalt eines Profils ersetzen, aber lokale Kennung und Kontodaten behalten. */
 function replace(p, data) { const { id, acct } = p; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, data, { id, acct }); }
@@ -41,15 +43,15 @@ export async function sync(app, p, keepalive = false) {
       const r = await api('/api/state', { method: 'PUT', body: { state: strip(p), rev: p.acct.rev }, token: p.acct.token, keepalive });
       if (r.ok) { p.acct.rev = r.rev; p.acct.dirty = false; p.acct.at = Date.now(); p.acct.err = null; break; }
       if (r.status === 409 && r.state) { replace(p, mergeProfiles(r.state, strip(p))); p.acct.rev = r.rev; if (app.profile === p) app.refreshLook && app.refreshLook(); continue; }
-      if (r.status === 401) { p.acct.expired = true; p.acct.err = 'Bitte melde dich neu an.'; break; }
-      p.acct.err = r.error || 'Gerade nicht erreichbar.'; break;
+      if (r.status === 401) { p.acct.expired = true; p.acct.err = $t('Bitte melde dich neu an.'); break; }
+      p.acct.err = r.error || $t('Gerade nicht erreichbar.'); break;
     }
   } finally { busy.delete(p.id); quietSave(app); }
 }
 /** Beim Start und beim Profilwechsel: Stand vom Server holen (vielleicht wurde auf einem anderen Gerät gespielt). */
 export async function pull(app, p) {
   if (!accountsOn() || !p || !p.acct || !p.acct.token || p.acct.expired) return;
-  const r = await api('/api/state', { token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; p.acct.err = 'Bitte melde dich neu an.'; quietSave(app); return; } if (!r.ok) return;
+  const r = await api('/api/state', { token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; p.acct.err = $t('Bitte melde dich neu an.'); quietSave(app); return; } if (!r.ok) return;
   if (r.rev !== p.acct.rev) { replace(p, mergeProfiles(r.state, strip(p))); p.acct.rev = r.rev; p.acct.dirty = true; if (app.profile === p) { app.refreshLook && app.refreshLook(); } }
   if (p.acct.dirty) await sync(app, p); else { p.acct.at = Date.now(); quietSave(app); }
   await refreshAccess(app, p);
@@ -62,7 +64,7 @@ export async function logout(app, p, removeHere) {
 /** Zugang des Kontos (Gutschein-Code, Lehrer-Freischaltung, Abo) vom Server holen und im Profil merken. */
 export async function refreshAccess(app, p) {
   if (!accountsOn() || !p || !p.acct || !p.acct.token || p.acct.expired) return;
-  const r = await api('/api/access', { token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; p.acct.until = 0; p.acct.err = 'Bitte melde dich neu an.'; quietSave(app); return; } if (!r.ok) return; const u = r.until || 0; if (u !== (p.acct.until || 0)) { p.acct.until = u; quietSave(app); }
+  const r = await api('/api/access', { token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; p.acct.until = 0; p.acct.err = $t('Bitte melde dich neu an.'); quietSave(app); return; } if (!r.ok) return; const u = r.until || 0; if (u !== (p.acct.until || 0)) { p.acct.until = u; quietSave(app); }
   if (CONFIG.shop && CONFIG.payments) await refreshBilling(app, p);
 }
 /** Abo-Stand des Kontos (läuft, gekündigt, Laufzeit) holen: Die Einstellungen zeigen „Abo kündigen“ nur bei einem laufenden Abo. */
@@ -81,7 +83,7 @@ export async function redeem(app, p, code) {
 }
 /** Stripe-Bezahlseite für das Abo öffnen lassen. Gibt bei Erfolg { url } zurück. */
 export async function checkout(app, p, plan) {
-  const r = await api('/api/checkout', { body: { plan }, token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; quietSave(app); } return r;
+  const r = await api('/api/checkout', { body: { plan, lang: LANG }, token: p.acct.token }); if (r.status === 401) { p.acct.expired = true; quietSave(app); } return r;
 }
 export async function changePassword(p, old, password) { return api('/api/password', { body: { old, password }, token: p.acct.token }); }
-export function ago(t) { if (!t) return 'noch nie'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'gerade eben' : s < 3600 ? `vor ${Math.round(s / 60)} Minuten` : s < 86400 ? `vor ${Math.round(s / 3600)} Stunden` : `am ${new Date(t).toLocaleDateString('de-DE')}`; }
+export function ago(t) { if (!t) return $t('noch nie'); const s = Math.round((Date.now() - t) / 1000); return s < 60 ? $t('gerade eben') : s < 3600 ? $t`vor ${Math.round(s / 60)} Minuten` : s < 86400 ? $t`vor ${Math.round(s / 3600)} Stunden` : `am ${new Date(t).toLocaleDateString('de-DE')}`; }

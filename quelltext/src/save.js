@@ -1,3 +1,4 @@
+import { $t } from './lang.js';
 // Spielstand: lokale Profile, Fortschritt, Übungszeiten, Spielstand-Code.
 const KEY = 'notenbruecke.v1';
 let memory = null; // Ausweichspeicher, falls localStorage fehlt
@@ -47,9 +48,9 @@ function fromB64(b) { const bin = atob(b.replace(/-/g, '+').replace(/_/g, '/'));
 export function exportCode(profile) { const body = toB64(JSON.stringify(profile)); return `NB1.${body}.${checksum(body)}`; }
 export function importCode(code) {
   const m = /^NB1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/.exec(String(code).replace(/\s+/g, ''));
-  if (!m || checksum(m[1]) !== m[2]) throw new Error('Der Code ist unvollständig oder falsch abgetippt.');
-  let p; try { p = JSON.parse(fromB64(m[1])); } catch (e) { throw new Error('Der Code lässt sich nicht lesen.'); }
-  if (!p || typeof p.name !== 'string' || typeof p.levels !== 'object') throw new Error('Der Code enthält keinen Spielstand.');
+  if (!m || checksum(m[1]) !== m[2]) throw new Error($t('Der Code ist unvollständig oder falsch abgetippt.'));
+  let p; try { p = JSON.parse(fromB64(m[1])); } catch (e) { throw new Error($t('Der Code lässt sich nicht lesen.')); }
+  if (!p || typeof p.name !== 'string' || typeof p.levels !== 'object') throw new Error($t('Der Code enthält keinen Spielstand.'));
   return Object.assign(newProfile(p.name), p);
 }
 
@@ -71,12 +72,12 @@ export function exportShort(profile, worlds, instr = 'klavier') {
 }
 export function importShort(code, worlds) {
   const c = String(code).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').replace(/[^0-9A-Z]/g, '');
-  if (c.length !== 12 || [...c].some(ch => !B32.includes(ch))) throw new Error('Der Kurzcode hat 12 Zeichen. Bitte prüfe, ob etwas fehlt.');
-  const body = c.slice(0, -2); if (shortSum(body) !== c.slice(-2)) throw new Error('Der Kurzcode stimmt nicht. Bitte vergleiche ihn Zeichen für Zeichen.');
+  if (c.length !== 12 || [...c].some(ch => !B32.includes(ch))) throw new Error($t('Der Kurzcode hat 12 Zeichen. Bitte prüfe, ob etwas fehlt.'));
+  const body = c.slice(0, -2); if (shortSum(body) !== c.slice(-2)) throw new Error($t('Der Kurzcode stimmt nicht. Bitte vergleiche ihn Zeichen für Zeichen.'));
   const bits = []; for (const ch of body) { const v = B32.indexOf(ch); for (let i = 4; i >= 0; i--) bits.push((v >> i) & 1); }
   let k = 0; const take = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + bits[k++]; return v; };
-  if (take(2) !== 2) throw new Error('Dieser Kurzcode gehört zu einer anderen Spielversion.');
-  const p = newProfile('Spieler', take(3), take(1) ? 'profi' : 'abenteuer'); p.unlockAll = !!take(1); const guitar = bits[47] === 1 && !Array.isArray(worlds), skip = [];
+  if (take(2) !== 2) throw new Error($t('Dieser Kurzcode gehört zu einer anderen Spielversion.'));
+  const p = newProfile($t('Spieler'), take(3), take(1) ? 'profi' : 'abenteuer'); p.unlockAll = !!take(1); const guitar = bits[47] === 1 && !Array.isArray(worlds), skip = [];
   if (guitar) { p.instr = 'gitarre'; p.skipG = skip; } else p.skip = skip; if (!Array.isArray(worlds)) worlds = worlds[guitar ? 'gitarre' : 'klavier'];
   for (let w = 0; w < 4; w++) { const n = take(4), avg = take(2); skip.push(take(4)); (worlds[w] || []).slice(0, n).forEach(id => { p.levels[id] = { stars: avg || 1 }; }); }
   p.seenIntro = true; return p;
@@ -93,8 +94,8 @@ export async function exportPayload(profile) {
 }
 export async function importPayload(payload) {
   const kind = payload[0]; let bytes;
-  try { bytes = unb64(payload.slice(1)); if (kind === 'Z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw')); else if (kind !== 'J') throw new Error('x'); } catch (e) { throw new Error('Der Spielstand-Link ist unvollständig oder beschädigt.'); }
-  let p; try { p = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { throw new Error('Der Spielstand-Link lässt sich nicht lesen.'); }
-  if (!p || typeof p.name !== 'string' || typeof p.levels !== 'object') throw new Error('Der Link enthält keinen Spielstand.');
+  try { bytes = unb64(payload.slice(1)); if (kind === 'Z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw')); else if (kind !== 'J') throw new Error('x'); } catch (e) { throw new Error($t('Der Spielstand-Link ist unvollständig oder beschädigt.')); }
+  let p; try { p = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { throw new Error($t('Der Spielstand-Link lässt sich nicht lesen.')); }
+  if (!p || typeof p.name !== 'string' || typeof p.levels !== 'object') throw new Error($t('Der Link enthält keinen Spielstand.'));
   return Object.assign(newProfile(p.name), p);
 }

@@ -1,10 +1,11 @@
+import { $t } from './lang.js';
 // Endlos-Modus: Springen, Notenregen und Brückenbauer ohne Ende – drei Leben, es wird immer schneller, es zählt der eigene Rekord.
 import { LEVEL_SET } from './levels.js';
 import { dailyPool } from './daily.js';
 import { N } from './music.js';
 
 export const ENDLESS_TYPES = ['jump', 'regen', 'bau'], ENDLESS_LIVES = 3;
-export const ENDLESS_TITLE = { jump: 'Endlos-Springen', regen: 'Endlos-Notenregen', bau: 'Endlos-Brückenbauer' };
+export const ENDLESS_TITLE = { jump: $t('Endlos-Springen'), regen: $t('Endlos-Notenregen'), bau: $t('Endlos-Brückenbauer') };
 /** Rekorde getrennt je Instrument. */
 export function endlessKey(type) { return (LEVEL_SET === 'gitarre' ? 'g-' : '') + type; }
 export function endlessBest(profile, type) { const e = (profile.endless || {})[endlessKey(type)]; return e ? e.best || 0 : 0; }
@@ -25,4 +26,4 @@ export function recordEndless(profile, type, score) {
 export const GOALS = [10, 25, 50, 75, 100, 150, 200, 300];
 export function nextGoal(score) { return GOALS.find(g => g > score) || null; }
 /** Herzen und Zeitbalken für die Anzeige oben. */
-export function endlessHud(lives, score, id) { return `<span class="hearts" role="img" aria-label="${lives} von ${ENDLESS_LIVES} Leben">${'<i class="on">♥</i>'.repeat(Math.max(0, lives))}${'<i>♥</i>'.repeat(Math.max(0, ENDLESS_LIVES - lives))}</span> <b id="eScore">${score}</b>${id ? ` <i class="tbar"><i id="${id}"></i></i>` : ''}`; }
+export function endlessHud(lives, score, id) { return $t`<span class="hearts" role="img" aria-label="${lives} von ${ENDLESS_LIVES} Leben">${'<i class="on">♥</i>'.repeat(Math.max(0, lives))}${'<i>♥</i>'.repeat(Math.max(0, ENDLESS_LIVES - lives))}</span> <b id="eScore">${score}</b>${id ? ` <i class="tbar"><i id="${id}"></i></i>` : ''}`; }

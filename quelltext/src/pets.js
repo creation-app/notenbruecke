@@ -1,11 +1,12 @@
+import { $t } from './lang.js';
 // Tiere, die man sich verdient: der Pegasus für die geschaffte zweite Welt und fünf wilde Tiere für die Level der letzten Welt.
 import { levelsOf, WORLDS, worldCleared } from './levels.js';
 export { worldCleared };
 export const PEGASUS = 'pegasus', PEGASUS_WORLD = 1;
-export const WILD = [['schnecke', 'Raketenschnecke'], ['krake', 'Dreiaugen-Krake'], ['eule', 'Disco-Eule'], ['drache', 'Feuerdrache'], ['phoenix', 'Feuervogel']];
+export const WILD = [['schnecke', $t('Raketenschnecke')], ['krake', $t('Dreiaugen-Krake')], ['eule', $t('Disco-Eule')], ['drache', $t('Feuerdrache')], ['phoenix', $t('Feuervogel')]];
 /** Tiere aus Eiern (Tagesaufgabe): erst kleine Eier, die schnell schlüpfen, später große mit riesigen Tieren. days = so viele Tagesaufgaben braucht das Ei. */
-export const EGGS = [{ pet: 'kueken', name: 'Piepmatz', days: 2 }, { pet: 'schildi', name: 'Schildi', days: 3 }, { pet: 'pinguin', name: 'Pinguin Pit', days: 4 }, { pet: 'flatterdino', name: 'Flatterdino', days: 6 }, { pet: 'rex', name: 'Donner-Rex', days: 8 }, { pet: 'wolkenwal', name: 'Wolkenwal', days: 10 }, { pet: 'sternendrache', name: 'Sternendrache', days: 14 }];
-const NAMES = { [PEGASUS]: 'Pegasus', ...Object.fromEntries(WILD), ...Object.fromEntries(EGGS.map(e => [e.pet, e.name])) };
+export const EGGS = [{ pet: 'kueken', name: $t('Piepmatz'), days: 2 }, { pet: 'schildi', name: $t('Schildi'), days: 3 }, { pet: 'pinguin', name: $t('Pinguin Pit'), days: 4 }, { pet: 'flatterdino', name: $t('Flatterdino'), days: 6 }, { pet: 'rex', name: $t('Donner-Rex'), days: 8 }, { pet: 'wolkenwal', name: $t('Wolkenwal'), days: 10 }, { pet: 'sternendrache', name: $t('Sternendrache'), days: 14 }];
+const NAMES = { [PEGASUS]: $t('Pegasus'), ...Object.fromEntries(WILD), ...Object.fromEntries(EGGS.map(e => [e.pet, e.name])) };
 export function petName(id) { return NAMES[id] || null; }
 /** Das Level der letzten Welt, das dieses wilde Tier freischaltet. */
 export function wildLevel(id) { const i = WILD.findIndex(w => w[0] === id); return i < 0 ? null : levelsOf(wildWorld())[i] || null; }

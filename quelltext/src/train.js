@@ -1,3 +1,4 @@
+import { $t } from './lang.js';
 // Spielart "Training": eine Note nach der anderen, so schnell und sicher wie möglich. Keine Geschichte, nur Tempo und Treffer.
 import { stemUp, N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, ledgerPositions, fitPos, shownAcc } from './music.js';
 import { pickNext, update as srsUpdate, newStat } from './srs.js';
@@ -16,10 +17,10 @@ export class TrainScene {
     this.t = 0; this.count = COUNTDOWN; this.elapsed = 0; this.done = false; this.correct = 0; this.first = 0; this.tried = 0; this.times = []; this.freed = []; this.parts = new G.Particles();
     this.slide = 1; this.hop = 0; this.shake = 0; this.accMidi = null; this.accAt = -1e9; this.cur = null; this.next = this.pick(null); this.kbClef = null;
     if (cfg.input === 'play') app.panel.showMic(true); else { app.panel.showMic(false); const names = [...new Set(this.pool.map(e => letterName(N(e.key))))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)); app.panel.answers(names, (l, btn) => this.answer(l, btn)); }
-    app.panel.task(cfg.input === 'name' ? 'Tippe <b>unten den Namen</b> jeder Note – so schnell du kannst.' : app.listening ? `Spiele jede Note <b>${INSTR.on}</b> – so schnell du kannst.` : `Tippe jede Note <b>${INSTR.padWhere}</b> – so schnell du kannst.`);
+    app.panel.task(cfg.input === 'name' ? $t('Tippe <b>unten den Namen</b> jeder Note – so schnell du kannst.') : app.listening ? $t`Spiele jede Note <b>${INSTR.on}</b> – so schnell du kannst.` : $t`Tippe jede Note <b>${INSTR.padWhere}</b> – so schnell du kannst.`);
     app.hud.show(level.title, true); app.hud.progress(0, cfg.len === 'count' ? TRAIN_COUNT : 0); this.advance(); this.hudUpdate();
-    if (cfg.input === 'play') app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, 'Gleich geht es los.');
-    app.bubble(cfg.input === 'play' ? 'Spiele jede Note einmal – so viele wie möglich!' : 'Tippe den Namen jeder Note – so viele wie möglich!', COUNTDOWN);
+    if (cfg.input === 'play') app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, $t('Gleich geht es los.'));
+    app.bubble(cfg.input === 'play' ? $t('Spiele jede Note einmal – so viele wie möglich!') : $t('Tippe den Namen jeder Note – so viele wie möglich!'), COUNTDOWN);
   }
   /** Nächste Note: unsichere kommen öfter; nie dieselbe (oder gleich klingende) zweimal hintereinander. */
   pick(prev) {
@@ -33,7 +34,7 @@ export class TrainScene {
   }
   hudUpdate() {
     const { app, cfg } = this; if (cfg.len === 'count') { app.hud.progress(this.correct, TRAIN_COUNT); app.hud.extra(`<span id="tTime">${Math.floor(this.elapsed)}</span> s`); }
-    else app.hud.extra(`<b>${this.correct}</b> Noten &middot; <span id="tTime">${Math.max(0, Math.ceil(TRAIN_SECS - this.elapsed))}</span> s`);
+    else app.hud.extra($t`<b>${this.correct}</b> Noten &middot; <span id="tTime">${Math.max(0, Math.ceil(TRAIN_SECS - this.elapsed))}</span> s`);
   }
   get live() { return !this.done && this.count <= 0; }
   hit(midi) {
@@ -42,7 +43,7 @@ export class TrainScene {
     p.notes[c.key] = srsUpdate(p.notes[c.key] || newStat(), !this.curTried, ms > SLOW_MS[cfg.input], c.key); this.times.push({ key: c.key, clef: c.clef, ms });
     if (cfg.input === 'play' && hasCreature(c.key) && !p.creatures.includes(c.key)) { p.creatures.push(c.key); this.freed.push(c.n); }
     app.audio.sfx('ok'); this.parts.burst(NOTE_X, G.yOfPos(c.pos), [G.C.YE, G.C.W, G.C.OR], 12); this.hop = 1;
-    if (cfg.input === 'play') { app.panel.flash(midi, 'good'); app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, `<b>${nameHtml(c.n)}</b> – richtig!`, 'ok'); }
+    if (cfg.input === 'play') { app.panel.flash(midi, 'good'); app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, `<b>${nameHtml(c.n)}</b> – richtig!`, 'ok'); }
     if (cfg.len === 'count' && this.correct >= TRAIN_COUNT) { this.hudUpdate(); return this.finish(); }
     this.advance(); this.hudUpdate();
   }
@@ -54,7 +55,7 @@ export class TrainScene {
     const cls = classify(tm, midi);
     if (cls === 'correct') { this.accMidi = midi; this.accAt = now; return this.hit(midi); }
     const heard = noteOfMidi(midi, c.n.alt < 0); this.miss(heard.key); app.panel.flash(midi, 'bad');
-    app.panel.say(app.listening ? 'Ich höre …' : INSTR.pad, cls === 'wrong' ? `Das war <b>${nameHtml(heard)}</b>.` : `Eine Oktave zu ${cls === 'octave-high' ? 'hoch' : 'tief'}.`, 'warn');
+    app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, cls === 'wrong' ? $t`Das war <b>${nameHtml(heard)}</b>.` : $t`Eine Oktave zu ${cls === 'octave-high' ? $t('hoch') : $t('tief')}.`, 'warn');
   }
   /** Antwortknopf (Namen antippen). */
   answer(l, btn) { if (this.cfg.input !== 'name' || !this.live) return; if (letterName(this.cur.n) === l) return this.hit(null); this.miss(l); btn.classList.add('shake'); setTimeout(() => btn.classList.remove('shake'), 350); }
@@ -62,7 +63,7 @@ export class TrainScene {
   update(dt) {
     place(); this.t += dt; this.parts.update(dt); if (this.slide < 1) this.slide = Math.min(1, this.slide + dt / 0.14); if (this.hop > 0) this.hop = Math.max(0, this.hop - dt * 3.5); if (this.shake > 0) this.shake -= dt;
     if (this.done) return;
-    if (this.count > 0) { this.count -= dt; if (this.count <= 0) { this.noteStart = 0; if (this.cfg.input === 'play') this.app.panel.say(this.app.listening ? 'Ich höre …' : INSTR.pad, 'Los!'); } return; }
+    if (this.count > 0) { this.count -= dt; if (this.count <= 0) { this.noteStart = 0; if (this.cfg.input === 'play') this.app.panel.say(this.app.listening ? $t('Ich höre …') : INSTR.pad, $t('Los!')); } return; }
     this.elapsed += dt; const el = document.getElementById('tTime');
     if (this.cfg.len === 'time') { if (el) el.textContent = Math.max(0, Math.ceil(TRAIN_SECS - this.elapsed)); if (this.elapsed >= TRAIN_SECS) this.finish(); } else if (el) el.textContent = Math.floor(this.elapsed);
   }

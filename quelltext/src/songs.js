@@ -1,18 +1,19 @@
+import { $t } from './lang.js';
 // Liederwelt: gemeinfreie Melodien (Volks- und Kinderlieder, Beethoven, Pierpont) zum Spielen vom Blatt.
 // Notiert in C-Dur (Viertel = 1). Für die Gitarre wird alles eine Quinte höher gesetzt (G-Lage: g¹ bis g²) – so bleiben es Noten aus den ersten Gitarren-Welten.
 import { N, midiOf } from './music.js';
 import { LEVEL_SET } from './levels.js';
 
 const RAW = [
-  ['auclair', 'Au clair de la lune', 'Volkslied aus Frankreich', 4, 76, 'c1 c1 c1 d1 | e1:2 d1:2 | c1 e1 d1 d1 | c1:4 | c1 c1 c1 d1 | e1:2 d1:2 | c1 e1 d1 d1 | c1:4'],
-  ['lamm', 'Mary hat ein kleines Lamm', 'Kinderlied aus den USA', 4, 84, 'e1 d1 c1 d1 | e1 e1 e1:2 | d1 d1 d1:2 | e1 g1 g1:2 | e1 d1 c1 d1 | e1 e1 e1 e1 | d1 d1 e1 d1 | c1:4'],
-  ['entchen', 'Alle meine Entchen', 'Kinderlied aus Deutschland', 4, 84, 'c1 d1 e1 f1 | g1:2 g1:2 | a1 a1 a1 a1 | g1:4 | a1 a1 a1 a1 | g1:4 | f1 f1 f1 f1 | e1:2 e1:2 | g1 g1 g1 g1 | c1:4'],
-  ['haenschen', 'Hänschen klein', 'Kinderlied aus Deutschland', 4, 88, 'g1 e1 e1:2 | f1 d1 d1:2 | c1 d1 e1 f1 | g1 g1 g1:2 | g1 e1 e1:2 | f1 d1 d1:2 | c1 e1 g1 g1 | c1:4'],
-  ['summ', 'Summ, summ, summ', 'Kinderlied aus Böhmen', 4, 88, 'g1 f1 e1:2 | d1 e1 f1 d1 | c1:4 | e1 f1 g1 e1 | d1 e1 f1 d1 | e1 f1 g1 e1 | d1 e1 f1 d1 | g1 f1 e1:2 | d1 e1 f1 d1 | c1:4'],
-  ['weihnachtsmann', 'Morgen kommt der Weihnachtsmann', 'Melodie aus Frankreich', 4, 92, 'c1 c1 g1 g1 | a1 a1 g1:2 | f1 f1 e1 e1 | d1 d1 c1:2 | g1 g1 f1 f1 | e1 e1 d1:2 | g1 g1 f1 f1 | e1 e1 d1:2 | c1 c1 g1 g1 | a1 a1 g1:2 | f1 f1 e1 e1 | d1 d1 c1:2'],
-  ['fuchs', 'Fuchs, du hast die Gans gestohlen', 'Kinderlied aus Deutschland', 4, 96, 'c1 d1 e1 f1 | g1 g1 g1 g1 | a1 f1 c2 a1 | g1:4 | a1 f1 c2 a1 | g1:4 | g1 f1 f1 f1 | f1 e1 e1 e1 | e1 d1 e1 d1 | c1:4'],
-  ['freude', 'Freude schöner Götterfunken', 'Ludwig van Beethoven', 4, 92, 'e1 e1 f1 g1 | g1 f1 e1 d1 | c1 c1 d1 e1 | e1:1.5 d1:0.5 d1:2 | e1 e1 f1 g1 | g1 f1 e1 d1 | c1 c1 d1 e1 | d1:1.5 c1:0.5 c1:2'],
-  ['jingle', 'Jingle Bells', 'James Lord Pierpont', 4, 100, 'e1 e1 e1:2 | e1 e1 e1:2 | e1 g1 c1:1.5 d1:0.5 | e1:4 | f1 f1 f1:1.5 f1:0.5 | f1 e1 e1 e1:0.5 e1:0.5 | e1 d1 d1 e1 | d1:2 g1:2 | e1 e1 e1:2 | e1 e1 e1:2 | e1 g1 c1:1.5 d1:0.5 | e1:4 | f1 f1 f1:1.5 f1:0.5 | f1 e1 e1 e1:0.5 e1:0.5 | g1 g1 f1 d1 | c1:4'],
+  ['auclair', $t('Au clair de la lune'), $t('Volkslied aus Frankreich'), 4, 76, 'c1 c1 c1 d1 | e1:2 d1:2 | c1 e1 d1 d1 | c1:4 | c1 c1 c1 d1 | e1:2 d1:2 | c1 e1 d1 d1 | c1:4'],
+  ['lamm', $t('Mary hat ein kleines Lamm'), $t('Kinderlied aus den USA'), 4, 84, 'e1 d1 c1 d1 | e1 e1 e1:2 | d1 d1 d1:2 | e1 g1 g1:2 | e1 d1 c1 d1 | e1 e1 e1 e1 | d1 d1 e1 d1 | c1:4'],
+  ['entchen', $t('Alle meine Entchen'), $t('Kinderlied aus Deutschland'), 4, 84, 'c1 d1 e1 f1 | g1:2 g1:2 | a1 a1 a1 a1 | g1:4 | a1 a1 a1 a1 | g1:4 | f1 f1 f1 f1 | e1:2 e1:2 | g1 g1 g1 g1 | c1:4'],
+  ['haenschen', $t('Hänschen klein'), $t('Kinderlied aus Deutschland'), 4, 88, 'g1 e1 e1:2 | f1 d1 d1:2 | c1 d1 e1 f1 | g1 g1 g1:2 | g1 e1 e1:2 | f1 d1 d1:2 | c1 e1 g1 g1 | c1:4'],
+  ['summ', $t('Summ, summ, summ'), $t('Kinderlied aus Böhmen'), 4, 88, 'g1 f1 e1:2 | d1 e1 f1 d1 | c1:4 | e1 f1 g1 e1 | d1 e1 f1 d1 | e1 f1 g1 e1 | d1 e1 f1 d1 | g1 f1 e1:2 | d1 e1 f1 d1 | c1:4'],
+  ['weihnachtsmann', $t('Morgen kommt der Weihnachtsmann'), $t('Melodie aus Frankreich'), 4, 92, 'c1 c1 g1 g1 | a1 a1 g1:2 | f1 f1 e1 e1 | d1 d1 c1:2 | g1 g1 f1 f1 | e1 e1 d1:2 | g1 g1 f1 f1 | e1 e1 d1:2 | c1 c1 g1 g1 | a1 a1 g1:2 | f1 f1 e1 e1 | d1 d1 c1:2'],
+  ['fuchs', $t('Fuchs, du hast die Gans gestohlen'), $t('Kinderlied aus Deutschland'), 4, 96, 'c1 d1 e1 f1 | g1 g1 g1 g1 | a1 f1 c2 a1 | g1:4 | a1 f1 c2 a1 | g1:4 | g1 f1 f1 f1 | f1 e1 e1 e1 | e1 d1 e1 d1 | c1:4'],
+  ['freude', $t('Freude schöner Götterfunken'), $t('Ludwig van Beethoven'), 4, 92, 'e1 e1 f1 g1 | g1 f1 e1 d1 | c1 c1 d1 e1 | e1:1.5 d1:0.5 d1:2 | e1 e1 f1 g1 | g1 f1 e1 d1 | c1 c1 d1 e1 | d1:1.5 c1:0.5 c1:2'],
+  ['jingle', $t('Jingle Bells'), $t('James Lord Pierpont'), 4, 100, 'e1 e1 e1:2 | e1 e1 e1:2 | e1 g1 c1:1.5 d1:0.5 | e1:4 | f1 f1 f1:1.5 f1:0.5 | f1 e1 e1 e1:0.5 e1:0.5 | e1 d1 d1 e1 | d1:2 g1:2 | e1 e1 e1:2 | e1 e1 e1:2 | e1 g1 c1:1.5 d1:0.5 | e1:4 | f1 f1 f1:1.5 f1:0.5 | f1 e1 e1 e1:0.5 e1:0.5 | g1 g1 f1 d1 | c1:4'],
 ];
 const TO_G = { c1: 'g1', d1: 'a1', e1: 'h1', f1: 'c2', g1: 'd2', a1: 'e2', c2: 'g2' };
 const parse = (text, map) => text.split(/\s+/).filter(t => t && t !== '|').map(t => { const [k, d] = t.split(':'), key = map ? map[k] : k; if (!key) throw new Error('Note ' + k + ' lässt sich nicht für die Gitarre setzen'); N(key); return { key, beats: d ? +d : 1 }; });
@@ -21,7 +22,7 @@ const SETS = { klavier: build(null), gitarre: build(TO_G) };
 /** Die Lieder für das aktuelle Instrument. */
 export function songs() { return SETS[LEVEL_SET] || SETS.klavier; }
 export function songById(id) { return songs().find(s => s.id === id) || null; }
-export const TEMPOS = [['langsam', 0.7], ['mittel', 0.85], ['Original', 1]];
+export const TEMPOS = [[$t('langsam'), 0.7], [$t('mittel'), 0.85], [$t('Original'), 1]];
 /** Rekorde getrennt je Instrument. */
 export function songKey(id) { return (LEVEL_SET === 'gitarre' ? 'g-' : '') + id; }
 export function songRec(profile, id) { const r = (profile.songs || {})[songKey(id)] || {}; return { step: r.step || 0, tempo: r.tempo || 0, bpm: r.bpm || 0, runs: r.runs || 0 }; }

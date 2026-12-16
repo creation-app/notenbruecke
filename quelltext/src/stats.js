@@ -2,6 +2,7 @@
 // Auf dem Server landen nur Tageszähler („heute 37-mal Level h3 beendet“), nie einzelne Spieler.
 // Gesendet wird gebündelt an den eigenen Server der Notenbrücke – nur wenn eine Server-Adresse eingetragen ist.
 import { CONFIG } from './config.js';
+import { LANG } from './lang.js';
 import { hooks } from './srs.js';
 import { dayKey } from './save.js';
 
@@ -34,7 +35,7 @@ export function deviceInfo() {
 
 // ---------- Weg der Spieler: jeder Schritt wird pro Profil genau einmal gezählt ----------
 /** Zählt einen Meilenstein, wenn dieses Profil ihn zum ersten Mal erreicht. Gibt true zurück, wenn neu. */
-export function once(p, key) { if (!p) return false; const e = p.ev = p.ev && typeof p.ev === 'object' ? p.ev : {}; if (e[key]) return false; e[key] = Date.now(); track('weg/' + key); if (SRC) track(`quelle/${SRC}/${key}`); return true; }
+export function once(p, key) { if (!p) return false; const e = p.ev = p.ev && typeof p.ev === 'object' ? p.ev : {}; if (e[key]) return false; e[key] = Date.now(); track('weg/' + key); if (SRC) track(`quelle/${SRC}/${key}`); track(`sprache/${LANG}/${key}`); return true; }
 // ---------- Woher kommen die Spieler? (Werbung mit ?utm_source=instagram&utm_content=reel2) ----------
 // Nur die erste Herkunft des Geräts wird gemerkt (ohne Kennung), damit man sieht, welche Anzeige zu Spielern und Käufen führt.
 const clean = v => String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
@@ -42,6 +43,10 @@ export let SRC = '';
 try { const q = new URLSearchParams(location.search), s = clean(q.get('utm_source')), c = clean(q.get('utm_content') || q.get('utm_campaign'));
   const now = s ? s + (c ? '-' + c : '') : ''; SRC = localStorage.getItem('notenbruecke.quelle') || '';
   if (now && !SRC) { SRC = now; localStorage.setItem('notenbruecke.quelle', SRC); } if (now) track(`quelle/${now}/besuch`); } catch (e) { /* ohne Speicher: ohne Herkunft */ }
+// ---------- Sprache: Wie viele kommen über die deutsche, wie viele über die englische Seite – und wie weit kommen sie? ----------
+// Je Seitenaufruf „sprache/de|en/besuch“, die Meilensteine oben zusätzlich je Sprache. Einmal pro Gerät die Browsersprache (nur das Kürzel, z. B. „en“).
+try { track(`sprache/${LANG}/besuch`); const bl = clean(((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2)) || 'xx';
+  if (!localStorage.getItem('notenbruecke.bsprache')) { localStorage.setItem('notenbruecke.bsprache', bl); track(`browsersprache/${bl}`); } } catch (e) { /* ohne Speicher: ohne Sprache */ }
 const DAY_MS = 86400000, toDay = k => { const [y, m, d] = String(k).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1).getTime(); };
 /** Wann das Profil angelegt wurde (ältere Profile: erster Übungstag). */
 export function createdAt(p, now = Date.now()) { if (!p.created) { const ds = Object.keys(p.days || {}).filter(k => /^\d{4}-\d\d-\d\d$/.test(k)).sort(); p.created = ds.length ? toDay(ds[0]) : now; } return p.created; }

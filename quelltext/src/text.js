@@ -12,5 +12,5 @@ export function noteLabel(t, n, x, y, o = {}) {
   t.font = f(size); const w1 = t.measureText(p.base).width; t.font = f(size * 0.62); const gap = p.word ? size * 0.18 : 1, w2 = p.sup ? t.measureText(p.sup).width + gap : 0;
   const x0 = x * SC - (w1 + w2) / 2; t.textAlign = 'left'; t.textBaseline = 'middle';
   const draw = (txt, xx, yy, s) => { t.font = f(s); if (o.stroke) { t.lineWidth = 6; t.strokeStyle = o.stroke; t.lineJoin = 'round'; t.strokeText(txt, xx, yy); } t.fillStyle = o.color || '#26364B'; t.fillText(txt, xx, yy); };
-  draw(p.base, x0, y * SC, size); if (p.sup) draw(p.sup, x0 + w1 + gap, y * SC - size * (p.word ? 0.12 : 0.32), size * 0.62);
+  draw(p.base, x0, y * SC, size); if (p.sup) draw(p.sup, x0 + w1 + gap, y * SC + size * (p.sub ? 0.2 : p.word ? -0.12 : -0.32), size * 0.62);
 }

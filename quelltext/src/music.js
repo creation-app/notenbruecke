@@ -1,5 +1,6 @@
 // Zentrale Musikdefinition: Notennamen, Oktaven, Frequenzen, Notensystem-Positionen.
 // Eine Note ist {step, alt, key}: step = diatonische Schritte ab c¹ (0), alt = -1/0/+1.
+import { EN } from './lang.js';
 export const LETTERS = ['c', 'd', 'e', 'f', 'g', 'a', 'h'];
 const SEMI = [0, 2, 4, 5, 7, 9, 11];
 const SUP = ['', '¹', '²', '³', '⁴'];
@@ -26,9 +27,16 @@ export function nameParts(n) {
 let namer = null;
 export function setNamer(fn) { namer = fn || null; }
 /** Für die Schrift in der Spielwelt: Stammname plus kleiner Zusatz (Oktavzahl oder hoch/mittel/tief). */
-export function shownParts(n) { if (namer) { const r = namer(n); return { base: r.base, sup: r.tag, word: true }; } return nameParts(n); }
-export function nameStr(n) { if (namer) return namer(n).full; const p = nameParts(n); return p.base + (p.sup ? SUP[+p.sup] : ''); }
-export function nameHtml(n) { if (namer) return namer(n).full; const p = nameParts(n); return p.base + (p.sup ? `<sup>${p.sup}</sup>` : ''); }
+export function shownParts(n) { if (namer) { const r = namer(n); return { base: r.base, sup: r.tag, word: true }; } if (EN) return { base: shownLetter(n), sup: String(octaveOf(n) + 4), sub: true }; return nameParts(n); }
+export function nameStr(n) { if (namer) return namer(n).full; if (EN) return shownLetter(n) + (octaveOf(n) + 4); const p = nameParts(n); return p.base + (p.sup ? SUP[+p.sup] : ''); }
+export function nameHtml(n) { if (namer) return namer(n).full; if (EN) return `${shownLetter(n)}<sub>${octaveOf(n) + 4}</sub>`; const p = nameParts(n); return p.base + (p.sup ? `<sup>${p.sup}</sup>` : ''); }
+// Englische Notennamen: C D E F G A B (deutsches h = B, deutsches b = B♭), Vorzeichen als ♯/♭, Oktave wissenschaftlich (c¹ = C4, kleines c = C3, großes C = C2).
+// Intern (Kennungen, Antworten, Statistik) bleiben die deutschen Namen; nur die Anzeige wechselt.
+const ACC_SIGN = { 1: '♯', '-1': '♭' };
+/** Angezeigter Stammname ohne Oktave: deutsch fis, b, es … – englisch F♯, B♭, E♭ … */
+export function shownLetter(n) { if (!EN) return letterName(n); const l = LETTERS[letterIdx(n)]; return (l === 'h' ? 'B' : l.toUpperCase()) + (n.alt ? ACC_SIGN[n.alt] : ''); }
+/** Deutscher Stammname (wie in den Antwortknöpfen: c, fis, b, h …) → angezeigter Name. */
+export function showName(g) { if (!EN) return g; try { return shownLetter(N(g)); } catch (e) { return g; } }
 
 function make(step, alt) {
   const n = { step, alt: alt || 0 }; const p = nameParts(n); n.key = p.base + p.sup; return n;
@@ -74,10 +82,18 @@ export function ledgerPositions(pos, clef) {
   return out;
 }
 export function describePos(pos, clef) {
+  if (EN) return describePosEn(pos, clef);
   if (clef === 'grand') return pos >= 4 ? describePos(pos - 6) + ' im Violinschlüssel' : describePos(pos + 6) + ' im Bassschlüssel';
   if (pos < 0 || pos > 8) { const below = pos < 0, d = below ? -pos : pos - 8, side = below ? 'unter' : 'über';
     return d === 1 ? `direkt ${side} dem System` : d % 2 === 0 ? `${d / 2}. Hilfslinie ${side} dem System` : `${side} der ${(d - 1) / 2}. Hilfslinie`; }
   return pos % 2 === 0 ? `${pos / 2 + 1}. Linie` : `${(pos + 1) / 2}. Zwischenraum`;
+}
+const ord = k => k + (k === 1 ? 'st' : k === 2 ? 'nd' : k === 3 ? 'rd' : 'th');
+function describePosEn(pos, clef) {
+  if (clef === 'grand') return pos >= 4 ? describePosEn(pos - 6) + ' in the treble clef' : describePosEn(pos + 6) + ' in the bass clef';
+  if (pos < 0 || pos > 8) { const below = pos < 0, d = below ? -pos : pos - 8, side = below ? 'below' : 'above';
+    return d === 1 ? `just ${side} the staff` : d % 2 === 0 ? `${ord(d / 2)} ledger line ${side} the staff` : `${side} the ${ord((d - 1) / 2)} ledger line`; }
+  return pos % 2 === 0 ? `${ord(pos / 2 + 1)} line` : `${ord((pos + 1) / 2)} space`;
 }
 
 /** Vergleich gespielter Ton / gesuchter Ton. */
@@ -99,7 +115,7 @@ export function keySigPositions(fifths, clef) {
 /** Welches Zeichen vor die Note gehört, wenn die Tonart gilt: null = keins, 0 = Auflösungszeichen, ±1 = Kreuz/Be. mem: im Takt schon gesetzte Zeichen (step → alt). */
 export function shownAcc(n, fifths, mem) { const want = mem && n.step in mem ? mem[n.step] : keyAlts(fifths)[letterIdx(n)]; if (mem) mem[n.step] = n.alt; return n.alt === want ? null : n.alt; }
 /** Kurzer Name einer Tonart für die Auswahl: „ohne ♯/♭“, „2 ♯“, „3 ♭“. */
-export function keyName(fifths) { const f = Math.max(-7, Math.min(7, Math.round(+fifths || 0))); return f ? `${Math.abs(f)} ${f > 0 ? '♯' : '♭'}` : 'ohne ♯/♭'; }
+export function keyName(fifths) { const f = Math.max(-7, Math.min(7, Math.round(+fifths || 0))); return f ? `${Math.abs(f)} ${f > 0 ? '♯' : '♭'}` : EN ? 'no ♯/♭' : 'ohne ♯/♭'; }
 /** Bereich, in dem eine Note im Spiel ganz zu sehen ist: höchstens drei Hilfslinien unter oder über dem System. */
 export const VIS_LO = -6, VIS_HI = 14;
 /** Wie eine Note im System gezeigt wird: im gewünschten Schlüssel, sonst im anderen Schlüssel, sonst mit 8va/8vb (oct: +1 = eine Oktave höher klingend als gezeigt). */
