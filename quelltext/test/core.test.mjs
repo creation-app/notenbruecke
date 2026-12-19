@@ -23,6 +23,7 @@ test('MIDI zurück in Noten', () => {
 test('Bewertung: richtig, falsche Oktave, falsche Note', () => {
   assert.equal(M.classify(67, 67), 'correct'); assert.equal(M.classify(67, 55), 'octave-low'); assert.equal(M.classify(67, 79), 'octave-high');
   assert.equal(M.classify(67, 65), 'wrong'); assert.equal(M.classify(67, 69), 'wrong');
+  assert.equal(M.octaveMiss(67, 55), 'eine Oktave zu tief'); assert.equal(M.octaveMiss(67, 43), 'zwei Oktaven zu tief'); assert.equal(M.octaveMiss(48, 84), 'drei Oktaven zu hoch'); assert.equal(M.octaveMiss(60, 72), 'eine Oktave zu hoch');
 });
 
 const SR = 44100;

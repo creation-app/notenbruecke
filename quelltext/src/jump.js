@@ -1,6 +1,6 @@
 import { $t } from './lang.js';
 // Spielart "Springen": Das Notensystem ist das Level. Richtiger Ton auf dem Klavier = Sprung auf die nächste Plattform.
-import { stemUp, N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, shownLetter, describePos, ledgerPositions } from './music.js';
+import { stemUp, N, midiOf, staffPos, classify, octaveMiss, noteOfMidi, nameHtml, letterName, shownLetter, describePos, ledgerPositions } from './music.js';
 import { pickNext, update as srsUpdate, newStat, SLOW_PLAY_MS } from './srs.js';
 import * as G from './gfx.js';
 import { INSTR, isGuitar, gripText } from './instrument.js';
@@ -61,7 +61,7 @@ export class JumpScene {
       this.tries++; this.combo = 0; const ck = `${tg.key}>${heard.key}`; p.conf[ck] = (p.conf[ck] || 0) + 1;
       this.ghost = { note: heard, pos: staffPos(heard, this.clef), t: 0 }; this.oopsT = 0.5; app.audio.sfx('oops'); app.panel.flash(midi, 'bad');
       if (cls === 'wrong') app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, $t`Das war <b>${nameHtml(heard)}</b>. Versuch es noch einmal!`, 'warn');
-      else app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, $t`Das ist ein <b>${shownLetter(tg)}</b>, aber eine Oktave zu ${cls === 'octave-high' ? $t('hoch') : $t('tief')}${isGuitar() ? $t(' – eine andere Saite') : ''}.`, 'warn');
+      else app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, $t`Das ist ein <b>${shownLetter(tg)}</b>, aber ${octaveMiss(tm, midi)}${isGuitar() ? $t(' – eine andere Saite') : ''}.`, 'warn');
       if (this.endless) this.loseLife(); // jeder falsche Ton kostet ein Leben, auch eine Oktav-Verwechslung
       if (this.tries >= this.hintAfter && !this.hint) { this.hint = true; app.panel.setHint(tm); app.bubble(isGuitar() ? $t`Tipp: ${gripText(tm)}.` : $t('Tipp: Die leuchtende Taste ist richtig.'), isGuitar() ? 6 : 4); }
     }
