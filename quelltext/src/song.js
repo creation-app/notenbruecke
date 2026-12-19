@@ -1,6 +1,6 @@
 import { $t } from './lang.js';
 // Spielart "Lied": eine Melodie vom Blatt – mit Notenwerten und Taktstrichen. Drei Arten: anhören, Note für Note, im Tempo.
-import { N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, shownLetter, ledgerPositions, stemUp, fitPos, shownAcc } from './music.js';
+import { N, midiOf, staffPos, classify, octaveMiss, noteOfMidi, nameHtml, letterName, shownLetter, ledgerPositions, stemUp, fitPos, shownAcc } from './music.js';
 import { update as srsUpdate, newStat } from './srs.js';
 import * as G from './gfx.js';
 import { INSTR, isGuitar, gripText } from './instrument.js';
@@ -51,7 +51,7 @@ export class SongScene {
       if (this.i >= this.items.length) { this.done = true; app.hud.progress(this.okN, this.count); app.panel.setHint(null); } else this.prompt(false);
     } else {
       this.tries++; this.wrong++; this.shake = 0.4; const ck = `${it.key}>${heard.key}`; p.conf[ck] = (p.conf[ck] || 0) + 1; app.audio.sfx('oops'); app.panel.flash(midi, 'bad');
-      app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, cls === 'wrong' ? $t`Das war <b>${nameHtml(heard)}</b>. Schau nochmal genau hin!` : $t`Das ist ein <b>${shownLetter(it.n)}</b>, aber eine Oktave zu ${cls === 'octave-high' ? $t('hoch') : $t('tief')}.`, 'warn');
+      app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, cls === 'wrong' ? $t`Das war <b>${nameHtml(heard)}</b>. Schau nochmal genau hin!` : $t`Das ist ein <b>${shownLetter(it.n)}</b>, aber ${octaveMiss(it.midi, midi)}.`, 'warn');
       if (this.tries >= 2 && !this.hint) { this.hint = true; app.panel.setHint(it.midi); app.bubble(isGuitar() ? $t`Tipp: Das ist <b>${nameHtml(it.n)}</b>. ${gripText(it.midi)}.` : $t`Tipp: Das ist <b>${nameHtml(it.n)}</b>. Die Taste leuchtet.`, 5); }
     }
   }

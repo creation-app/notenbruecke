@@ -1,6 +1,6 @@
 // Zentrale Musikdefinition: Notennamen, Oktaven, Frequenzen, Notensystem-Positionen.
 // Eine Note ist {step, alt, key}: step = diatonische Schritte ab c¹ (0), alt = -1/0/+1.
-import { EN } from './lang.js';
+import { EN, $t } from './lang.js';
 export const LETTERS = ['c', 'd', 'e', 'f', 'g', 'a', 'h'];
 const SEMI = [0, 2, 4, 5, 7, 9, 11];
 const SUP = ['', '¹', '²', '³', '⁴'];
@@ -101,6 +101,12 @@ export function classify(targetMidi, heardMidi) {
   if (heardMidi === targetMidi) return 'correct';
   if ((((heardMidi - targetMidi) % 12) + 12) % 12 === 0) return heardMidi > targetMidi ? 'octave-high' : 'octave-low';
   return 'wrong';
+}
+/** Hinweis bei Oktav-Verwechslung mit der richtigen Anzahl: „eine Oktave zu tief“, „zwei Oktaven zu hoch“ … */
+export function octaveMiss(targetMidi, heardMidi) {
+  const n = Math.round(Math.abs(heardMidi - targetMidi) / 12), dir = heardMidi < targetMidi ? $t('tief') : $t('hoch');
+  if (n === 1) return $t`eine Oktave zu ${dir}`;
+  return $t`${n === 2 ? $t('zwei') : n === 3 ? $t('drei') : String(n)} Oktaven zu ${dir}`;
 }
 
 // ---------- Tonart (Generalvorzeichen) ----------
