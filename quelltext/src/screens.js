@@ -36,6 +36,7 @@ import { isMastered, topConfusions } from './srs.js';
 import { a4FromCents } from './pitch.js';
 import { INTRO, WORLD_INTRO, WORLD_OUTRO, LEVEL_STORY } from './story.js';
 import { fmtTime } from './jump.js';
+import { freshBox, fillFresh } from './neu.js';
 
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** Krone einer Meisterprüfung: 0 keine, 1 Bronze, 2 Silber, 3 Gold. */
@@ -198,12 +199,14 @@ export function levelCard(app, level) {
   const how = howText(level, keys);
   let micLine = '';
   if (needsPiano) micLine = keys ? $t`<p class="note">Du spielst mit: ${INSTR.pad}.</p>` : mic === 'on' ? $t('<p class="note ok">Mikrofon ist an.</p>') : mic === 'off' ? $t`<p class="note">${INSTR.place} Das Spiel fragt gleich nach dem Mikrofon.</p>` : $t`<p class="note warn">${mic === 'denied' ? $t('Das Mikrofon wurde nicht erlaubt.') : $t('Hier gibt es kein Mikrofon.')} Öffne den Link direkt in Safari oder Chrome und erlaube dort das Mikrofon. Bis dahin kannst du ohne Mikrofon spielen (${INSTR.pad}).</p>`;
+  micLine = freshBox(level) + micLine; // neue Noten: wo sie im Notensystem und auf dem Instrument liegen
   const blocked = needsPiano && !keys && (mic === 'denied' || mic === 'unsupported');
   app.screen($t`<small class="kicker">${level.endless ? $t('Endlos-Modus · ') + TYPE_LABEL[level.type] : esc(WORLDS[level.world].name) + ' · ' + (level.master ? $t('Meisterprüfung') : TYPE_LABEL[level.type])}</small><h2>${esc(level.title)}</h2>${level.endless ? `<p class="lead">${eBest ? $t`Dein Rekord: <b>${eBest}</b> ${eBest === 1 ? $t('Note') : $t('Noten')}` : $t('Noch kein Rekord – leg einen vor!')}</p>` : level.master ? `<p class="lead">${crown(crownOf(p, level))} ${crownOf(p, level) ? $t`Deine Krone bisher: <b>${CROWN_NAME[crownOf(p, level)]}</b>` : $t('Noch keine Krone')}</p>` : `<p class="lead" data-read>${esc(LEVEL_STORY[level.id] || '')}</p>`}<p data-read>${how}</p>${micLine}
     <div class="row"><button class="btn" data-act="back">Zurück</button>${level.master || level.endless ? '' : $t('<button class="btn" data-act="book">Was bisher geschah</button>')}${blocked ? $t`<button class="btn go" data-act="keys">Ohne Mikrofon: ${INSTR.pad}</button><button class="btn" data-act="go">Mikrofon nochmal versuchen</button>` : $t('<button class="btn go" data-act="go">Los!</button>')}</div>`, {
     back: () => (level.endless ? endlessCard(app) : map(app)), book: () => storyBook(app, level, () => levelCard(app, level)), keys: () => { track('mikro/ohne-mikrofon-gestartet'); app.keysSession = true; app.runLevel(level); },
     go: async () => { app.audio.ensure(); if (needsPiano && !keys) { app.audio.micState = app.audio.micState === 'on' ? 'on' : 'off'; const r = await app.audio.startMic(); if (r !== 'on') return levelCard(app, level);
       if (!p.calibrated) return calibrate(app, () => app.runLevel(level)); } app.runLevel(level); } });
+  fillFresh(document.getElementById('screen'), staffCanvas);
 }
 
 export function calibrate(app, then) {
@@ -421,7 +424,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.38 · 19.12.2026';
+export const VERSION = '2.39 · 20.12.2026';
 /** Die Beschreibung für Suchmaschinen steht fest in der Seite (#ueber), damit sie ohne Spiel lesbar ist; im Spiel erscheint sie oben unter „Info und Datenschutz“. */
 function ueber() { const a = typeof document !== 'undefined' && document.getElementById('ueber'); return a ? `<div class="ueber">${a.innerHTML.replace(/<(\/?)h1>/g, '<$1h3>').replace(/<(\/?)h2>/g, '<$1h3>')}</div>` : ''; }
 /** Info, Datenschutz und Quellen. */
