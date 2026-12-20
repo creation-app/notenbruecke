@@ -415,6 +415,7 @@ window.NB_ROOT="";
     nameStr: () => nameStr,
     note: () => note,
     noteOfMidi: () => noteOfMidi,
+    octaveMiss: () => octaveMiss,
     octaveOf: () => octaveOf,
     setNamer: () => setNamer,
     showName: () => showName,
@@ -570,6 +571,11 @@ window.NB_ROOT="";
     if (heardMidi === targetMidi) return "correct";
     if (((heardMidi - targetMidi) % 12 + 12) % 12 === 0) return heardMidi > targetMidi ? "octave-high" : "octave-low";
     return "wrong";
+  }
+  function octaveMiss(targetMidi, heardMidi) {
+    const n = Math.round(Math.abs(heardMidi - targetMidi) / 12), dir = heardMidi < targetMidi ? $t("tief") : $t("hoch");
+    if (n === 1) return $t`eine Oktave zu ${dir}`;
+    return $t`${n === 2 ? $t("zwei") : n === 3 ? $t("drei") : String(n)} Oktaven zu ${dir}`;
   }
   function keyAlts(fifths) {
     const a = [0, 0, 0, 0, 0, 0, 0], f = Math.max(-7, Math.min(7, Math.round(+fifths || 0)));
@@ -8654,7 +8660,7 @@ window.NB_ROOT="";
             app.audio.sfx("oops");
             app.panel.flash(midi, "bad");
             if (cls === "wrong") app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, $t`Das war <b>${nameHtml(heard)}</b>. Versuch es noch einmal!`, "warn");
-            else app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, $t`Das ist ein <b>${shownLetter(tg)}</b>, aber eine Oktave zu ${cls === "octave-high" ? $t("hoch") : $t("tief")}${isGuitar() ? $t(" \u2013 eine andere Saite") : ""}.`, "warn");
+            else app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, $t`Das ist ein <b>${shownLetter(tg)}</b>, aber ${octaveMiss(tm, midi)}${isGuitar() ? $t(" \u2013 eine andere Saite") : ""}.`, "warn");
             if (this.endless) this.loseLife();
             if (this.tries >= this.hintAfter && !this.hint) {
               this.hint = true;
@@ -9958,7 +9964,7 @@ window.NB_ROOT="";
       day = (t) => longDate(t);
       standalone = () => !!(navigator.standalone || window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      VERSION = "2.37 \xB7 16.12.2026";
+      VERSION = "2.38 \xB7 19.12.2026";
     }
   });
 
@@ -10250,7 +10256,7 @@ window.NB_ROOT="";
         p.conf[ck] = (p.conf[ck] || 0) + 1;
         app.audio.sfx("oops");
         app.panel.flash(midi, "bad");
-        app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, cls === "wrong" ? $t`Das war <b>${nameHtml(heard)}</b>. Schau nochmal genau hin!` : $t`Das ist ein <b>${shownLetter(it.n)}</b>, aber eine Oktave zu ${cls === "octave-high" ? $t("hoch") : $t("tief")}.`, "warn");
+        app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, cls === "wrong" ? $t`Das war <b>${nameHtml(heard)}</b>. Schau nochmal genau hin!` : $t`Das ist ein <b>${shownLetter(it.n)}</b>, aber ${octaveMiss(it.midi, midi)}.`, "warn");
         if (this.tries >= 2 && !this.hint) {
           this.hint = true;
           app.panel.setHint(it.midi);
@@ -11267,7 +11273,7 @@ window.NB_ROOT="";
       const heard = noteOfMidi(midi, c.n.alt < 0);
       this.miss(heard.key);
       app.panel.flash(midi, "bad");
-      app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, cls === "wrong" ? $t`Das war <b>${nameHtml(heard)}</b>.` : $t`Eine Oktave zu ${cls === "octave-high" ? $t("hoch") : $t("tief")}.`, "warn");
+      app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, cls === "wrong" ? $t`Das war <b>${nameHtml(heard)}</b>.` : ((o) => o[0].toUpperCase() + o.slice(1) + ".")(octaveMiss(tm, midi)), "warn");
     }
     /** Antwortknopf (Namen antippen). */
     answer(l, btn) {

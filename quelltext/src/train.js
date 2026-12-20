@@ -1,6 +1,6 @@
 import { $t } from './lang.js';
 // Spielart "Training": eine Note nach der anderen, so schnell und sicher wie möglich. Keine Geschichte, nur Tempo und Treffer.
-import { stemUp, N, midiOf, staffPos, classify, noteOfMidi, nameHtml, letterName, ledgerPositions, fitPos, shownAcc } from './music.js';
+import { stemUp, N, midiOf, staffPos, classify, octaveMiss, noteOfMidi, nameHtml, letterName, ledgerPositions, fitPos, shownAcc } from './music.js';
 import { pickNext, update as srsUpdate, newStat } from './srs.js';
 import { pool, sameSound, hasCreature, TRAIN_SECS, TRAIN_COUNT, SLOW_MS } from './training.js';
 import * as G from './gfx.js';
@@ -55,7 +55,7 @@ export class TrainScene {
     const cls = classify(tm, midi);
     if (cls === 'correct') { this.accMidi = midi; this.accAt = now; return this.hit(midi); }
     const heard = noteOfMidi(midi, c.n.alt < 0); this.miss(heard.key); app.panel.flash(midi, 'bad');
-    app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, cls === 'wrong' ? $t`Das war <b>${nameHtml(heard)}</b>.` : $t`Eine Oktave zu ${cls === 'octave-high' ? $t('hoch') : $t('tief')}.`, 'warn');
+    app.panel.say(app.listening ? $t('Ich höre …') : INSTR.pad, cls === 'wrong' ? $t`Das war <b>${nameHtml(heard)}</b>.` : (o => o[0].toUpperCase() + o.slice(1) + '.')(octaveMiss(tm, midi)), 'warn');
   }
   /** Antwortknopf (Namen antippen). */
   answer(l, btn) { if (this.cfg.input !== 'name' || !this.live) return; if (letterName(this.cur.n) === l) return this.hit(null); this.miss(l); btn.classList.add('shake'); setTimeout(() => btn.classList.remove('shake'), 350); }
