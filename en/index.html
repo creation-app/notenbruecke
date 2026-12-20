@@ -595,7 +595,7 @@ window.NB_ROOT="../";
         "Perfekt! <b>{0}</b> erkannt!": "Perfect! <b>{0}</b> recognized!",
         "Das war <b>{0}</b>. Versuch es noch einmal!": "That was <b>{0}</b>. Try again!",
         " \u2013 eine andere Saite": " \u2013 a different string",
-        "Das ist ein <b>{0}</b>, aber eine Oktave zu {1}{2}.": "That's a <b>{0}</b>, but one octave too {1}{2}.",
+        "Das ist ein <b>{0}</b>, aber {1}{2}.": "That's a <b>{0}</b>, but {1}{2}.",
         "Tipp: Die leuchtende Taste ist richtig.": "Hint: the glowing key is the right one.",
         "Tipp: {0}.": "Hint: {0}.",
         "Notenwesen <b>{0}</b> befreit!": "Note creature <b>{0}</b> set free!",
@@ -1062,7 +1062,7 @@ window.NB_ROOT="../";
         "Spiele das Lied <b>Note f\xFCr Note</b> {0}.": "Play the song <b>note by note</b> {0}.",
         "Spiele das Lied <b>Note f\xFCr Note</b> \u2013 {0}.": "Play the song <b>note by note</b> \u2013 {0}.",
         "Lies die leuchtende Note und spiele sie. Lass dir Zeit!": "Read the glowing note and play it. Take your time!",
-        "Das ist ein <b>{0}</b>, aber eine Oktave zu {1}.": "That's a <b>{0}</b>, but one octave too {1}.",
+        "Das ist ein <b>{0}</b>, aber {1}.": "That's a <b>{0}</b>, but {1}.",
         "Das war <b>{0}</b>. Schau nochmal genau hin!": "That was <b>{0}</b>. Take another close look!",
         "Tipp: Das ist <b>{0}</b>. {1}.": "Hint: that's <b>{0}</b>. {1}.",
         "Tipp: Das ist <b>{0}</b>. Die Taste leuchtet.": "Hint: that's <b>{0}</b>. The key is glowing.",
@@ -1241,7 +1241,10 @@ window.NB_ROOT="../";
         "Spiele jede Note einmal \u2013 so viele wie m\xF6glich!": "Play each note once \u2013 as many as you can!",
         "Tippe den Namen jeder Note \u2013 so viele wie m\xF6glich!": "Tap the name of each note \u2013 as many as you can!",
         '<b>{0}</b> Noten &middot; <span id="tTime">{1}</span> s': '<b>{0}</b> notes &middot; <span id="tTime">{1}</span> s',
-        "Eine Oktave zu {0}.": "One octave too {0}.",
+        "eine Oktave zu {0}": "one octave too {0}",
+        "{0} Oktaven zu {1}": "{0} octaves too {1}",
+        "zwei": "two",
+        "drei": "three",
         "Beide Schl\xFCssel": "Both clefs",
         " mit Vorzeichen": " with sharps and flats",
         "Meine Wackelnoten": "My wobbly notes",
@@ -1422,6 +1425,7 @@ window.NB_ROOT="../";
     nameStr: () => nameStr,
     note: () => note,
     noteOfMidi: () => noteOfMidi,
+    octaveMiss: () => octaveMiss,
     octaveOf: () => octaveOf,
     setNamer: () => setNamer,
     showName: () => showName,
@@ -1577,6 +1581,11 @@ window.NB_ROOT="../";
     if (heardMidi === targetMidi) return "correct";
     if (((heardMidi - targetMidi) % 12 + 12) % 12 === 0) return heardMidi > targetMidi ? "octave-high" : "octave-low";
     return "wrong";
+  }
+  function octaveMiss(targetMidi, heardMidi) {
+    const n = Math.round(Math.abs(heardMidi - targetMidi) / 12), dir = heardMidi < targetMidi ? $t("tief") : $t("hoch");
+    if (n === 1) return $t`eine Oktave zu ${dir}`;
+    return $t`${n === 2 ? $t("zwei") : n === 3 ? $t("drei") : String(n)} Oktaven zu ${dir}`;
   }
   function keyAlts(fifths) {
     const a = [0, 0, 0, 0, 0, 0, 0], f = Math.max(-7, Math.min(7, Math.round(+fifths || 0)));
@@ -9661,7 +9670,7 @@ window.NB_ROOT="../";
             app.audio.sfx("oops");
             app.panel.flash(midi, "bad");
             if (cls === "wrong") app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, $t`Das war <b>${nameHtml(heard)}</b>. Versuch es noch einmal!`, "warn");
-            else app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, $t`Das ist ein <b>${shownLetter(tg)}</b>, aber eine Oktave zu ${cls === "octave-high" ? $t("hoch") : $t("tief")}${isGuitar() ? $t(" \u2013 eine andere Saite") : ""}.`, "warn");
+            else app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, $t`Das ist ein <b>${shownLetter(tg)}</b>, aber ${octaveMiss(tm, midi)}${isGuitar() ? $t(" \u2013 eine andere Saite") : ""}.`, "warn");
             if (this.endless) this.loseLife();
             if (this.tries >= this.hintAfter && !this.hint) {
               this.hint = true;
@@ -11350,7 +11359,7 @@ window.NB_ROOT="../";
         p.conf[ck] = (p.conf[ck] || 0) + 1;
         app.audio.sfx("oops");
         app.panel.flash(midi, "bad");
-        app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, cls === "wrong" ? $t`Das war <b>${nameHtml(heard)}</b>. Schau nochmal genau hin!` : $t`Das ist ein <b>${shownLetter(it.n)}</b>, aber eine Oktave zu ${cls === "octave-high" ? $t("hoch") : $t("tief")}.`, "warn");
+        app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, cls === "wrong" ? $t`Das war <b>${nameHtml(heard)}</b>. Schau nochmal genau hin!` : $t`Das ist ein <b>${shownLetter(it.n)}</b>, aber ${octaveMiss(it.midi, midi)}.`, "warn");
         if (this.tries >= 2 && !this.hint) {
           this.hint = true;
           app.panel.setHint(it.midi);
@@ -12367,7 +12376,7 @@ window.NB_ROOT="../";
       const heard = noteOfMidi(midi, c.n.alt < 0);
       this.miss(heard.key);
       app.panel.flash(midi, "bad");
-      app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, cls === "wrong" ? $t`Das war <b>${nameHtml(heard)}</b>.` : $t`Eine Oktave zu ${cls === "octave-high" ? $t("hoch") : $t("tief")}.`, "warn");
+      app.panel.say(app.listening ? $t("Ich h\xF6re \u2026") : INSTR.pad, cls === "wrong" ? $t`Das war <b>${nameHtml(heard)}</b>.` : ((o) => o[0].toUpperCase() + o.slice(1) + ".")(octaveMiss(tm, midi)), "warn");
     }
     /** Antwortknopf (Namen antippen). */
     answer(l, btn) {
