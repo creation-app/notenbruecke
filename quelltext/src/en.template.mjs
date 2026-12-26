@@ -32,4 +32,6 @@ export const EN_ARTICLE = `<article id="ueber" hidden><h1>Notenbrücke: learn to
 <h2>Who it's for</h2>
 <p>For kids, teens and adults who are starting piano or guitar lessons or still feel unsure about reading music. A fun music theory game for beginners: note names C D E F G A B, the grand staff and note reading practice. Teachers can follow their students' progress.</p>
 <h2>How it works</h2>
-<p>Notenbrücke runs in the browser on computer, tablet and phone, with no installation. The first levels are free. After that you continue with a subscription: €4.99 a month or €29.99 a year, cancel at any time.</p></article>`;
+<p>Notenbrücke runs in the browser on computer, tablet and phone, with no installation. The first levels are free. After that you continue with a subscription: €4.99 a month or €29.99 a year, cancel at any time.</p>
+<h2>Practice without the game</h2>
+<p><a href="/en/note-test/">60-second note test</a> · <a href="/en/how-to-read-sheet-music/">How to read sheet music</a> · <a href="/en/note-worksheets/">Printable worksheets</a></p></article>`;
