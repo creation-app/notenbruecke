@@ -43,6 +43,12 @@ import { pages, missing } from './src/recht.mjs'; import { GEPRUEFT } from './sr
 for (const [dir, html] of Object.entries(pages(api))) { fs.mkdirSync('dist/' + dir, { recursive: true }); fs.writeFileSync(`dist/${dir}/index.html`, html); }
 import { pagesEn } from './src/recht-en.mjs';
 for (const [dir, html] of Object.entries(pagesEn(api))) { fs.mkdirSync('dist/en/' + dir, { recursive: true }); fs.writeFileSync(`dist/en/${dir}/index.html`, html); }
+// Ratgeberseiten (Notentest, Anleitungen, Arbeitsblätter): eigene kleine Seiten, eigene Schriftdateien, Einträge in der Sitemap.
+import { ratgeber, sitemapEntries } from './src/ratgeber.mjs';
+const nt = (await build({ entryPoints: ['src/notentest.js'], bundle: true, format: 'iife', minify: true, write: false, target: 'es2019' })).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+for (const [dir, html] of Object.entries(ratgeber(nt))) { fs.mkdirSync('dist/' + dir, { recursive: true }); fs.writeFileSync(`dist/${dir}/index.html`, html); }
+fs.mkdirSync('dist/schrift', { recursive: true }); for (const [n, f] of [['a400', 'atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal'], ['a700', 'atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal'], ['p400', 'press-start-2p/files/press-start-2p-latin-400-normal']]) fs.copyFileSync(`node_modules/@fontsource/${f}.woff2`, `dist/schrift/${n}.woff2`);
+fs.writeFileSync('dist/sitemap.xml', fs.readFileSync('static/sitemap.xml', 'utf8').replace('</urlset>', () => sitemapEntries() + '\n</urlset>'));
 if (missing().length || !GEPRUEFT) console.log('HINWEIS Pflichtseiten sind noch Entwürfe: ' + (missing().length ? 'es fehlen Angaben in src/anbieter.mjs (' + missing().join(', ') + '); ' : '') + (GEPRUEFT ? '' : 'rechtliche Prüfung steht aus.'));
 console.log('Vorlesen:', CLIPS.length, 'Aufnahmen');
 console.log('gebaut:', (page(false).length / 1024).toFixed(0), 'KB deutsch,', (page(true, '../', false, 'en').length / 1024).toFixed(0), 'KB englisch (Kauf-Fassung unter / und /shop/, englisch unter /en/, Beta-Fassung unter /beta/, Test-Datei notenbruecke.html)');

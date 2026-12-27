@@ -424,7 +424,7 @@ export async function shareSave(app) {
   document.getElementById('qrHere').appendChild(qrCanvas(link));
 }
 
-export const VERSION = '2.39 · 20.12.2026';
+export const VERSION = '2.40 · 26.12.2026';
 /** Die Beschreibung für Suchmaschinen steht fest in der Seite (#ueber), damit sie ohne Spiel lesbar ist; im Spiel erscheint sie oben unter „Info und Datenschutz“. */
 function ueber() { const a = typeof document !== 'undefined' && document.getElementById('ueber'); return a ? `<div class="ueber">${a.innerHTML.replace(/<(\/?)h1>/g, '<$1h3>').replace(/<(\/?)h2>/g, '<$1h3>')}</div>` : ''; }
 /** Info, Datenschutz und Quellen. */
